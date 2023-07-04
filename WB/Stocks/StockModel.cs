@@ -26,7 +26,7 @@ namespace MarketplaceAnalytics.WB.Stocks
         public int quantityFull { get; set; }
         [Column("warehousename")]
         public string warehouseName { get; set; }
-        [Key, Column("nmid")]
+        [Column("nmid")]
         public int nmId { get; set; }
         public string subject { get; set; }
         public string category { get; set; }
@@ -39,5 +39,8 @@ namespace MarketplaceAnalytics.WB.Stocks
         public int Price { get; set; }
         [Column("discount")]
         public int Discount { get; set; }
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int id { get; set; }
     }
 }

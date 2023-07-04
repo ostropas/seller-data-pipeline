@@ -1,7 +1,8 @@
 ﻿using MarketplaceAnalytics;
 using MarketplaceAnalytics.WB;
 using Newtonsoft.Json;
-using System.Text.Json.Nodes;
+
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 string strSettings = File.ReadAllText("settings.json");
 Settings settings = JsonConvert.DeserializeObject<Settings>(strSettings);

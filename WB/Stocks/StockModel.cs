@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace MarketplaceAnalytics.WB.Stocks
+{
+    internal class StockModel
+    {
+        public DateTime lastChangeDate { get; set; }
+        public string supplierArticle { get; set; }
+        public string techSize { get; set; }
+        public string barcode { get; set; }
+        public int quantity { get; set; }
+        public bool isSupply { get; set; }
+        public bool isRealization { get; set; }
+        public int quantityFull { get; set; }
+        public string warehouseName { get; set; }
+        public int nmId { get; set; }
+        public string subject { get; set; }
+        public string category { get; set; }
+        public int daysOnSite { get; set; }
+        public string brand { get; set; }
+        public string SCCode { get; set; }
+        public int Price { get; set; }
+        public int Discount { get; set; }
+    }
+}

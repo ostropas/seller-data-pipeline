@@ -1,9 +1,4 @@
 ﻿using MarketplaceAnalytics.WB.Stocks;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.WB
 {
@@ -11,14 +6,22 @@ namespace MarketplaceAnalytics.WB
     {
         private string BaseURL => "https://statistics-api.wildberries.ru/";
 
+        private string _authKey;
+
+        public WBRequestsExecutor(string authKey)
+        {
+            _authKey = authKey;
+        }
 
         public async Task Execute()
         {
 
             HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Authorization", Environment.GetEnvironmentVariable("WB_API_TOKEN"));
-            List<BaseRequest> requests = new List<BaseRequest>();
-            requests.Add(new StockRequest(httpClient, BaseURL));
+            httpClient.DefaultRequestHeaders.Add("Authorization", _authKey);
+            List<BaseRequest> requests = new List<BaseRequest>
+            {
+                new StockRequest(httpClient, BaseURL)
+            };
 
             foreach (BaseRequest request in requests)
             {

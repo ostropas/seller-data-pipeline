@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.WB
 {
-    internal abstract class BaseWBRequest<T> : BaseRequest<T>
+    internal abstract class BaseWBRequest<T> : BaseGetRequest<T>
     {
-        protected string BaseURL => "https://statistics-api.wildberries.ru/";
-        protected override void CreateRequest(HttpClient httpClient)
+        protected BaseWBRequest(HttpClient httpClient, string baseUrl) : base(httpClient, baseUrl)
         {
         }
+
     }
 }

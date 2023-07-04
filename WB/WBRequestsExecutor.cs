@@ -9,13 +9,21 @@ namespace MarketplaceAnalytics.WB
 {
     internal class WBRequestsExecutor : IBaseExecutor
     {
+        private string BaseURL => "https://statistics-api.wildberries.ru/";
+
+
         public async Task Execute()
         {
-            var request = new StockRequest();
-            var httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Authorization", Environment.GetEnvironmentVariable("WB_API_TOKEN"));
-            var res = await request.GetRequest(httpClient);
 
+            HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Add("Authorization", Environment.GetEnvironmentVariable("WB_API_TOKEN"));
+            List<BaseRequest> requests = new List<BaseRequest>();
+            requests.Add(new StockRequest(httpClient, BaseURL));
+
+            foreach (BaseRequest request in requests)
+            {
+                await request.Request();
+            }
         }
     }
 }

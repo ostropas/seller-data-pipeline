@@ -8,9 +8,11 @@ namespace MarketplaceAnalytics.WB
 {
     internal abstract class BaseWBRequest<T> : BaseGetRequest<T>
     {
-        protected BaseWBRequest(HttpClient httpClient, string baseUrl) : base(httpClient, baseUrl)
-        {
-        }
+        protected WbContext WbContext { get; set; }
 
+        protected BaseWBRequest(HttpClient httpClient, string baseUrl, WbContext wbContext) : base(httpClient, baseUrl)
+        {
+            WbContext = wbContext;
+        }
     }
 }

@@ -14,5 +14,6 @@ namespace MarketplaceAnalytics
     internal class WbSettings
     {
         public string AuthKey { get; set; }
+        public string ConnectionString { get; set; }
     }
 }

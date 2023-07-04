@@ -6,27 +6,31 @@ namespace MarketplaceAnalytics.WB
     {
         private string BaseURL => "https://statistics-api.wildberries.ru/";
 
-        private string _authKey;
+        private WbSettings _settings;
 
-        public WBRequestsExecutor(string authKey)
+        public WBRequestsExecutor(WbSettings settings)
         {
-            _authKey = authKey;
+            _settings = settings;
         }
 
         public async Task Execute()
         {
 
             HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Authorization", _authKey);
+            WbContext wbContext = new WbContext(_settings.ConnectionString);
+            httpClient.DefaultRequestHeaders.Add("Authorization", _settings.AuthKey);
             List<BaseRequest> requests = new List<BaseRequest>
             {
-                new StockRequest(httpClient, BaseURL)
+                new StockRequest(httpClient, BaseURL, wbContext)
             };
 
             foreach (BaseRequest request in requests)
             {
                 await request.Request();
             }
+
+            httpClient.Dispose();
+            wbContext.Dispose();
         }
     }
 }

@@ -8,7 +8,7 @@ Settings settings = JsonConvert.DeserializeObject<Settings>(strSettings);
 
 List<IBaseExecutor> executors = new()
 {
-    new WBRequestsExecutor(settings.WbSettings.AuthKey)
+    new WBRequestsExecutor(settings.WbSettings)
 };
 
 foreach (IBaseExecutor item in executors)

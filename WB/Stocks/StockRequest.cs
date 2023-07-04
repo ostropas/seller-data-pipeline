@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web;
+﻿using System.Web;
 
 namespace MarketplaceAnalytics.WB.Stocks
 {
     internal class StockRequest : BaseWBRequest<List<StockModel>>
     {
-        public StockRequest(HttpClient httpClient, string baseUrl) : base(httpClient, baseUrl)
+        public StockRequest(HttpClient httpClient, string baseUrl, WbContext wbContext) : base(httpClient, baseUrl, wbContext)
         {
         }
 

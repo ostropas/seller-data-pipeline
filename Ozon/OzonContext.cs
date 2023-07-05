@@ -13,11 +13,11 @@ namespace MarketplaceAnalytics.Ozon
         private string _dbConnectionString;
         public OzonContext(string connectionString) {
             _dbConnectionString = connectionString;
-            //Database.EnsureCreated();
+            Database.EnsureCreated();
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString);
 
-        public DbSet<StockModel> Stocks { get; set; }
+        public DbSet<StockItemModel> OzonStocks { get; set; }
     }
 }

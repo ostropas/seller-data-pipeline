@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -8,7 +10,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 {
     internal class StockModel
     {
-        public string code { get; set; }
+        public List<StockItemModel> rows { get; set; }
     }
 
     internal class StockResponse
@@ -16,17 +18,18 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         public StockModel result { get; set; }
     }
 
-    internal class StockFileModel
+    internal class StockItemModel
     {
-        public string Article { get; set; }
-        public string OzonProductId { get;set; }
-        public string SkuId { get; set; }
-        public string Name { get; set; }
-        public long BarCode { get; set; }
-        public string Status { get; set; }
-        public string IsVisible { get; set; }
-        public string CreateDate { get; set; }
-        public string AvailableOzonCount { get;set; }
-        public string ReservedCount { get;set; }
+        public long sku { get; set; }
+        public string warehouse_name { get;set; }
+        public string item_code { get; set; }
+        public string item_name { get; set; }
+        public int promised_amount { get; set; }
+        public int free_to_sell_amount { get; set; }
+        public int reserved_amount { get; set; }
+        public DateTime update_time { get; set; }
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int id { get; set; }
     }
 }

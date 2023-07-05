@@ -1,6 +1,4 @@
-﻿using Csv;
-using MarketplaceAnalytics.Ozon.Reports;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -21,49 +19,34 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 
         public async Task Execute()
         {
-            StockRequest stockRequest = new StockRequest(HttpClient, null, OzonContext);
-            await stockRequest.Request();
+            StockRequestModel requestModel = new StockRequestModel();
+            requestModel.offset = 0;
 
-            JsonContent stockReportContent = JsonContent.Create(stockRequest.Result.result);
-            ReportInfoRequest reportRequest = new ReportInfoRequest(HttpClient, stockReportContent, OzonContext);
-            bool fileCreated = false;
-            int attemptToCheckFile = 0;
 
-            while (!fileCreated && attemptToCheckFile++ < 10)
+            List<StockItemModel> items = new List<StockItemModel>();
+
+            int maxCount = 100;
+            while (true && maxCount-- > 0)
             {
-                await reportRequest.Request();
-
-                if (!string.IsNullOrEmpty(reportRequest.Result.result.file))
+                JsonContent stockReportContent = JsonContent.Create(requestModel);
+                StockRequest stockRequest = new StockRequest(HttpClient, stockReportContent, OzonContext);
+                await stockRequest.Request();
+                var res = stockRequest.Result;
+                if (res.result.rows.Count == 0)
                 {
-                    fileCreated = true;
-                } else
-                {
-                    await Task.Delay(1000);
+                    break;
                 }
+
+                items.AddRange(res.result.rows);
+                requestModel.offset += 1000;
             }
 
-            if (string.IsNullOrEmpty(reportRequest.Result.result.file))
-            {
-                Console.WriteLine($"Stock command error: report file {stockRequest.Result.result.code} not exist");
-                return;
+            foreach (var item in items) { 
+                item.update_time = DateTime.UtcNow;
             }
 
-            HttpClient fileClient = new HttpClient();
-            Uri uri = new Uri(reportRequest.Result.result.file);
-            HttpResponseMessage fileRes = await fileClient.GetAsync(uri);
-            fileClient.Dispose();
-            string fileStr = await fileRes.Content.ReadAsStringAsync();
-
-            var options = new CsvOptions // Defaults
-            {
-                Separator = ';', // Autodetects based on first row
-                NewLine = Environment.NewLine // The new line string to use when multiline field values are read (Requires "AllowNewLineInEnclosedFieldValues" to be set to "true" for this to have any effect.)
-            };
-
-            foreach (var line in Csv.CsvReader.ReadFromText(fileStr, options))
-            {
-                var m = line;
-            }
+            await OzonContext.OzonStocks.AddRangeAsync(items);
+            await OzonContext.SaveChangesAsync();
         }
     }
 }

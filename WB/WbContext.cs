@@ -18,6 +18,6 @@ namespace MarketplaceAnalytics.WB
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString);
 
-        public DbSet<StockModel> Stocks { get; set; }
+        public DbSet<StockModel> WbStocks { get; set; }
     }
 }

@@ -10,7 +10,7 @@ namespace MarketplaceAnalytics.WB.Stocks
 
         protected override void AfterRequest(List<StockModel> response)
         {
-            WbContext.Stocks.AddRange(response);
+            WbContext.WbStocks.AddRange(response);
             WbContext.SaveChanges();
         }
 

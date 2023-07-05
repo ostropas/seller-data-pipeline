@@ -19,7 +19,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         protected override string Url()
         {
             var uriBuilder = new UriBuilder();
-            uriBuilder.Path = "v1/report/stock/create";
+            uriBuilder.Path = "v2/analytics/stock_on_warehouses";
             return uriBuilder.Uri.PathAndQuery;
         }
     }

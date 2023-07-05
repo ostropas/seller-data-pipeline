@@ -12,8 +12,9 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         {
         }
 
-        protected override void AfterRequest(StockResponse response)
+        protected override Task AfterRequest(StockResponse response)
         {
+            return Task.CompletedTask;
         }
 
         protected override string Url()

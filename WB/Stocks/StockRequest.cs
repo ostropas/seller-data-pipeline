@@ -8,10 +8,10 @@ namespace MarketplaceAnalytics.WB.Stocks
         {
         }
 
-        protected override void AfterRequest(List<StockModel> response)
+        protected override async Task AfterRequest(List<StockModel> response)
         {
             WbContext.WbStocks.AddRange(response);
-            WbContext.SaveChanges();
+            await WbContext.SaveChangesAsync();
         }
 
         protected override string Url()

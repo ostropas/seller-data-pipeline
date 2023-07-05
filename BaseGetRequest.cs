@@ -29,7 +29,7 @@ namespace MarketplaceAnalytics
         {
         }
 
-        protected abstract void AfterRequest(T response);
+        protected abstract Task AfterRequest(T response);
 
         private async Task<T> GetRequest(HttpClient httpClient)
         {
@@ -50,7 +50,7 @@ namespace MarketplaceAnalytics
         public override async Task Request()
         {
             Result = await GetRequest(HttpClient);
-            AfterRequest(Result);
+            await AfterRequest(Result);
         }
     }
 
@@ -64,7 +64,7 @@ namespace MarketplaceAnalytics
             _content = httpContent;
         }
 
-        protected abstract void AfterRequest(T response);
+        protected abstract Task AfterRequest(T response);
 
         private async Task<T> Request(HttpClient httpClient, HttpContent? content)
         {
@@ -85,7 +85,7 @@ namespace MarketplaceAnalytics
         public override async Task Request()
         {
             Result = await Request(HttpClient, _content);
-            AfterRequest(Result);
+            await AfterRequest(Result);
         }
     }
 }

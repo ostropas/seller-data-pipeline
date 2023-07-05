@@ -27,14 +27,14 @@ namespace MarketplaceAnalytics.Ozon
             httpClient.DefaultRequestHeaders.Add("Api-Key", _settings.ApiKey);
             httpClient.BaseAddress = new UriBuilder(BaseURL).Uri;
 
-            List<ICommand> requests = new List<ICommand>
+            List<ICommand> commands = new List<ICommand>
             {
-                //new StockRequest(httpClient, null, ozonContext)
+                new StockCommand(httpClient, ozonContext)
             };
 
-            foreach (BaseRequest request in requests)
+            foreach (ICommand command in commands)
             {
-                await request.Request();
+                await command.Execute();
             }
 
             httpClient.Dispose();

@@ -6,20 +6,21 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Stocks
 {
-    internal class StockRequest : BaseOzonPostRequest<StockModel>
+    internal class StockRequest : BaseOzonPostRequest<StockResponse>
     {
-        public StockRequest(HttpClient httpClient, HttpContent? httpContent, OzonContext wbContext) : base(httpClient, httpContent, wbContext)
+        public StockRequest(HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext) : base(httpClient, httpContent, ozonContext)
         {
         }
 
-        protected override void AfterRequest(StockModel response)
+        protected override void AfterRequest(StockResponse response)
         {
-            throw new NotImplementedException();
         }
 
         protected override string Url()
         {
-            throw new NotImplementedException();
+            var uriBuilder = new UriBuilder();
+            uriBuilder.Path = "v1/report/stock/create";
+            return uriBuilder.Uri.PathAndQuery;
         }
     }
 }

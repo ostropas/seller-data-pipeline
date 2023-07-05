@@ -24,6 +24,7 @@ namespace MarketplaceAnalytics
 
     internal abstract class BaseGetRequest<T> : BaseRequest
     {
+        public T Result;
         protected BaseGetRequest(HttpClient httpClient) : base(httpClient)
         {
         }
@@ -48,13 +49,14 @@ namespace MarketplaceAnalytics
 
         public override async Task Request()
         {
-            T res = await GetRequest(HttpClient);
-            AfterRequest(res);
+            Result = await GetRequest(HttpClient);
+            AfterRequest(Result);
         }
     }
 
     internal abstract class BasePostRequest<T> : BaseRequest
     {
+        public T Result;
         private HttpContent? _content;
 
         protected BasePostRequest(HttpClient httpClient, HttpContent? httpContent) : base(httpClient)
@@ -82,8 +84,8 @@ namespace MarketplaceAnalytics
 
         public override async Task Request()
         {
-            T res = await Request(HttpClient, _content);
-            AfterRequest(res);
+            Result = await Request(HttpClient, _content);
+            AfterRequest(Result);
         }
     }
 }

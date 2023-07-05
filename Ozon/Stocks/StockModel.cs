@@ -8,5 +8,11 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 {
     internal class StockModel
     {
+        public string code { get; set; }
+    }
+
+    internal class StockResponse
+    {
+        public StockModel result { get; set; }
     }
 }

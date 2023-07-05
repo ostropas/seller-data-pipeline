@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon
 {
-    internal abstract class BaseOzonRequest<T> : BaseGetRequest<T>
+    internal abstract class BaseOzonGetRequest<T> : BaseGetRequest<T>
     {
         protected OzonContext OzonContext { get; set; }
 
-        protected BaseOzonRequest(HttpClient httpClient, OzonContext wbContext) : base(httpClient)
+        protected BaseOzonGetRequest(HttpClient httpClient, OzonContext ozonContext) : base(httpClient)
         {
-            OzonContext  = wbContext;
+            OzonContext  = ozonContext;
         }
     }
 
@@ -20,9 +20,9 @@ namespace MarketplaceAnalytics.Ozon
     {
         protected OzonContext OzonContext { get; set; }
 
-        protected BaseOzonPostRequest(HttpClient httpClient, HttpContent? httpContent, OzonContext wbContext) : base(httpClient, httpContent)
+        protected BaseOzonPostRequest(HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext) : base(httpClient, httpContent)
         {
-            OzonContext  = wbContext;
+            OzonContext  = ozonContext;
         }
     }
 }

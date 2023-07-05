@@ -11,14 +11,12 @@ namespace MarketplaceAnalytics
     internal abstract class BaseRequest
     {
         protected HttpClient HttpClient;
-        protected string BaseUrl;
 
         protected abstract string Url();
         
-        public BaseRequest(HttpClient httpClient, string baseUrl)
+        public BaseRequest(HttpClient httpClient)
         {
             HttpClient = httpClient;
-            BaseUrl = baseUrl;
         }
 
         public abstract Task Request();
@@ -26,7 +24,7 @@ namespace MarketplaceAnalytics
 
     internal abstract class BaseGetRequest<T> : BaseRequest
     {
-        protected BaseGetRequest(HttpClient httpClient, string baseUrl) : base(httpClient, baseUrl)
+        protected BaseGetRequest(HttpClient httpClient) : base(httpClient)
         {
         }
 
@@ -51,6 +49,40 @@ namespace MarketplaceAnalytics
         public override async Task Request()
         {
             T res = await GetRequest(HttpClient);
+            AfterRequest(res);
+        }
+    }
+
+    internal abstract class BasePostRequest<T> : BaseRequest
+    {
+        private HttpContent? _content;
+
+        protected BasePostRequest(HttpClient httpClient, HttpContent? httpContent) : base(httpClient)
+        {
+            _content = httpContent;
+        }
+
+        protected abstract void AfterRequest(T response);
+
+        private async Task<T> Request(HttpClient httpClient, HttpContent? content)
+        {
+            HttpResponseMessage response = await httpClient.PostAsync(Url(), content);
+            string data = await response.Content.ReadAsStringAsync();
+            try
+            {
+                T res = JsonConvert.DeserializeObject<T>(data);
+                return res;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.ToString());
+            }
+            return default;
+        }
+
+        public override async Task Request()
+        {
+            T res = await Request(HttpClient, _content);
             AfterRequest(res);
         }
     }

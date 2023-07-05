@@ -19,9 +19,10 @@ namespace MarketplaceAnalytics.WB
             HttpClient httpClient = new HttpClient();
             WbContext wbContext = new WbContext(_settings.ConnectionString);
             httpClient.DefaultRequestHeaders.Add("Authorization", _settings.AuthKey);
+            httpClient.BaseAddress = new Uri(BaseURL);
             List<BaseRequest> requests = new List<BaseRequest>
             {
-                new StockRequest(httpClient, BaseURL, wbContext)
+                new StockRequest(httpClient, wbContext)
             };
 
             foreach (BaseRequest request in requests)

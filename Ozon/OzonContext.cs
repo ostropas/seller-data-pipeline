@@ -1,0 +1,23 @@
+﻿using MarketplaceAnalytics.Ozon.Stocks;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace MarketplaceAnalytics.Ozon
+{
+    internal class OzonContext : DbContext
+    {
+        private string _dbConnectionString;
+        public OzonContext(string connectionString) {
+            _dbConnectionString = connectionString;
+            Database.EnsureCreated();
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString);
+
+        public DbSet<StockModel> Stocks { get; set; }
+    }
+}

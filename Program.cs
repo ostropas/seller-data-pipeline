@@ -10,7 +10,7 @@ Settings settings = JsonConvert.DeserializeObject<Settings>(strSettings);
 
 List<IBaseExecutor> executors = new()
 {
-    //new WBRequestsExecutor(settings.WbSettings),
+    new WBRequestsExecutor(settings.WbSettings),
     new OzonRequestsExecutor(settings.OzonSettings)
 };
 

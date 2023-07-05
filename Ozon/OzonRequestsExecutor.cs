@@ -1,4 +1,7 @@
 ﻿using MarketplaceAnalytics.Ozon.Stocks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,6 +26,15 @@ namespace MarketplaceAnalytics.Ozon
 
             HttpClient httpClient = new HttpClient();
             OzonContext ozonContext = new OzonContext (_settings.ConnectionString);
+
+            RelationalDatabaseCreator databaseCreator =
+            (RelationalDatabaseCreator)ozonContext.Database.GetService<IDatabaseCreator>();
+
+            if (!ozonContext.OzonStocks.CheckTableExists())
+            {
+                await databaseCreator.CreateTablesAsync();
+            }
+
             httpClient.DefaultRequestHeaders.Add("Client-Id", _settings.ClientId);
             httpClient.DefaultRequestHeaders.Add("Api-Key", _settings.ApiKey);
             httpClient.BaseAddress = new UriBuilder(BaseURL).Uri;

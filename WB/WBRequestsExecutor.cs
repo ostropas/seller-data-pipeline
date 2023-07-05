@@ -1,4 +1,7 @@
 ﻿using MarketplaceAnalytics.WB.Stocks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace MarketplaceAnalytics.WB
 {
@@ -18,6 +21,15 @@ namespace MarketplaceAnalytics.WB
 
             HttpClient httpClient = new HttpClient();
             WbContext wbContext = new WbContext(_settings.ConnectionString);
+
+            RelationalDatabaseCreator databaseCreator =
+            (RelationalDatabaseCreator)wbContext.Database.GetService<IDatabaseCreator>();
+
+            if (!wbContext.WbStocks.CheckTableExists())
+            {
+                await databaseCreator.CreateTablesAsync();
+            }
+
             httpClient.DefaultRequestHeaders.Add("Authorization", _settings.AuthKey);
             httpClient.BaseAddress = new Uri(BaseURL);
             List<BaseRequest> requests = new List<BaseRequest>

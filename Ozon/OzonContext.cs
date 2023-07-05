@@ -13,6 +13,7 @@ namespace MarketplaceAnalytics.Ozon
         private string _dbConnectionString;
         public OzonContext(string connectionString) {
             _dbConnectionString = connectionString;
+            Database.Migrate();
             Database.EnsureCreated();
         }
 

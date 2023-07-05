@@ -1,6 +1,8 @@
-﻿using MarketplaceAnalytics.Ozon.Reports;
+﻿using Csv;
+using MarketplaceAnalytics.Ozon.Reports;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http.Json;
 using System.Text;
@@ -51,6 +53,17 @@ namespace MarketplaceAnalytics.Ozon.Stocks
             HttpResponseMessage fileRes = await fileClient.GetAsync(uri);
             fileClient.Dispose();
             string fileStr = await fileRes.Content.ReadAsStringAsync();
+
+            var options = new CsvOptions // Defaults
+            {
+                Separator = ';', // Autodetects based on first row
+                NewLine = Environment.NewLine // The new line string to use when multiline field values are read (Requires "AllowNewLineInEnclosedFieldValues" to be set to "true" for this to have any effect.)
+            };
+
+            foreach (var line in Csv.CsvReader.ReadFromText(fileStr, options))
+            {
+                var m = line;
+            }
         }
     }
 }

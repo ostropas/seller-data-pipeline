@@ -39,6 +39,7 @@ namespace MarketplaceAnalytics.WB.Stocks
         public int Price { get; set; }
         [Column("discount")]
         public int Discount { get; set; }
+        public DateTime update_time { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }

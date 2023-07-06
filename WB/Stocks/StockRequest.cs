@@ -10,6 +10,10 @@ namespace MarketplaceAnalytics.WB.Stocks
 
         protected override async Task AfterRequest(List<StockModel> response)
         {
+            foreach (var item in response)
+            {
+                item.update_time = DateTime.UtcNow;
+            }
             WbContext.WbStocks.AddRange(response);
             await WbContext.SaveChangesAsync();
         }
@@ -19,7 +23,10 @@ namespace MarketplaceAnalytics.WB.Stocks
             var uriBuilder = new UriBuilder();
             uriBuilder.Path = "api/v1/supplier/stocks";
             var query = HttpUtility.ParseQueryString(uriBuilder.Query);
-            query["dateFrom"] = "2019-06-20";
+            DateTime date = DateTime.UtcNow;
+            date = date.AddDays(-1);
+            string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
+            query["dateFrom"] = dateStr ;
             uriBuilder.Query = query.ToString();
             return uriBuilder.Uri.PathAndQuery;
         }

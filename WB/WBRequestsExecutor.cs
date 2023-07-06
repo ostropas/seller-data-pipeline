@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.Stocks;
+﻿using MarketplaceAnalytics.WB.Sales;
+using MarketplaceAnalytics.WB.Stocks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -34,7 +35,8 @@ namespace MarketplaceAnalytics.WB
             httpClient.BaseAddress = new Uri(BaseURL);
             List<BaseRequest> requests = new List<BaseRequest>
             {
-                new StockRequest(httpClient, wbContext)
+                new StockRequest(httpClient, wbContext),
+                new SaleRequest(httpClient, wbContext)
             };
 
             foreach (BaseRequest request in requests)

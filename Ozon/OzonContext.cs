@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.Ozon
             Database.EnsureCreated();
         }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString);
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString).UseSnakeCaseNamingConvention();
 
         public DbSet<StockItemModel> OzonStocks { get; set; }
     }

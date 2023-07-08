@@ -1,8 +1,10 @@
-﻿using MarketplaceAnalytics.Ozon.Stocks;
+﻿using MarketplaceAnalytics.Ozon.Delivery;
+using MarketplaceAnalytics.Ozon.Stocks;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -20,5 +22,6 @@ namespace MarketplaceAnalytics.Ozon
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString).UseSnakeCaseNamingConvention();
 
         public DbSet<StockItemModel> OzonStocks { get; set; }
+        public DbSet<DeliveryItemModel> OzonDeliveryItems { get; set; }
     }
 }

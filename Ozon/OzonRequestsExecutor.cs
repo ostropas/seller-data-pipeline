@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.Ozon.Stocks;
+﻿using MarketplaceAnalytics.Ozon.Delivery;
+using MarketplaceAnalytics.Ozon.Stocks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -41,7 +42,7 @@ namespace MarketplaceAnalytics.Ozon
 
             List<ICommand> commands = new List<ICommand>
             {
-                new StockCommand(httpClient, ozonContext)
+                new DeliveryCommand(httpClient, ozonContext)
             };
 
             foreach (ICommand command in commands)

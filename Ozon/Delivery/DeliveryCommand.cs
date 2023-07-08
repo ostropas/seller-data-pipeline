@@ -27,6 +27,10 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             {
                 since = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", dateTime)
             };
+            requestModel.with = new With()
+            {
+                analytics_data = true
+            };
             requestModel.limit = 1000;
 
 

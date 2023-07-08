@@ -30,6 +30,27 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public List<DeliveryItemModel> result { get; set; }
     }
 
+    [Table("ozon_delivery_analytics_data")]
+    public class AnalyticsData
+    {
+        public string region { get; set; }
+        public string city { get; set; }
+        public string delivery_type { get; set; }
+        public bool is_premium { get; set; }
+        public string payment_type_group_name { get; set; }
+        public long warehouse_id { get; set; }
+        public string warehouse_name { get; set; }
+        public bool is_legal { get; set; }
+
+        [ForeignKey("Delivery")]
+        public long delivery_id { get; set; }
+        public virtual DeliveryItemModel Delivery { get; set; }
+
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long id { get; set; }
+    }
+
     public class DeliveryItemModel
     {
         public ulong order_id { get; set; }
@@ -40,6 +61,8 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public DateTime created_at { get; set; }
         public DateTime in_process_at { get; set; }
         public List<Product> products { get; set; }
+        public AnalyticsData analytics_data { get; set; }
+
         public DateTime update_time { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

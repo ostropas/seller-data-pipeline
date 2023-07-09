@@ -124,6 +124,11 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                     string id = item.dimensions[0].id;
                     AnalyticsModel newModel = results.FirstOrDefault(x => x.ozon_id == id);
 
+                    if (newModel == null)
+                    {
+                        continue;
+                    }
+
                     Type type = newModel.GetType();
                     for (int i = 0; i < requestModel.metrics.Count; i++)
                     {

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MarketplaceAnalytics.Ozon.Delivery;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -8,8 +9,8 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Delivery
 {
-    [Table("ozon_products")]
-    public class Product
+
+    public class BaseProduct<TDelivery>
     {
         public int sku { get; set; }
         public string name { get; set; }
@@ -22,16 +23,25 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public long id { get; set; }
         [ForeignKey("Delivery")]
         public long delivery_id { get; set; }
-        public virtual DeliveryItemModel Delivery { get; set; }
+        public virtual TDelivery Delivery { get; set; }
     }
 
-    public class DeliveryModel
+    [Table("ozon_products")]
+    public class Product : BaseProduct<DeliveryItemModel> { }
+    [Table("ozon_daily_products")]
+    public class DailyProduct : BaseProduct<DailyDeliveryItemModel> { }
+
+
+    public class BaseDeliveryModel<T>
     {
-        public List<DeliveryItemModel> result { get; set; }
+        public List<T> result { get; set; }
     }
 
-    [Table("ozon_delivery_analytics_data")]
-    public class AnalyticsData
+    public class DeliveryModel : BaseDeliveryModel<DeliveryItemModel> {}
+    public class DailyDeliveryModel : BaseDeliveryModel<DailyDeliveryItemModel> {}
+
+
+    public class BaseAnalyticsData<TDelivery>
     {
         public string region { get; set; }
         public string city { get; set; }
@@ -44,14 +54,20 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
         [ForeignKey("Delivery")]
         public long delivery_id { get; set; }
-        public virtual DeliveryItemModel Delivery { get; set; }
+        public virtual TDelivery Delivery { get; set; }
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
     }
 
-    public class DeliveryItemModel
+    [Table("ozon_delivery_analytics_data")]
+    public class AnalyticsData : BaseAnalyticsData<DeliveryItemModel> { }
+    [Table("ozon_daily_delivery_analytics_data")]
+    public class DailyAnalyticsData : BaseAnalyticsData<DailyDeliveryItemModel> { }
+
+
+    public class BaseDeliveryItemModel<TProduct, TAnalytics>
     {
         public ulong order_id { get; set; }
         public string order_number { get; set; }
@@ -60,12 +76,18 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public int cancel_reason_id { get; set; }
         public DateTime created_at { get; set; }
         public DateTime in_process_at { get; set; }
-        public List<Product> products { get; set; }
-        public AnalyticsData analytics_data { get; set; }
+        public List<TProduct> products { get; set; }
+        public TAnalytics analytics_data { get; set; }
 
         public DateTime update_time { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
     }
+
+    public class DeliveryItemModel : BaseDeliveryItemModel<Product, AnalyticsData>
+    {
+    }
+
+    public class DailyDeliveryItemModel : BaseDeliveryItemModel<DailyProduct, DailyAnalyticsData> { }
 }

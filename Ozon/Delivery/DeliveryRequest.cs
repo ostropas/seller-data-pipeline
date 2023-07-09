@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Delivery
 {
-    internal class DeliveryRequest : BaseOzonPostRequest<DeliveryModel>
+    internal class DeliveryRequest<T, TItem> : BaseOzonPostRequest<T> where T : BaseDeliveryModel<TItem>
     {
         public DeliveryRequest (HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext) : base(httpClient, httpContent, ozonContext)
         {
         }
 
-        protected override Task AfterRequest(DeliveryModel response)
+        protected override Task AfterRequest(T response)
         {
             return Task.CompletedTask;
         }

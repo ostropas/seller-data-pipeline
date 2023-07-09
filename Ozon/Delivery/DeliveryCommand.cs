@@ -40,7 +40,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             while (true && maxCount-- > 0)
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
-                DeliveryRequest request = new DeliveryRequest (HttpClient, jsonContent , OzonContext);
+                var request = new DeliveryRequest<DeliveryModel, DeliveryItemModel> (HttpClient, jsonContent , OzonContext);
                 await request.Request();
                 var res = request.Result;
                 if (res == null || res.result.Count == 0)

@@ -24,6 +24,7 @@ namespace MarketplaceAnalytics.Ozon
 
         public DbSet<StockItemModel> OzonStocks { get; set; }
         public DbSet<DeliveryItemModel> OzonDeliveryItems { get; set; }
+        public DbSet<DailyDeliveryItemModel> OzonDailyDeliveryItems { get; set; }
         public DbSet<AnalyticsModel> OzonAnalytics { get; set; }
     }
 }

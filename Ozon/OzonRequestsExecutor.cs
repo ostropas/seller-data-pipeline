@@ -45,7 +45,8 @@ namespace MarketplaceAnalytics.Ozon
             {
                 new StockCommand(httpClient, ozonContext),
                 new DeliveryCommand(httpClient, ozonContext),
-                new AnalyticsCommand(httpClient, ozonContext)
+                new AnalyticsCommand(httpClient, ozonContext),
+                new DailyDeliveryCommand(httpClient, ozonContext)
             };
 
             foreach (ICommand command in commands)

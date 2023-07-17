@@ -10,22 +10,33 @@ class Program
     static public async Task Main(String[] args)
     {
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+        LogWriter logWriter = new LogWriter();
 
-        string strSettings = File.ReadAllText(args[0]);
-        Settings settings = JsonConvert.DeserializeObject<Settings>(strSettings);
+        logWriter.Log("Start update");
 
-        List<IBaseExecutor> executors = new()
+        try
         {
-            new WBRequestsExecutor(settings.WbSettings),
-            new OzonRequestsExecutor(settings.OzonSettings)
-        };
+            string strSettings = File.ReadAllText(args[0]);
+            Settings settings = JsonConvert.DeserializeObject<Settings>(strSettings);
 
-        foreach (IBaseExecutor item in executors)
+            List<IBaseExecutor> executors = new()
+            {
+                new WBRequestsExecutor(settings.WbSettings),
+                new OzonRequestsExecutor(settings.OzonSettings)
+            };
+
+            foreach (IBaseExecutor item in executors)
+            {
+                await item.Execute(); 
+            }
+        }
+        catch (Exception e)
         {
-            await item.Execute(); 
+            logWriter.Log($"Update error: {e.ToString()}");
+            return;
         }
 
-        Console.WriteLine("Update completed");
+        logWriter.Log("Update completed");
     }
 }
 

@@ -10,7 +10,7 @@ namespace MarketplaceAnalytics.WB
     {
         protected WbContext WbContext { get; set; }
 
-        protected BaseWBRequest(HttpClient httpClient, WbContext wbContext) : base(httpClient)
+        protected BaseWBRequest(HttpClient httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, logWriter)
         {
             WbContext = wbContext;
         }

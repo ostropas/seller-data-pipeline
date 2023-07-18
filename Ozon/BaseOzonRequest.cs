@@ -10,7 +10,7 @@ namespace MarketplaceAnalytics.Ozon
     {
         protected OzonContext OzonContext { get; set; }
 
-        protected BaseOzonGetRequest(HttpClient httpClient, OzonContext ozonContext) : base(httpClient)
+        protected BaseOzonGetRequest(HttpClient httpClient, OzonContext ozonContext, LogWriter logWriter) : base(httpClient, logWriter)
         {
             OzonContext  = ozonContext;
         }
@@ -20,7 +20,7 @@ namespace MarketplaceAnalytics.Ozon
     {
         protected OzonContext OzonContext { get; set; }
 
-        protected BaseOzonPostRequest(HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext) : base(httpClient, httpContent)
+        protected BaseOzonPostRequest(HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext, LogWriter logWriter) : base(httpClient, httpContent, logWriter)
         {
             OzonContext  = ozonContext;
         }

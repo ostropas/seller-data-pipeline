@@ -12,9 +12,11 @@ namespace MarketplaceAnalytics.Ozon.Analytics
     {
         private HttpClient HttpClient { get; set; }
         private OzonContext OzonContext { get; set; }
-        public AnalyticsCommand  (HttpClient httpClient, OzonContext ozonContext) { 
+        private LogWriter LogWriter { get; set; }
+        public AnalyticsCommand  (HttpClient httpClient, OzonContext ozonContext, LogWriter logWriter) { 
             HttpClient = httpClient;
             OzonContext = ozonContext;
+            LogWriter = logWriter;
         }
 
         public async Task Execute()
@@ -65,7 +67,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             while (true && maxCount-- > 0)
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
-                AnalyticsRequest request = new AnalyticsRequest(HttpClient, jsonContent , OzonContext);
+                AnalyticsRequest request = new AnalyticsRequest(HttpClient, jsonContent , OzonContext, LogWriter);
                 await request.Request();
                 var res = request.Result;
                 if (res == null || res.result == null || res.result.data.Count == 0)
@@ -111,7 +113,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             while (true && maxCount-- > 0)
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
-                AnalyticsRequest request = new AnalyticsRequest(HttpClient, jsonContent , OzonContext);
+                AnalyticsRequest request = new AnalyticsRequest(HttpClient, jsonContent , OzonContext, LogWriter);
                 await request.Request();
                 var res = request.Result;
                 if (res == null || res.result == null || res.result.data.Count == 0)

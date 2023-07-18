@@ -11,9 +11,11 @@ namespace MarketplaceAnalytics.Ozon.Delivery
     {
         private HttpClient HttpClient { get; set; }
         private OzonContext OzonContext { get; set; }
-        public DailyDeliveryCommand (HttpClient httpClient, OzonContext ozonContext) { 
+        private LogWriter LogWriter { get; set; }
+        public DailyDeliveryCommand (HttpClient httpClient, OzonContext ozonContext, LogWriter logWriter) { 
             HttpClient = httpClient;
             OzonContext = ozonContext;
+            LogWriter = logWriter;
         }
 
         public async Task Execute()
@@ -40,7 +42,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             while (true && maxCount-- > 0)
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
-                var request = new DeliveryRequest<DailyDeliveryModel, DailyDeliveryItemModel> (HttpClient, jsonContent , OzonContext);
+                var request = new DeliveryRequest<DailyDeliveryModel, DailyDeliveryItemModel> (HttpClient, jsonContent , OzonContext, LogWriter);
                 await request.Request();
                 var res = request.Result;
                 if (res == null || res.result.Count == 0)

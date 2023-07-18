@@ -21,8 +21,8 @@ class Program
 
             List<IBaseExecutor> executors = new()
             {
-                new WBRequestsExecutor(settings.WbSettings),
-                new OzonRequestsExecutor(settings.OzonSettings)
+                new WBRequestsExecutor(settings.WbSettings, logWriter),
+                new OzonRequestsExecutor(settings.OzonSettings, logWriter)
             };
 
             foreach (IBaseExecutor item in executors)

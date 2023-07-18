@@ -11,12 +11,14 @@ namespace MarketplaceAnalytics
     internal abstract class BaseRequest
     {
         protected HttpClient HttpClient;
+        protected LogWriter LogWriter;
 
         protected abstract string Url();
         
-        public BaseRequest(HttpClient httpClient)
+        public BaseRequest(HttpClient httpClient, LogWriter logWriter)
         {
             HttpClient = httpClient;
+            LogWriter = logWriter;
         }
 
         public abstract Task Request();
@@ -25,7 +27,7 @@ namespace MarketplaceAnalytics
     internal abstract class BaseGetRequest<T> : BaseRequest
     {
         public T Result;
-        protected BaseGetRequest(HttpClient httpClient) : base(httpClient)
+        protected BaseGetRequest(HttpClient httpClient, LogWriter logWriter) : base(httpClient, logWriter)
         {
         }
 
@@ -34,6 +36,12 @@ namespace MarketplaceAnalytics
         private async Task<T> GetRequest(HttpClient httpClient)
         {
             HttpResponseMessage response = await httpClient.GetAsync(Url());
+
+            if (!response.IsSuccessStatusCode)
+            {
+                LogWriter.Log($"Request error: {Url()}\n status: {response.StatusCode}\nerror: {response.ReasonPhrase}");
+            }
+
             string data = await response.Content.ReadAsStringAsync();
             try
             {
@@ -42,7 +50,7 @@ namespace MarketplaceAnalytics
             }
             catch (Exception e)
             {
-                Console.WriteLine(e.ToString());
+                LogWriter.Log($"Can't parse: {Url()}\ndata: {data}\nerror: {e.Message}");
             }
             return default;
         }
@@ -50,6 +58,11 @@ namespace MarketplaceAnalytics
         public override async Task Request()
         {
             Result = await GetRequest(HttpClient);
+            if (Result == null)
+            {
+                LogWriter.Log($"Null result: {Url()}");
+                return;
+            }
             await AfterRequest(Result);
         }
     }
@@ -59,7 +72,7 @@ namespace MarketplaceAnalytics
         public T Result;
         private HttpContent? _content;
 
-        protected BasePostRequest(HttpClient httpClient, HttpContent? httpContent) : base(httpClient)
+        protected BasePostRequest(HttpClient httpClient, HttpContent? httpContent, LogWriter logWriter) : base(httpClient, logWriter)
         {
             _content = httpContent;
         }
@@ -69,6 +82,14 @@ namespace MarketplaceAnalytics
         private async Task<T> Request(HttpClient httpClient, HttpContent? content)
         {
             HttpResponseMessage response = await httpClient.PostAsync(Url(), content);
+
+
+            if (!response.IsSuccessStatusCode)
+            {
+                LogWriter.Log($"Request error: {Url()}\n status: {response.StatusCode}\nerror: {response.ReasonPhrase}");
+            }
+
+
             string data = await response.Content.ReadAsStringAsync();
             try
             {
@@ -77,7 +98,7 @@ namespace MarketplaceAnalytics
             }
             catch (Exception e)
             {
-                Console.WriteLine(e.ToString());
+                LogWriter.Log($"Can't parse: {Url()}\ndata: {data}\nerror: {e.Message}");
             }
             return default;
         }
@@ -85,6 +106,11 @@ namespace MarketplaceAnalytics
         public override async Task Request()
         {
             Result = await Request(HttpClient, _content);
+            if (Result == null)
+            {
+                LogWriter.Log($"Null result: {Url()}");
+                return;
+            }
             await AfterRequest(Result);
         }
     }

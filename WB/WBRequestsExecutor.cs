@@ -11,10 +11,12 @@ namespace MarketplaceAnalytics.WB
         private string BaseURL => "https://statistics-api.wildberries.ru/";
 
         private WbSettings _settings;
+        private LogWriter _logWriter;
 
-        public WBRequestsExecutor(WbSettings settings)
+        public WBRequestsExecutor(WbSettings settings, LogWriter logWriter)
         {
             _settings = settings;
+            _logWriter = logWriter;
         }
 
         public async Task Execute()
@@ -35,8 +37,8 @@ namespace MarketplaceAnalytics.WB
             httpClient.BaseAddress = new Uri(BaseURL);
             List<BaseRequest> requests = new List<BaseRequest>
             {
-                new StockRequest(httpClient, wbContext),
-                new SaleRequest(httpClient, wbContext)
+                new StockRequest(httpClient, wbContext, _logWriter),
+                new SaleRequest(httpClient, wbContext, _logWriter)
             };
 
             foreach (BaseRequest request in requests)

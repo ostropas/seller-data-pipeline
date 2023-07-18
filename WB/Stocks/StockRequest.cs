@@ -4,12 +4,17 @@ namespace MarketplaceAnalytics.WB.Stocks
 {
     internal class StockRequest : BaseWBRequest<List<StockModel>>
     {
-        public StockRequest(HttpClient httpClient, WbContext wbContext) : base(httpClient, wbContext)
+        public StockRequest(HttpClient httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, wbContext, logWriter)
         {
         }
 
         protected override async Task AfterRequest(List<StockModel> response)
         {
+            if (response == null || response.Count == 0)
+            {
+                LogWriter.Log("WBStockRequest: empty response");
+                return;
+            }
             foreach (var item in response)
             {
                 item.update_time = DateTime.UtcNow;

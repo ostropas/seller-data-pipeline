@@ -8,7 +8,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 {
     internal class DeliveryRequest<T, TItem> : BaseOzonPostRequest<T> where T : BaseDeliveryModel<TItem>
     {
-        public DeliveryRequest (HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext) : base(httpClient, httpContent, ozonContext)
+        public DeliveryRequest (HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext, LogWriter logWriter) : base(httpClient, httpContent, ozonContext, logWriter)
         {
         }
 

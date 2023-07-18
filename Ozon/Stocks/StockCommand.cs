@@ -12,9 +12,11 @@ namespace MarketplaceAnalytics.Ozon.Stocks
     {
         private HttpClient HttpClient { get; set; }
         private OzonContext OzonContext { get; set; }
-        public StockCommand(HttpClient httpClient, OzonContext ozonContext) { 
+        private LogWriter LogWriter { get; set; }
+        public StockCommand(HttpClient httpClient, OzonContext ozonContext, LogWriter logWriter) { 
             HttpClient = httpClient;
             OzonContext = ozonContext;
+            LogWriter = logWriter;
         }
 
         public async Task Execute()
@@ -29,7 +31,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
             while (true && maxCount-- > 0)
             {
                 JsonContent stockReportContent = JsonContent.Create(requestModel);
-                StockRequest stockRequest = new StockRequest(HttpClient, stockReportContent, OzonContext);
+                StockRequest stockRequest = new StockRequest(HttpClient, stockReportContent, OzonContext, LogWriter);
                 await stockRequest.Request();
                 var res = stockRequest.Result;
                 if (res.result.rows.Count == 0)

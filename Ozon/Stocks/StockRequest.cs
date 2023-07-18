@@ -8,7 +8,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 {
     internal class StockRequest : BaseOzonPostRequest<StockResponse>
     {
-        public StockRequest(HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext) : base(httpClient, httpContent, ozonContext)
+        public StockRequest(HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext, LogWriter logWriter) : base(httpClient, httpContent, ozonContext, logWriter)
         {
         }
 

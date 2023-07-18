@@ -17,10 +17,12 @@ namespace MarketplaceAnalytics.Ozon
         private string BaseURL => "https://api-seller.ozon.ru/";
 
         private OzonSettings _settings;
+        private LogWriter _logWriter;
 
-        public OzonRequestsExecutor(OzonSettings settings)
+        public OzonRequestsExecutor(OzonSettings settings, LogWriter logWriter)
         {
             _settings = settings;
+            _logWriter = logWriter;
         }
 
         public async Task Execute()
@@ -43,10 +45,10 @@ namespace MarketplaceAnalytics.Ozon
 
             List<ICommand> commands = new List<ICommand>
             {
-                new StockCommand(httpClient, ozonContext),
-                new DeliveryCommand(httpClient, ozonContext),
-                new AnalyticsCommand(httpClient, ozonContext),
-                new DailyDeliveryCommand(httpClient, ozonContext)
+                new StockCommand(httpClient, ozonContext, _logWriter),
+                new DeliveryCommand(httpClient, ozonContext, _logWriter),
+                new AnalyticsCommand(httpClient, ozonContext, _logWriter),
+                new DailyDeliveryCommand(httpClient, ozonContext, _logWriter)
             };
 
             foreach (ICommand command in commands)

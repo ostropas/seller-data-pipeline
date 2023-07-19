@@ -32,7 +32,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
             {
                 JsonContent stockReportContent = JsonContent.Create(requestModel);
                 StockRequest stockRequest = new StockRequest(HttpClient, stockReportContent, OzonContext, LogWriter);
-                await stockRequest.Request();
+                await RequestHelper.TryRunRequest(stockRequest);
                 var res = stockRequest.Result;
                 if (res.result.rows.Count == 0)
                 {

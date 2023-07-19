@@ -43,7 +43,7 @@ namespace MarketplaceAnalytics.WB
 
             foreach (BaseRequest request in requests)
             {
-                await request.Request();
+                await RequestHelper.TryRunRequest(request);
             }
 
             httpClient.Dispose();

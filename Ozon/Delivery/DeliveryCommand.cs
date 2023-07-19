@@ -43,7 +43,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
                 var request = new DeliveryRequest<DeliveryModel, DeliveryItemModel> (HttpClient, jsonContent , OzonContext, LogWriter);
-                await request.Request();
+                await RequestHelper.TryRunRequest(request);
                 var res = request.Result;
                 if (res == null || res.result.Count == 0)
                 {

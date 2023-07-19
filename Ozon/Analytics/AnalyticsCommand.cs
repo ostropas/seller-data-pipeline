@@ -68,7 +68,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
                 AnalyticsRequest request = new AnalyticsRequest(HttpClient, jsonContent , OzonContext, LogWriter);
-                await request.Request();
+                await RequestHelper.TryRunRequest(request);
                 var res = request.Result;
                 if (res == null || res.result == null || res.result.data.Count == 0)
                 {
@@ -114,7 +114,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
                 AnalyticsRequest request = new AnalyticsRequest(HttpClient, jsonContent , OzonContext, LogWriter);
-                await request.Request();
+                await RequestHelper.TryRunRequest(request);
                 var res = request.Result;
                 if (res == null || res.result == null || res.result.data.Count == 0)
                 {

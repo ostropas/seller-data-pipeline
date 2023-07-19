@@ -30,6 +30,7 @@ namespace MarketplaceAnalytics.WB.Stocks
             var query = HttpUtility.ParseQueryString(uriBuilder.Query);
             DateTime date = DateTime.UtcNow;
             date = date.AddDays(-1);
+            date = date.Date;
             string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
             query["dateFrom"] = dateStr ;
             uriBuilder.Query = query.ToString();

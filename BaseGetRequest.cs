@@ -10,6 +10,9 @@ namespace MarketplaceAnalytics
 {
     internal abstract class BaseRequest
     {
+        public bool Succeed { get; protected set; } = true;
+        public string PublicUrl => new Uri(HttpClient.BaseAddress, Url()).ToString();
+
         protected HttpClient HttpClient;
         protected LogWriter LogWriter;
 
@@ -40,9 +43,16 @@ namespace MarketplaceAnalytics
             if (!response.IsSuccessStatusCode)
             {
                 LogWriter.Log($"Request error: {Url()}\n status: {response.StatusCode}\nerror: {response.ReasonPhrase}");
+                Succeed = false;
             }
 
             string data = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                LogWriter.Log($"Response data: {data}");
+            }
+
             try
             {
                 T res = JsonConvert.DeserializeObject<T>(data);
@@ -50,19 +60,17 @@ namespace MarketplaceAnalytics
             }
             catch (Exception e)
             {
-                LogWriter.Log($"Can't parse: {Url()}\ndata: {data}\nerror: {e.Message}");
+                LogWriter.Log($"Can't parse: {Url()}\ndata: {data}\nerror: {e.Message}\ncode:{response.StatusCode.ToString()}");
             }
+            Succeed = false;
             return default;
         }
 
         public override async Task Request()
         {
+            Succeed = true;
             Result = await GetRequest(HttpClient);
-            if (Result == null)
-            {
-                LogWriter.Log($"Null result: {Url()}");
-                return;
-            }
+            if (!Succeed) { return; }
             await AfterRequest(Result);
         }
     }
@@ -83,14 +91,19 @@ namespace MarketplaceAnalytics
         {
             HttpResponseMessage response = await httpClient.PostAsync(Url(), content);
 
+            if (!response.IsSuccessStatusCode)
+            {
+                LogWriter.Log($"Request error: {Url()}\n status: {response.StatusCode}\nerror: {response.ReasonPhrase}\ncode:{response.StatusCode.ToString()}\n");
+                Succeed = false;
+            }
+
+            string data = await response.Content.ReadAsStringAsync();
 
             if (!response.IsSuccessStatusCode)
             {
-                LogWriter.Log($"Request error: {Url()}\n status: {response.StatusCode}\nerror: {response.ReasonPhrase}");
+                LogWriter.Log($"Response data: {data}");
             }
 
-
-            string data = await response.Content.ReadAsStringAsync();
             try
             {
                 T res = JsonConvert.DeserializeObject<T>(data);
@@ -100,17 +113,15 @@ namespace MarketplaceAnalytics
             {
                 LogWriter.Log($"Can't parse: {Url()}\ndata: {data}\nerror: {e.Message}");
             }
+            Succeed = false;
             return default;
         }
 
         public override async Task Request()
         {
+            Succeed = true;
             Result = await Request(HttpClient, _content);
-            if (Result == null)
-            {
-                LogWriter.Log($"Null result: {Url()}");
-                return;
-            }
+            if (!Succeed) { return; }
             await AfterRequest(Result);
         }
     }

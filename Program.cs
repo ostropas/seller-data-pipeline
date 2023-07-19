@@ -14,6 +14,8 @@ class Program
 
         logWriter.Log("Start update");
 
+        RequestHelper.Init(logWriter);
+
         try
         {
             string strSettings = File.ReadAllText(args[0]);

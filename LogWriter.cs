@@ -11,6 +11,7 @@ public class LogWriter
     }
     public void Log(string logMessage)
     {
+        Console.WriteLine(logMessage);
         try
         {
             using (StreamWriter w = File.AppendText(m_exePath + "\\" + "log.txt"))

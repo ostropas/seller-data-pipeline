@@ -22,13 +22,16 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         {
             DeliveryRequestModel requestModel = new DeliveryRequestModel();
             requestModel.offset = 0;
-            DateTime dateTime = DateTime.UtcNow;
-            dateTime = dateTime.AddDays(-1);
+            DateTime dateTime = DateTime.UtcNow.Date;
 
             requestModel.filter = new Filter()
             {
-                since = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", dateTime)
+                to = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", dateTime)
             };
+
+            dateTime = dateTime.AddDays(-1);
+            requestModel.filter.since = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", dateTime);
+
             requestModel.with = new With()
             {
                 analytics_data = true

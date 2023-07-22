@@ -9,6 +9,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
     public class Filter
     {
         public string since { get; set; }
+        public string to { get; set; }
     }
 
     public class DeliveryRequestModel

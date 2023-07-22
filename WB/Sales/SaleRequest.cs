@@ -28,7 +28,8 @@ namespace MarketplaceAnalytics.WB.Sales
             var uriBuilder = new UriBuilder();
             uriBuilder.Path = "api/v1/supplier/sales";
             var query = HttpUtility.ParseQueryString(uriBuilder.Query);
-            DateTime date = DateTime.UtcNow;
+            DateTime date = DateTime.UtcNow.Date;
+            query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
             date = date.AddDays(-1);
             string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
             query["dateFrom"] = dateStr ;

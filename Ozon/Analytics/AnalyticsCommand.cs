@@ -25,7 +25,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             requestModel.offset = 0;
             requestModel.limit = 1000;
 
-            DateTime dateTime = DateTime.UtcNow;
+            DateTime dateTime = DateTime.UtcNow.Date;
 
             requestModel.date_to = string.Format("{0:yyyy-MM-dd}", dateTime);
             dateTime = dateTime.AddDays(-1);

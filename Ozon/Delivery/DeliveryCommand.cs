@@ -22,7 +22,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         {
             DeliveryRequestModel requestModel = new DeliveryRequestModel();
             requestModel.offset = 0;
-            DateTime dateTime = DateTime.UtcNow;
+            DateTime dateTime = DateTime.UtcNow.Date;
             dateTime = dateTime.AddDays(-14);
 
             requestModel.filter = new Filter()

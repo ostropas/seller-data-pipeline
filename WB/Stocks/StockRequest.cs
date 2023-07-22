@@ -29,6 +29,7 @@ namespace MarketplaceAnalytics.WB.Stocks
             uriBuilder.Path = "api/v1/supplier/stocks";
             var query = HttpUtility.ParseQueryString(uriBuilder.Query);
             DateTime date = DateTime.UtcNow;
+            query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
             date = date.AddDays(-1);
             date = date.Date;
             string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);

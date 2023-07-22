@@ -17,6 +17,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
         {
             ReportRequest request = new ReportRequest(HttpClient, Context, LogWriter);
 
+            List<ReportModel> reportModels = new List<ReportModel>();
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
@@ -32,10 +33,13 @@ namespace MarketplaceAnalytics.WB.ReportDetail
 
                 request.SetRrdId(request.Result.Last().rrd_id);
 
-                await Context.WbReports.AddRangeAsync(request.Result);
-                await Context.SaveChangesAsync();
+                reportModels.AddRange(request.Result);
+
                 await Task.Delay(TimeSpan.FromSeconds(10));
             }
+
+            await Context.WbReports.AddRangeAsync(reportModels);
+            await Context.SaveChangesAsync();
 
         }
     }

@@ -33,9 +33,9 @@ namespace MarketplaceAnalytics.WB.Sales
             date = date.AddDays(-1);
             string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
             query["dateFrom"] = dateStr ;
-            uriBuilder.Query = query.ToString();
             query["limit"] = "100000";
             query["rrdid"] = _rrdid.ToString();
+            uriBuilder.Query = query.ToString();
             return uriBuilder.Uri.PathAndQuery;
         }
     }

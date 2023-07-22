@@ -4,6 +4,8 @@ using MarketplaceAnalytics.Ozon;
 using Newtonsoft.Json;
 
 using System;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 class Program
 {

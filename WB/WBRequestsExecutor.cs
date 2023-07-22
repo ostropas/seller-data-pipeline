@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.Sales;
+﻿using MarketplaceAnalytics.WB.ReportDetail;
+using MarketplaceAnalytics.WB.Sales;
 using MarketplaceAnalytics.WB.Stocks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -41,6 +42,17 @@ namespace MarketplaceAnalytics.WB
                 new SaleRequest(httpClient, wbContext, _logWriter)
             };
 
+            List<ICommand> commands = new List<ICommand>()
+            {
+                new ReportDetailCommand(httpClient, wbContext, _logWriter)
+            };
+
+            foreach (var command in commands)
+            {
+                await command.Execute();
+            }
+
+            
             foreach (BaseRequest request in requests)
             {
                 await RequestHelper.TryRunRequest(request);

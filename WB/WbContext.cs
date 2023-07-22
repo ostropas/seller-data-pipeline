@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.Sales;
+﻿using MarketplaceAnalytics.WB.ReportDetail;
+using MarketplaceAnalytics.WB.Sales;
 using MarketplaceAnalytics.WB.Stocks;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -17,9 +18,11 @@ namespace MarketplaceAnalytics.WB
             Database.EnsureCreated();
         }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString).UseSnakeCaseNamingConvention();
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString).
+            UseSnakeCaseNamingConvention();
 
         public DbSet<StockModel> WbStocks { get; set; }
         public DbSet<SaleModel> WbSales { get; set; }
+        public DbSet<ReportModel> WbReports { get; set; }
     }
 }

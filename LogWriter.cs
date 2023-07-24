@@ -4,6 +4,7 @@ using System.Reflection;
 
 public class LogWriter
 {
+    private readonly object balanceLock = new object();
     private string m_exePath = string.Empty;
     public LogWriter()
     {
@@ -11,16 +12,19 @@ public class LogWriter
     }
     public void Log(string logMessage)
     {
-        Console.WriteLine(logMessage);
-        try
+        lock (balanceLock)
         {
-            using (StreamWriter w = File.AppendText(m_exePath + "\\" + "log.txt"))
+            Console.WriteLine(logMessage);
+            try
             {
-                Log(logMessage, w);
+                using (StreamWriter w = File.AppendText(m_exePath + "\\" + "log.txt"))
+                {
+                    Log(logMessage, w);
+                }
             }
-        }
-        catch (Exception ex)
-        {
+            catch (Exception ex)
+            {
+            }
         }
     }
 

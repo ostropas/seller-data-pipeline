@@ -8,7 +8,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 {
     internal class AnalyticsRequest : BaseOzonPostRequest<AnalyticsResponseModel>
     {
-        public AnalyticsRequest (HttpClient httpClient, HttpContent? httpContent, OzonContext ozonContext, LogWriter logWriter) : base(httpClient, httpContent, ozonContext, logWriter)
+        public AnalyticsRequest (Func<HttpClient> httpClient, HttpContent? httpContent, OzonContext ozonContext, LogWriter logWriter) : base(httpClient, httpContent, ozonContext, logWriter)
         {
         }
 

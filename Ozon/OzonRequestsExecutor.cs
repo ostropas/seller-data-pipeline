@@ -25,10 +25,18 @@ namespace MarketplaceAnalytics.Ozon
             _logWriter = logWriter;
         }
 
+        private HttpClient CreateClient()
+        {
+            HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Add("Client-Id", _settings.ClientId);
+            httpClient.DefaultRequestHeaders.Add("Api-Key", _settings.ApiKey);
+            httpClient.BaseAddress = new UriBuilder(BaseURL).Uri;
+            return httpClient;
+        }
+
         public async Task Execute()
         {
 
-            HttpClient httpClient = new HttpClient();
             OzonContext ozonContext = new OzonContext (_settings.ConnectionString);
 
             RelationalDatabaseCreator databaseCreator =
@@ -39,24 +47,24 @@ namespace MarketplaceAnalytics.Ozon
                 await databaseCreator.CreateTablesAsync();
             }
 
-            httpClient.DefaultRequestHeaders.Add("Client-Id", _settings.ClientId);
-            httpClient.DefaultRequestHeaders.Add("Api-Key", _settings.ApiKey);
-            httpClient.BaseAddress = new UriBuilder(BaseURL).Uri;
 
             List<ICommand> commands = new List<ICommand>
             {
-                new StockCommand(httpClient, ozonContext, _logWriter),
-                new DeliveryCommand(httpClient, ozonContext, _logWriter),
-                new AnalyticsCommand(httpClient, ozonContext, _logWriter),
-                new DailyDeliveryCommand(httpClient, ozonContext, _logWriter)
+                new StockCommand(CreateClient, ozonContext, _logWriter),
+                new DeliveryCommand(CreateClient, ozonContext, _logWriter),
+                new AnalyticsCommand(CreateClient, ozonContext, _logWriter),
+                new DailyDeliveryCommand(CreateClient, ozonContext, _logWriter)
             };
 
-            foreach (ICommand command in commands)
+            List<Task> tasks = commands.Select(c => Task.Run(c.Execute)).ToList();
+            await Task.WhenAll(tasks);
+
+
+            foreach (ICommand item in commands)
             {
-                await command.Execute();
+                item.Dispose();
             }
 
-            httpClient.Dispose();
             ozonContext.Dispose();
         }
     }

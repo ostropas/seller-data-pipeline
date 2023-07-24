@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace MarketplaceAnalytics
+﻿namespace MarketplaceAnalytics
 {
-    internal interface ICommand
+    internal interface ICommand : IDisposable
     {
         Task Execute();
     }

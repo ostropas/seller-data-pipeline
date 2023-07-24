@@ -10,10 +10,10 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 {
     internal class StockCommand : ICommand
     {
-        private HttpClient HttpClient { get; set; }
+        private Func<HttpClient> HttpClient { get; set; }
         private OzonContext OzonContext { get; set; }
         private LogWriter LogWriter { get; set; }
-        public StockCommand(HttpClient httpClient, OzonContext ozonContext, LogWriter logWriter) { 
+        public StockCommand(Func<HttpClient> httpClient, OzonContext ozonContext, LogWriter logWriter) { 
             HttpClient = httpClient;
             OzonContext = ozonContext;
             LogWriter = logWriter;
@@ -41,14 +41,22 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 
                 items.AddRange(res.result.rows);
                 requestModel.offset += 1000;
+                stockRequest.Dispose();
             }
 
             foreach (var item in items) { 
                 item.update_time = DateTime.UtcNow;
             }
 
-            await OzonContext.OzonStocks.AddRangeAsync(items);
-            await OzonContext.SaveChangesAsync();
+            OzonContext.ExecuteOperation(() =>
+            {
+                OzonContext.OzonStocks.AddRange(items);
+                OzonContext.SaveChanges();
+            });
+        }
+
+        public void Dispose()
+        {
         }
     }
 }

@@ -9,10 +9,10 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 {
     internal class DeliveryCommand : ICommand
     {
-        private HttpClient HttpClient { get; set; }
+        private Func<HttpClient> HttpClient { get; set; }
         private OzonContext OzonContext { get; set; }
         private LogWriter LogWriter { get; set; }
-        public DeliveryCommand (HttpClient httpClient, OzonContext ozonContext, LogWriter logWriter) { 
+        public DeliveryCommand (Func<HttpClient> httpClient, OzonContext ozonContext, LogWriter logWriter) { 
             HttpClient = httpClient;
             OzonContext = ozonContext;
             LogWriter = logWriter;
@@ -38,11 +38,12 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
             List<DeliveryItemModel> items = new ();
 
+            var request = new DeliveryRequest<DeliveryModel, DeliveryItemModel> (HttpClient, null , OzonContext, LogWriter);
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
-                var request = new DeliveryRequest<DeliveryModel, DeliveryItemModel> (HttpClient, jsonContent , OzonContext, LogWriter);
+                request.UpdateHttpContent (jsonContent);
                 await RequestHelper.TryRunRequest(request);
                 var res = request.Result;
                 if (res == null || res.result.Count == 0)
@@ -53,14 +54,22 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                 items.AddRange(res.result);
                 requestModel.offset += 1000;
             }
+            request.Dispose();
 
             foreach (var item in items) { 
                 item.update_time = DateTime.UtcNow;
             }
 
-            OzonContext.OzonDeliveryItems.RemoveRange(OzonContext.OzonDeliveryItems);
-            await OzonContext.OzonDeliveryItems.AddRangeAsync(items);
-            await OzonContext.SaveChangesAsync();
+            OzonContext.ExecuteOperation(() =>
+            {
+                OzonContext.OzonDeliveryItems.RemoveRange(OzonContext.OzonDeliveryItems);
+                OzonContext.OzonDeliveryItems.AddRange(items);
+                OzonContext.SaveChanges();
+            });
+        }
+
+        public void Dispose()
+        {
         }
     }
 }

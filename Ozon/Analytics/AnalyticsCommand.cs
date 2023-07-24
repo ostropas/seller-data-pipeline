@@ -10,10 +10,10 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 {
     internal class AnalyticsCommand : ICommand
     {
-        private HttpClient HttpClient { get; set; }
+        private Func<HttpClient> HttpClient { get; set; }
         private OzonContext OzonContext { get; set; }
         private LogWriter LogWriter { get; set; }
-        public AnalyticsCommand  (HttpClient httpClient, OzonContext ozonContext, LogWriter logWriter) { 
+        public AnalyticsCommand  (Func<HttpClient> httpClient, OzonContext ozonContext, LogWriter logWriter) { 
             HttpClient = httpClient;
             OzonContext = ozonContext;
             LogWriter = logWriter;
@@ -63,11 +63,12 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
             List<AnalyticsModel> results = new List<AnalyticsModel>();
 
+            AnalyticsRequest request = new AnalyticsRequest(HttpClient, null , OzonContext, LogWriter);
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
-                AnalyticsRequest request = new AnalyticsRequest(HttpClient, jsonContent , OzonContext, LogWriter);
+                request.UpdateHttpContent(jsonContent);
                 await RequestHelper.TryRunRequest(request);
                 var res = request.Result;
                 if (res == null || res.result == null || res.result.data.Count == 0)
@@ -113,7 +114,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             while (true && maxCount-- > 0)
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
-                AnalyticsRequest request = new AnalyticsRequest(HttpClient, jsonContent , OzonContext, LogWriter);
+                request.UpdateHttpContent(jsonContent);
                 await RequestHelper.TryRunRequest(request);
                 var res = request.Result;
                 if (res == null || res.result == null || res.result.data.Count == 0)
@@ -153,10 +154,17 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                 requestModel.offset += 1000;
             }
 
+            request.Dispose();
 
+            OzonContext.ExecuteOperation(() =>
+            {
+                OzonContext.OzonAnalytics.AddRangeAsync(results);
+                OzonContext.SaveChanges();
+            });
+        }
 
-            await OzonContext.OzonAnalytics.AddRangeAsync(results);
-            await OzonContext.SaveChangesAsync();
+        public void Dispose()
+        {
         }
     }
 }

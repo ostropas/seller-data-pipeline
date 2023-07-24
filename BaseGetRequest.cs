@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics
 {
-    internal abstract class BaseRequest
+    public abstract class BaseRequest : IDisposable
     {
         public bool Succeed { get; protected set; } = true;
         public string PublicUrl => new Uri(HttpClient.BaseAddress, Url()).ToString();
@@ -18,19 +18,24 @@ namespace MarketplaceAnalytics
 
         protected abstract string Url();
         
-        public BaseRequest(HttpClient httpClient, LogWriter logWriter)
+        public BaseRequest(Func<HttpClient> httpClientCreator, LogWriter logWriter)
         {
-            HttpClient = httpClient;
+            HttpClient = httpClientCreator.Invoke();
             LogWriter = logWriter;
         }
 
         public abstract Task Request();
+
+        public void Dispose()
+        {
+            HttpClient.Dispose();
+        }
     }
 
     internal abstract class BaseGetRequest<T> : BaseRequest
     {
         public T Result;
-        protected BaseGetRequest(HttpClient httpClient, LogWriter logWriter) : base(httpClient, logWriter)
+        protected BaseGetRequest(Func<HttpClient> httpClientCreator, LogWriter logWriter) : base(httpClientCreator, logWriter)
         {
         }
 
@@ -80,10 +85,12 @@ namespace MarketplaceAnalytics
         public T Result;
         private HttpContent? _content;
 
-        protected BasePostRequest(HttpClient httpClient, HttpContent? httpContent, LogWriter logWriter) : base(httpClient, logWriter)
+        protected BasePostRequest(Func<HttpClient> httpClientCreator, HttpContent? httpContent, LogWriter logWriter) : base(httpClientCreator, logWriter)
         {
             _content = httpContent;
         }
+
+        public void UpdateHttpContent(HttpContent content) => _content = content;
 
         protected abstract Task AfterRequest(T response);
 

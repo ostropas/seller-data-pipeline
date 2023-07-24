@@ -9,7 +9,7 @@ namespace MarketplaceAnalytics.WB.Sales
 {
     internal class SaleRequest : BaseWBRequest<List<SaleModel>>
     {
-        public SaleRequest (HttpClient httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, wbContext, logWriter)
+        public SaleRequest (Func<HttpClient> httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, wbContext, logWriter)
         {
         }
 
@@ -19,8 +19,12 @@ namespace MarketplaceAnalytics.WB.Sales
             {
                 item.update_time = DateTime.UtcNow;
             }
-            WbContext.WbSales.AddRange(response);
-            await WbContext.SaveChangesAsync();
+
+            WbContext.ExecuteOperation(() =>
+            {
+                WbContext.WbSales.AddRangeAsync(response);
+                WbContext.SaveChanges();
+            });
         }
 
         protected override string Url()

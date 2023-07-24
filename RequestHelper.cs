@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics
             _logWriter = logWriter;
         }
 
-        public static async Task TryRunRequest(BaseRequest request, int intervalInSeconds = 300, int countOfTries = 50)
+        public static async Task TryRunRequest(BaseRequest request, int intervalInSeconds = 60, int countOfTries = 2)
         {
             _logWriter.Log($"Request {request.PublicUrl} started");
             for (int i = 0; i < countOfTries; i++)

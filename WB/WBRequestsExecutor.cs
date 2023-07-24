@@ -20,10 +20,17 @@ namespace MarketplaceAnalytics.WB
             _logWriter = logWriter;
         }
 
+        private HttpClient CreateClient()
+        {
+            HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Add("Authorization", _settings.AuthKey);
+            httpClient.BaseAddress = new Uri(BaseURL);
+            return httpClient;
+        }
+
         public async Task Execute()
         {
 
-            HttpClient httpClient = new HttpClient();
             WbContext wbContext = new WbContext(_settings.ConnectionString);
 
             RelationalDatabaseCreator databaseCreator =
@@ -34,31 +41,22 @@ namespace MarketplaceAnalytics.WB
                 await databaseCreator.CreateTablesAsync();
             }
 
-            httpClient.DefaultRequestHeaders.Add("Authorization", _settings.AuthKey);
-            httpClient.BaseAddress = new Uri(BaseURL);
-            List<BaseRequest> requests = new List<BaseRequest>
-            {
-                new StockRequest(httpClient, wbContext, _logWriter),
-                new SaleRequest(httpClient, wbContext, _logWriter)
-            };
-
             List<ICommand> commands = new List<ICommand>()
             {
-                new ReportDetailCommand(httpClient, wbContext, _logWriter)
+                new ReportDetailCommand(CreateClient, wbContext, _logWriter),
+                new RequestWrapper(new StockRequest(CreateClient, wbContext, _logWriter)),
+                new RequestWrapper(new SaleRequest(CreateClient, wbContext, _logWriter))
             };
 
-            foreach (var command in commands)
+
+            List<Task> tasks = commands.Select(c => Task.Run(c.Execute)).ToList();
+            await Task.WhenAll(tasks);
+
+            foreach (ICommand item in commands)
             {
-                await command.Execute();
+                item.Dispose();
             }
 
-            
-            foreach (BaseRequest request in requests)
-            {
-                await RequestHelper.TryRunRequest(request);
-            }
-
-            httpClient.Dispose();
             wbContext.Dispose();
         }
     }

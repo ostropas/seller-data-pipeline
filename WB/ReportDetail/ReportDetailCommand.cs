@@ -4,11 +4,11 @@ namespace MarketplaceAnalytics.WB.ReportDetail
 {
     internal class ReportDetailCommand : ICommand
     {
-        private HttpClient HttpClient { get; set; }
+        private Func<HttpClient> HttpClient { get; set; }
         private WbContext Context { get; set; }
         private LogWriter LogWriter { get; set; }
-        public ReportDetailCommand (HttpClient httpClient, WbContext context, LogWriter logWriter) { 
-            HttpClient = httpClient;
+        public ReportDetailCommand (Func<HttpClient> httpClientCreator, WbContext context, LogWriter logWriter) { 
+            HttpClient = httpClientCreator;
             Context = context;
             LogWriter = logWriter;
         }
@@ -37,10 +37,17 @@ namespace MarketplaceAnalytics.WB.ReportDetail
 
                 await Task.Delay(TimeSpan.FromSeconds(10));
             }
+            request.Dispose();
 
-            await Context.WbReports.AddRangeAsync(reportModels);
-            await Context.SaveChangesAsync();
+            Context.ExecuteOperation(() =>
+            {
+                Context.WbReports.AddRangeAsync(reportModels);
+                Context.SaveChanges();
+            });
+        }
 
+        public void Dispose()
+        {
         }
     }
 }

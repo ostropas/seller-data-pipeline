@@ -12,7 +12,7 @@ namespace MarketplaceAnalytics.WB.Sales
     {
         private long _rrdid;
 
-        public ReportRequest (HttpClient httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, wbContext, logWriter)
+        public ReportRequest (Func<HttpClient> httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, wbContext, logWriter)
         {
         }
 

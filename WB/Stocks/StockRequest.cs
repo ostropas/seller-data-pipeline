@@ -4,7 +4,7 @@ namespace MarketplaceAnalytics.WB.Stocks
 {
     internal class StockRequest : BaseWBRequest<List<StockModel>>
     {
-        public StockRequest(HttpClient httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, wbContext, logWriter)
+        public StockRequest(Func<HttpClient> httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, wbContext, logWriter)
         {
         }
 
@@ -19,8 +19,12 @@ namespace MarketplaceAnalytics.WB.Stocks
             {
                 item.update_time = DateTime.UtcNow;
             }
-            WbContext.WbStocks.AddRange(response);
-            await WbContext.SaveChangesAsync();
+
+            WbContext.ExecuteOperation(() =>
+            {
+                WbContext.WbStocks.AddRange(response);
+                WbContext.SaveChanges();
+            });
         }
 
         protected override string Url()

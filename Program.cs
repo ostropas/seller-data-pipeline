@@ -29,10 +29,9 @@ class Program
                 new OzonRequestsExecutor(settings.OzonSettings, logWriter)
             };
 
-            foreach (IBaseExecutor item in executors)
-            {
-                await item.Execute(); 
-            }
+
+            List<Task> tasks = executors.Select(c => Task.Run(c.Execute)).ToList();
+            await Task.WhenAll(tasks);
         }
         catch (Exception e)
         {

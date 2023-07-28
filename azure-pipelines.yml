@@ -1,0 +1,30 @@
+trigger:
+- master
+
+pool: default
+  
+variables:
+  buildConfiguration: 'Release'
+  workingDirectory: '$(Build.SourcesDirectory)'
+
+steps:
+- script: dotnet restore
+  displayName: Restore
+  workingDirectory: $(workingDirectory)
+
+- script: dotnet build --configuration $(buildConfiguration)
+  displayName: Build
+  workingDirectory: $(workingDirectory)
+
+- publish: $(workingDirectory)/bin
+  artifact: Marketing
+    
+- task: CopyFilesOverSSH@0
+  inputs:
+    sshEndpoint: 'deploy-ssh'
+    sourceFolder: '$(workingDirectory)/bin/Release/net7.0'
+    contents: '**'
+    targetFolder: '/opt/marketplace-ingest/'
+    cleanTargetFolder: true
+    cleanHiddenFilesInTarget: true
+    readyTimeout: '20000'

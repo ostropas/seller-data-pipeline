@@ -62,8 +62,23 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
             OzonContext.ExecuteOperation(() =>
             {
-                OzonContext.OzonDeliveryItems.RemoveRange(OzonContext.OzonDeliveryItems);
-                OzonContext.OzonDeliveryItems.AddRange(items);
+                List<DeliveryItemModel> newItems = new List<DeliveryItemModel> ();
+                foreach (DeliveryItemModel item in items) {
+                    DeliveryItemModel foundItem = OzonContext.OzonDeliveryItems.FirstOrDefault(x => x.order_id == item.order_id);
+                    if (foundItem != null)
+                    {
+                        foundItem.update_time = item.update_time;
+                        foundItem.status = item.status;
+                    } 
+                    else
+                    {
+                        newItems.Add(item);
+                    }
+                }
+                if (newItems.Count > 0)
+                {
+                    OzonContext.OzonDeliveryItems.AddRange(newItems);
+                }
                 OzonContext.SaveChanges();
             });
         }

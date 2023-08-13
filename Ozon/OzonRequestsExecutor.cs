@@ -1,5 +1,6 @@
 ﻿using MarketplaceAnalytics.Ozon.Analytics;
 using MarketplaceAnalytics.Ozon.Delivery;
+using MarketplaceAnalytics.Ozon.Orders;
 using MarketplaceAnalytics.Ozon.Stocks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -27,7 +28,10 @@ namespace MarketplaceAnalytics.Ozon
 
         private HttpClient CreateClient()
         {
-            HttpClient httpClient = new HttpClient();
+            HttpClientHandler clientHandler = new HttpClientHandler();
+            clientHandler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => { return true; };
+
+            HttpClient httpClient = new HttpClient(clientHandler);
             httpClient.DefaultRequestHeaders.Add("Client-Id", _settings.ClientId);
             httpClient.DefaultRequestHeaders.Add("Api-Key", _settings.ApiKey);
             httpClient.BaseAddress = new UriBuilder(BaseURL).Uri;
@@ -53,7 +57,8 @@ namespace MarketplaceAnalytics.Ozon
                 new StockCommand(CreateClient, ozonContext, _logWriter),
                 new DeliveryCommand(CreateClient, ozonContext, _logWriter),
                 new AnalyticsCommand(CreateClient, ozonContext, _logWriter),
-                new DailyDeliveryCommand(CreateClient, ozonContext, _logWriter)
+                new DailyDeliveryCommand(CreateClient, ozonContext, _logWriter),
+                new OrderCommand(CreateClient, ozonContext, _logWriter)
             };
 
             List<Task> tasks = commands.Select(c => Task.Run(c.Execute)).ToList();

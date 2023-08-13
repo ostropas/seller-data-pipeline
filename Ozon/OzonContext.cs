@@ -1,5 +1,6 @@
 ﻿using MarketplaceAnalytics.Ozon.Analytics;
 using MarketplaceAnalytics.Ozon.Delivery;
+using MarketplaceAnalytics.Ozon.Orders;
 using MarketplaceAnalytics.Ozon.Stocks;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -36,5 +37,6 @@ namespace MarketplaceAnalytics.Ozon
         public DbSet<DeliveryItemModel> OzonDeliveryItems { get; set; }
         public DbSet<DailyDeliveryItemModel> OzonDailyDeliveryItems { get; set; }
         public DbSet<AnalyticsModel> OzonAnalytics { get; set; }
+        public DbSet<OrderModel> OzonSupplyOrders { get; set; }
     }
 }

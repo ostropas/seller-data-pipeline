@@ -40,6 +40,8 @@ namespace MarketplaceAnalytics.Ozon.Orders
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
+
+        public DateTime update_status_time { get; set; }
     }
 
     [Table("ozon_order_supply_warehouse")]

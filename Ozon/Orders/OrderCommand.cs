@@ -68,14 +68,16 @@ namespace MarketplaceAnalytics.Ozon.Orders
                 foreach (OrderModel order in orders)
                 {
                     order.update_time = DateTime.UtcNow;
+                    order.update_status_time = order.update_time;
                     OrderModel foundItem = OzonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
                     if (foundItem != null )
                     {
                         if (foundItem.state != order.state)
                         {
-                            foundItem.update_time = order.update_time;
                             foundItem.state = order.state;
+                            foundItem.update_status_time = order.update_status_time;
                         }
+                        foundItem.update_time = order.update_time;
                     } 
                     else
                     {

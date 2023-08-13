@@ -61,13 +61,61 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public long id { get; set; }
     }
 
+    public class BaseFinancialData<TDelivery, TFinacialProduct>
+    {
+        public List<TFinacialProduct> products { get; set; }
+
+        [ForeignKey("Delivery")]
+        public long delivery_id { get; set; }
+        public virtual TDelivery Delivery { get; set; }
+
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long id { get; set; }
+    }
+
+    public class BaseFinancialProduct<TFinancialData>
+    {
+        public double commission_amount { get; set; }
+        public long commission_percent { get; set; }
+        public double payout { get; set; }
+        public long  product_id { get; set; }
+        public string currency_code { get; set; }
+        public double old_price { get; set; }
+        public double price { get; set; }
+        public double total_discount_value { get; set; }
+        public double total_discount_percent { get; set; }
+        public long quantity { get; set; }
+        public string client_price { get; set; }
+
+
+        [ForeignKey("FinancialData")]
+        public long financialData_id { get; set; }
+        public virtual TFinancialData FinancialData { get; set; }
+
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long id { get; set; }
+    }
+
+    [Table("ozon_financial_product")]
+    public class FinancialProduct :  BaseFinancialProduct<FinancialData>{}
+    [Table("ozon_daily_financial_product")]
+    public class DailyFinancialProduct :  BaseFinancialProduct<DailyFinancialData>{}
+
+
     [Table("ozon_delivery_analytics_data")]
     public class AnalyticsData : BaseAnalyticsData<DeliveryItemModel> { }
     [Table("ozon_daily_delivery_analytics_data")]
     public class DailyAnalyticsData : BaseAnalyticsData<DailyDeliveryItemModel> { }
 
+    [Table("ozon_delivery_financial_data")]
+    public class FinancialData : BaseFinancialData<DeliveryItemModel, FinancialProduct> { }
+    [Table("ozon_daily_delivery_financial_data")]
+    public class DailyFinancialData : BaseFinancialData<DailyDeliveryItemModel, DailyFinancialProduct> { }
 
-    public class BaseDeliveryItemModel<TProduct, TAnalytics>
+
+    public class BaseDeliveryItemModel<TProduct, TAnalytics, TFinancial>
     {
         public ulong order_id { get; set; }
         public string order_number { get; set; }
@@ -78,6 +126,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public DateTime in_process_at { get; set; }
         public List<TProduct> products { get; set; }
         public TAnalytics analytics_data { get; set; }
+        public TFinancial financial_data { get; set; }
 
         public DateTime update_time { get; set; }
         [Key]
@@ -85,9 +134,9 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public long id { get; set; }
     }
 
-    public class DeliveryItemModel : BaseDeliveryItemModel<Product, AnalyticsData>
+    public class DeliveryItemModel : BaseDeliveryItemModel<Product, AnalyticsData, FinancialData>
     {
     }
 
-    public class DailyDeliveryItemModel : BaseDeliveryItemModel<DailyProduct, DailyAnalyticsData> { }
+    public class DailyDeliveryItemModel : BaseDeliveryItemModel<DailyProduct, DailyAnalyticsData, DailyFinancialData> { }
 }

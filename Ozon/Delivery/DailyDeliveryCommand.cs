@@ -34,7 +34,8 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
             requestModel.with = new With()
             {
-                analytics_data = true
+                analytics_data = true,
+                financial_data = true
             };
             requestModel.limit = 1000;
 

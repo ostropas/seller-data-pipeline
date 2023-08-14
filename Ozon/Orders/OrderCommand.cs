@@ -48,13 +48,23 @@ namespace MarketplaceAnalytics.Ozon.Orders
             }
 
             List<Task> tasks = new List<Task>();
-            foreach (OrderModel order in orders)
+            List<OrderModel> newOrders = new List<OrderModel>();
+
+            OzonContext.ExecuteOperation(() =>
             {
-                OrderModel foundItem = OzonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
-                if (foundItem != null)
+
+                foreach (OrderModel order in orders)
                 {
-                    continue;
+                    OrderModel foundItem = OzonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
+                    if (foundItem == null)
+                    {
+                        newOrders.Add(order);
+                    }
                 }
+            });
+
+            foreach (OrderModel order in newOrders)
+            {
                 tasks.Add(Task.Run(() => UpdateOrderItems(order)));
                 await Task.Delay(100);
             }

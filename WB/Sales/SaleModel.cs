@@ -24,7 +24,7 @@ namespace MarketplaceAnalytics.WB.Sales
         public string countryName { get; set; }
         public string oblastOkrugName { get; set; }
         public string regionName { get; set; }
-        public int incomeID { get; set; }
+        public int? incomeID { get; set; }
         public string saleID { get; set; }
         public long odid { get; set; }
         public float spp { get; set; }

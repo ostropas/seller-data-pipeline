@@ -16,7 +16,7 @@
 
         public Task Execute()
         {
-            return _request.Request();
+            return RequestHelper.TryRunRequest(_request);
         }
     }
 }

@@ -70,6 +70,14 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                     {
                         foundItem.update_time = item.update_time;
                         foundItem.status = item.status;
+                        foreach (FinancialProduct financialProduct in foundItem.financial_data.products) {
+                            FinancialProduct financialProductFromResponse = item.financial_data.products.FirstOrDefault(x => x.product_id == financialProduct.product_id);
+                            if (financialProductFromResponse == null) continue;
+
+                            financialProduct.commission_amount = financialProductFromResponse.commission_amount;
+                            financialProduct.commission_percent = financialProductFromResponse.commission_percent;
+                            financialProduct.payout = financialProductFromResponse.payout;
+                        }
                     } 
                     else
                     {

@@ -70,6 +70,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                     {
                         foundItem.update_time = item.update_time;
                         foundItem.status = item.status;
+                        if (foundItem.financial_data == null || item.financial_data == null) continue;
                         foreach (FinancialProduct financialProduct in foundItem.financial_data.products) {
                             FinancialProduct financialProductFromResponse = item.financial_data.products.FirstOrDefault(x => x.product_id == financialProduct.product_id);
                             if (financialProductFromResponse == null) continue;

@@ -36,13 +36,14 @@ namespace MarketplaceAnalytics.Ozon.Analytics
         public float cancellations { get; set; }
         public float ordered_units { get; set; }
         public float delivered_units { get; set; }
-        public float adv_view_pdp { get; set; }
-        public float adv_view_search_category { get; set; }
-        public float adv_view_all { get; set; }
-        public float adv_sum_all { get; set; }
         public float position_category { get; set; }
-        public float postings { get; set; }
-        public float postings_premium  { get; set; }
+
+        public float adv_view_pdp { get; set; } = -1;
+        public float adv_view_search_category { get; set; } = -1;
+        public float adv_view_all { get; set; } = -1;
+        public float adv_sum_all { get; set; } = -1;
+        public float postings { get; set; } = -1;
+        public float postings_premium { get; set; } = -1;
     }
 
 

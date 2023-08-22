@@ -49,17 +49,10 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                 "returns",
                 "cancellations",
                 "ordered_units",
-                "delivered_units",
-                "adv_view_pdp",
-                "adv_view_search_category",
-                "adv_view_all",
-                "adv_sum_all",
-                "position_category",
-                "postings",
-                "postings_premium"
+                "position_category"
             };
 
-            requestModel.metrics = metrics.Take(14).ToList();
+            requestModel.metrics = metrics.Take(12).ToList();
 
             List<AnalyticsModel> results = new List<AnalyticsModel>();
 
@@ -107,7 +100,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             }
 
             requestModel.offset = 0;
-            requestModel.metrics = metrics.Skip(14).ToList();
+            requestModel.metrics = metrics.Skip(12).ToList();
 
 
             maxCount = 100;
@@ -158,7 +151,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
             OzonContext.ExecuteOperation(() =>
             {
-                OzonContext.OzonAnalytics.AddRangeAsync(results);
+                OzonContext.OzonAnalytics.AddRange(results);
                 OzonContext.SaveChanges();
             });
         }

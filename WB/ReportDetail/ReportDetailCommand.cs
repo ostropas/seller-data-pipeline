@@ -15,6 +15,8 @@ namespace MarketplaceAnalytics.WB.ReportDetail
 
         public async Task Execute()
         {
+            DateTime date = DateTime.UtcNow.Date;
+            if (date.DayOfWeek != DayOfWeek.Tuesday) return;
             ReportRequest request = new ReportRequest(HttpClient, Context, LogWriter);
 
             List<ReportModel> reportModels = new List<ReportModel>();

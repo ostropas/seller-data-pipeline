@@ -30,7 +30,7 @@ namespace MarketplaceAnalytics.WB.Sales
             var query = HttpUtility.ParseQueryString(uriBuilder.Query);
             DateTime date = DateTime.UtcNow.Date;
             query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
-            date = date.AddDays(-7);
+            date = date.AddDays(-8);
             string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
             query["dateFrom"] = dateStr ;
             query["limit"] = "100000";

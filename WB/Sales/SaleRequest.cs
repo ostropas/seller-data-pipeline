@@ -22,7 +22,7 @@ namespace MarketplaceAnalytics.WB.Sales
 
             WbContext.ExecuteOperation(() =>
             {
-                WbContext.WbSales.AddRangeAsync(response);
+                WbContext.WbSales.AddRange(response);
                 WbContext.SaveChanges();
             });
         }

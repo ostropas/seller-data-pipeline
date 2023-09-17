@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.ReportDetail;
+﻿using MarketplaceAnalytics.WB.Orders;
+using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.Sales;
 using MarketplaceAnalytics.WB.Stocks;
 using Microsoft.EntityFrameworkCore;
@@ -45,7 +46,8 @@ namespace MarketplaceAnalytics.WB
             {
                 new ReportDetailCommand(CreateClient, wbContext, _logWriter),
                 new RequestWrapper(new StockRequest(CreateClient, wbContext, _logWriter)),
-                new RequestWrapper(new SaleRequest(CreateClient, wbContext, _logWriter))
+                new RequestWrapper(new SaleRequest(CreateClient, wbContext, _logWriter)),
+                new RequestWrapper(new OrderRequest(CreateClient, wbContext, _logWriter))
             };
 
 

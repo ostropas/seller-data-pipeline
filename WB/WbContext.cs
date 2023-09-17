@@ -1,12 +1,8 @@
-﻿using MarketplaceAnalytics.WB.ReportDetail;
+﻿using MarketplaceAnalytics.WB.Orders;
+using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.Sales;
 using MarketplaceAnalytics.WB.Stocks;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.WB
 {
@@ -33,5 +29,6 @@ namespace MarketplaceAnalytics.WB
         public DbSet<StockModel> WbStocks { get; set; }
         public DbSet<SaleModel> WbSales { get; set; }
         public DbSet<ReportModel> WbReports { get; set; }
+        public DbSet<OrderModel> WbOrders{ get; set; }
     }
 }

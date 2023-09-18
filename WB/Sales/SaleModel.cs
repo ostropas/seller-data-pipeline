@@ -38,6 +38,7 @@ namespace MarketplaceAnalytics.WB.Sales
         public int IsStorno { get; set; }
         public string gNumber { get; set; }
         public string sticker { get; set; }
+        public string srid { get; set; }
         public DateTime update_time { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

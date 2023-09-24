@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.Orders;
+﻿using MarketplaceAnalytics.WB.MpStatPrices;
+using MarketplaceAnalytics.WB.Orders;
 using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.Sales;
 using MarketplaceAnalytics.WB.Stocks;
@@ -30,5 +31,6 @@ namespace MarketplaceAnalytics.WB
         public DbSet<SaleModel> WbSales { get; set; }
         public DbSet<ReportModel> WbReports { get; set; }
         public DbSet<OrderModel> WbOrders{ get; set; }
+        public DbSet<MpStatPricesModel> WbMpStatPrices{ get; set; }
     }
 }

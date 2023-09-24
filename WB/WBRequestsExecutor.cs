@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.Orders;
+﻿using MarketplaceAnalytics.WB.MpStatPrices;
+using MarketplaceAnalytics.WB.Orders;
 using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.Sales;
 using MarketplaceAnalytics.WB.Stocks;
@@ -29,6 +30,14 @@ namespace MarketplaceAnalytics.WB
             return httpClient;
         }
 
+        private HttpClient CreateMpStatClient()
+        {
+            HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Add("X-Mpstats-TOKEN", _settings.MpStatApiKey);
+            httpClient.BaseAddress = new Uri("https://mpstats.io");
+            return httpClient;
+        }
+
         public async Task Execute()
         {
 
@@ -49,6 +58,11 @@ namespace MarketplaceAnalytics.WB
                 new RequestWrapper(new SaleRequest(CreateClient, wbContext, _logWriter)),
                 new RequestWrapper(new OrderRequest(CreateClient, wbContext, _logWriter))
             };
+
+            if (!string.IsNullOrEmpty(_settings.MpStatApiKey))
+            {
+                commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter)));
+            }
 
 
             List<Task> tasks = commands.Select(c => Task.Run(c.Execute)).ToList();

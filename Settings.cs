@@ -16,6 +16,7 @@ namespace MarketplaceAnalytics
     {
         public string AuthKey { get; set; }
         public string ConnectionString { get; set; }
+        public string MpStatApiKey {  get; set; }
     }
 
     internal class OzonSettings

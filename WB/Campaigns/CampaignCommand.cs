@@ -34,7 +34,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
             foreach (CampaignResponse campaign in campaigns)
             {
                 campaignFullInfoRequest.SetCampaignId(campaign.advertId);
-                await RequestHelper.TryRunRequest(campaignFullInfoRequest, 60, 10);
+                await RequestHelper.TryRunRequest(campaignFullInfoRequest, 10, 10);
 
                 if (campaignFullInfoRequest.Result == null)
                 {

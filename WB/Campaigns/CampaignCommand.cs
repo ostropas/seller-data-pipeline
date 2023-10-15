@@ -36,6 +36,11 @@ namespace MarketplaceAnalytics.WB.Campaigns
                 campaignFullInfoRequest.SetCampaignId(campaign.advertId);
                 await RequestHelper.TryRunRequest(campaignFullInfoRequest, 60, 10);
 
+                if (campaignFullInfoRequest.Result == null)
+                {
+                    continue;
+                }
+
                 CampaignInfoModel info = campaignFullInfoRequest.Result;
                 info.endTime = campaign.endTime;
                 info.createTime = campaign.createTime;

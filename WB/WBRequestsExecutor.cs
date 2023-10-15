@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.MpStatPrices;
+﻿using MarketplaceAnalytics.WB.Campaigns;
+using MarketplaceAnalytics.WB.MpStatPrices;
 using MarketplaceAnalytics.WB.Orders;
 using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.Sales;

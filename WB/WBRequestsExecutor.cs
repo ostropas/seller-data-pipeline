@@ -38,6 +38,14 @@ namespace MarketplaceAnalytics.WB
             return httpClient;
         }
 
+        private HttpClient CreateAdvertClient()
+        {
+            HttpClient httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_settings.AdvertApiKey}");
+            httpClient.BaseAddress = new Uri("https://advert-api.wb.ru");
+            return httpClient;
+        }
+
         public async Task Execute()
         {
 
@@ -62,6 +70,11 @@ namespace MarketplaceAnalytics.WB
             if (!string.IsNullOrEmpty(_settings.MpStatApiKey))
             {
                 commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter)));
+            }
+
+            if (!string.IsNullOrEmpty(_settings.AdvertApiKey))
+            {
+                commands.Add(new CampaignCommand(CreateAdvertClient, wbContext, _logWriter));
             }
 
 

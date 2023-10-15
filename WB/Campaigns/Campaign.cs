@@ -16,7 +16,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public DateTime startTime { get; set; }
         public string name { get; set; }
         public int dailyBudget { get; set; }
-        public int advertId { get; set; }
+        public long advertId { get; set; }
         public int status { get; set; }
         public int type { get; set; }
     }
@@ -140,6 +140,16 @@ namespace MarketplaceAnalytics.WB.Campaigns
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
+
+
+        public DateTime endTime { get; set; }
+        public DateTime createTime { get; set; }
+        public DateTime changeTime { get; set; }
+        public DateTime startTime { get; set; }
+        public string name { get; set; }
+        public int dailyBudget { get; set; }
+        public int status { get; set; }
+        public int type { get; set; }
     }
 
 }

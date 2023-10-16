@@ -54,6 +54,11 @@ namespace MarketplaceAnalytics.WB.Campaigns
             }
             campaignFullInfoRequest.Dispose();
 
+            foreach (CampaignInfoModel item in infos)
+            {
+                item.update_time = DateTime.UtcNow;
+            }
+
             Context.ExecuteOperation(() =>
             {
                 Context.WbCampaigns.AddRangeAsync(infos);

@@ -9,8 +9,10 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
 {
     internal class MpStatPricesRequest : BaseWBRequest<MpStatPricesResponse>
     {
-        public MpStatPricesRequest  (Func<HttpClient> httpClient, WbContext wbContext, LogWriter logWriter) : base(httpClient, wbContext, logWriter)
+        private string _path;
+        public MpStatPricesRequest  (Func<HttpClient> httpClient, WbContext wbContext, LogWriter logWriter, string path) : base(httpClient, wbContext, logWriter)
         {
+            _path = path;
         }
 
         protected override async Task AfterRequest(MpStatPricesResponse response)
@@ -42,7 +44,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
             string dateStr = string.Format("{0:yyyy-MM-dd}T", date);
             query["d1"] = dateStr;
             query["d2"] = dateStr;
-            query["path"] = "<seller-1>";
+            query["path"] = _path;
             uriBuilder.Query = query.ToString();
             return uriBuilder.Uri.PathAndQuery;
         }

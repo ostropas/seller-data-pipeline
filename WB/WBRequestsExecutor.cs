@@ -70,7 +70,8 @@ namespace MarketplaceAnalytics.WB
 
             if (!string.IsNullOrEmpty(_settings.MpStatApiKey))
             {
-                commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter)));
+                commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-1>")));
+                commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-2>")));
             }
 
             if (!string.IsNullOrEmpty(_settings.AdvertApiKey))

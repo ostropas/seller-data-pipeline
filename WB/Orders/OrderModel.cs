@@ -18,7 +18,7 @@ namespace MarketplaceAnalytics.WB.Orders
         public double totalPrice { get; set; }
         public double discountPercent { get; set; }
         public string warehouseName { get; set; }
-        public string oblast { get; set; }
+        public string? oblast { get; set; }
         public long incomeID { get; set; }
         public long odid { get; set; }
         public long nmId { get; set; }

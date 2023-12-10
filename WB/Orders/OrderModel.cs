@@ -18,7 +18,7 @@ namespace MarketplaceAnalytics.WB.Orders
         public double totalPrice { get; set; }
         public double discountPercent { get; set; }
         public string warehouseName { get; set; }
-        public string? oblast { get; set; }
+        public string? regionName { get; set; }
         public long incomeID { get; set; }
         public long odid { get; set; }
         public long nmId { get; set; }
@@ -26,11 +26,16 @@ namespace MarketplaceAnalytics.WB.Orders
         public string category { get; set; }
         public string brand { get; set; }
         public bool isCancel { get; set; }
-        public DateTime cancel_dt { get; set; }
+        public DateTime cancelDate { get; set; }
         public string gNumber { get; set; }
         public string sticker { get; set; }
         public string orderType { get; set; }
         public DateTime update_time { get; set; }
+        public double spp { get; set; }
+        public double finishedPrice { get; set; }
+        public double priceWithDisc { get; set; }
+        public string? countryName { get; set; }
+        public string? oblastOkrugName { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }

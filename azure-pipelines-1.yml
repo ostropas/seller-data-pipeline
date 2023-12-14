@@ -1,0 +1,24 @@
+trigger:
+- master
+
+pool: default
+  
+variables:
+  buildConfiguration: 'Release'
+  workingDirectory: '$(Build.SourcesDirectory)'
+
+steps:
+- script: dotnet restore
+  displayName: Restore
+  workingDirectory: $(workingDirectory)
+
+- script: dotnet build --configuration $(buildConfiguration)
+  displayName: Build
+  workingDirectory: $(workingDirectory)
+
+- script: dotnet ef database update
+  displayName: Update db
+  workingDirectory: $(workingDirectory)
+
+- publish: $(workingDirectory)/bin
+  artifact: Marketing

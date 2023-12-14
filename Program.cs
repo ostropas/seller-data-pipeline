@@ -2,6 +2,8 @@
 using MarketplaceAnalytics.WB;
 using MarketplaceAnalytics.Ozon;
 using Newtonsoft.Json;
+using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore;
 
 class Program
 {
@@ -34,8 +36,17 @@ class Program
             logWriter.Log($"Update error: {e.ToString()}");
             return;
         }
+    }
 
-        logWriter.Log("Update completed");
+    public class OzonContextFactory : IDesignTimeDbContextFactory<OzonContext>
+    {
+        public OzonContext CreateDbContext(string[] args)
+        {
+            var optionsBuilder = new DbContextOptionsBuilder<OzonContext>();
+            optionsBuilder.UseNpgsql().UseSnakeCaseNamingConvention();
+
+            return new OzonContext(optionsBuilder.Options);
+        }
     }
 }
 

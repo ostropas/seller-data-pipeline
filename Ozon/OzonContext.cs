@@ -17,13 +17,9 @@ namespace MarketplaceAnalytics.Ozon
     {
         private readonly object balanceLock = new object();
         private string _dbConnectionString;
-        public OzonContext(string connectionString) {
-            _dbConnectionString = connectionString;
-            Database.Migrate();
-            Database.EnsureCreated();
-        }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString).UseSnakeCaseNamingConvention();
+        public OzonContext(DbContextOptions<OzonContext> options) : base(options) {
+        }
 
         public void ExecuteOperation(Action task)
         {

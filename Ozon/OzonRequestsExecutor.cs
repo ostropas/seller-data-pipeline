@@ -41,7 +41,7 @@ namespace MarketplaceAnalytics.Ozon
         public async Task Execute()
         {
 
-            OzonContext ozonContext = new OzonContext (_settings.ConnectionString);
+            OzonContext ozonContext = null;// new OzonContext (_settings.ConnectionString);
 
             RelationalDatabaseCreator databaseCreator =
             (RelationalDatabaseCreator)ozonContext.Database.GetService<IDatabaseCreator>();

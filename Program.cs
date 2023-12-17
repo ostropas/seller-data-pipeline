@@ -10,6 +10,9 @@ using MarketplaceAnalytics.Ozon.Stocks;
 using MarketplaceAnalytics.Ozon.Delivery;
 using MarketplaceAnalytics.Ozon.Analytics;
 using MarketplaceAnalytics.Ozon.Orders;
+using System.Reflection;
+using MarketplaceAnalytics.ApiClients.Wb;
+using MarketplaceAnalytics.WB.ReportDetail;
 
 class Program
 {
@@ -67,12 +70,20 @@ class Program
                 b.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning);
             });
             services.AddSingleton<OzonApiClient>();
+            services.AddSingleton<WbApiClient>();
 
             services.AddHttpClient<OzonApiClient>(httpClient =>
             {
                 httpClient.DefaultRequestHeaders.Add("Client-Id", Configuration["OzonSettings:ClientId"]);
                 httpClient.DefaultRequestHeaders.Add("Api-Key", Configuration["OzonSettings:ApiKey"]);
                 httpClient.BaseAddress = new Uri("https://api-seller.ozon.ru/");
+            });
+
+            services.AddHttpClient<WbApiClient>(httpClient =>
+            {
+
+                httpClient.DefaultRequestHeaders.Add("Authorization", Configuration["WbSettings:AuthKey"]);
+                httpClient.BaseAddress = new Uri("https://statistics-api.wildberries.ru/");
             });
 
 
@@ -83,8 +94,10 @@ class Program
             services.AddTransient<ICommand, DeliveryCommand>();
             services.AddTransient<ICommand, DailyDeliveryCommand>();
             services.AddTransient<ICommand, AnalyticsCommand>();
-            */
             services.AddTransient<ICommand, OrderCommand>();
+            */
+
+            services.AddTransient<ICommand, ReportDetailCommand>();
         }
     }
 

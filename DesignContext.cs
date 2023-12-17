@@ -1,4 +1,5 @@
 ﻿using MarketplaceAnalytics.Ozon;
+using MarketplaceAnalytics.WB;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
@@ -23,6 +24,22 @@ namespace MarketplaceAnalytics
             optionsBuilder.UseNpgsql(Configuration["OzonSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
 
             return new OzonContext(optionsBuilder.Options);
+        }
+    }
+
+    public class WbContextFactory : IDesignTimeDbContextFactory<WbContext>
+    {
+        public WbContext CreateDbContext(string[] args)
+        {
+            var builder = new ConfigurationBuilder()
+                .AddJsonFile(args[0]);
+
+            IConfigurationRoot Configuration = builder.Build();
+
+            var optionsBuilder = new DbContextOptionsBuilder<WbContext>();
+            optionsBuilder.UseNpgsql(Configuration["WbSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
+
+            return new WbContext(optionsBuilder.Options);
         }
     }
 }

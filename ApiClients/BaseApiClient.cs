@@ -5,7 +5,7 @@ using System.Collections.Specialized;
 using System.Net.Http.Json;
 using System.Web;
 
-namespace MarketplaceAnalytics.ApiClients.Ozon
+namespace MarketplaceAnalytics.ApiClients
 {
     public interface IApiClient
     {
@@ -16,18 +16,19 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
         private const int _requestsIntervalInSeconds = 300;
         private const int _requestTries = 5;
 
-        protected HttpClient HttpClient;
-        protected ILogger Logger;
+        private HttpClient _httpClient;
+        protected ILogger _logger;
 
         public BaseApiClient(HttpClient httpClient, ILogger logger)
         {
-            HttpClient = httpClient;
-            Logger = logger;
+            _httpClient = httpClient;
+            _logger = logger;
         }
 
         protected async Task<T> GetRequest<T>(string url, Action<NameValueCollection> opt = null)
         {
-            UriBuilder uriBuilder = new UriBuilder(url);
+            UriBuilder uriBuilder = new UriBuilder();
+            uriBuilder.Path = url;
             if (opt != null)
             {
                 var query = HttpUtility.ParseQueryString(uriBuilder.Query);
@@ -42,7 +43,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
             while (response is not { IsSuccessStatusCode: true } && numberOfTry++ < _requestTries)
             {
-                response = await HttpClient.GetAsync(pathAndQuery);
+                response = await _httpClient.GetAsync(pathAndQuery);
                 if (!response.IsSuccessStatusCode)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
@@ -54,7 +55,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
             if (!response.IsSuccessStatusCode)
             {
-                Logger.LogWarning($"Request error: {url}" +
+                _logger.LogWarning($"Request error: {url}" +
                     $"\n status: {response.StatusCode}" +
                     $"\nerror: {response.ReasonPhrase}" +
                     $"\ncode:{response.StatusCode.ToString()}" +
@@ -69,7 +70,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             }
             catch (Exception e)
             {
-                Logger.LogError($"Can't parse: {pathAndQuery}\ndata: {data}\nerror: {e.Message}\ncode:{response.StatusCode.ToString()}");
+                _logger.LogError($"Can't parse: {pathAndQuery}\ndata: {data}\nerror: {e.Message}\ncode:{response.StatusCode.ToString()}");
             }
             return default;
         }
@@ -87,7 +88,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
             while (response is not { IsSuccessStatusCode: true } && numberOfTry++ < _requestTries)
             {
-                response = await HttpClient.PostAsync(url, jsonContent);
+                response = await _httpClient.PostAsync(url, jsonContent);
                 if (!response.IsSuccessStatusCode)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
@@ -98,7 +99,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
             if (!response.IsSuccessStatusCode)
             {
-                Logger.LogWarning($"Request error: {url}" +
+                _logger.LogWarning($"Request error: {url}" +
                     $"\n status: {response.StatusCode}" +
                     $"\nerror: {response.ReasonPhrase}" +
                     $"\ncode:{response.StatusCode.ToString()}" +
@@ -113,7 +114,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             }
             catch (Exception e)
             {
-                Logger.LogError($"Can't parse: {url}\ndata: {data}\nerror: {e.Message}");
+                _logger.LogError($"Can't parse: {url}\ndata: {data}\nerror: {e.Message}");
             }
 
             return default;

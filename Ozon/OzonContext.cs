@@ -15,18 +15,7 @@ namespace MarketplaceAnalytics.Ozon
 {
     public class OzonContext : DbContext
     {
-        private readonly object balanceLock = new object();
-
-        public OzonContext(DbContextOptions<OzonContext> options) : base(options) {
-        }
-
-        public void ExecuteOperation(Action task)
-        {
-            lock (balanceLock)
-            {
-                task.Invoke();
-            }
-        }
+        public OzonContext(DbContextOptions<OzonContext> options) : base(options) {}
 
         public DbSet<StockItemModel> OzonStocks { get; set; }
         public DbSet<DeliveryItemModel> OzonDeliveryItems { get; set; }

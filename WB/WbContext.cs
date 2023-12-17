@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MarketplaceAnalytics.WB
 {
-    internal class WbContext : DbContext
+    public class WbContext : DbContext
     {
         private readonly object balanceLock = new object();
         public WbContext(DbContextOptions<WbContext> options) : base(options) {

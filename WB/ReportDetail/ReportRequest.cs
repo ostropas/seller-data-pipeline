@@ -28,6 +28,7 @@ namespace MarketplaceAnalytics.WB.Sales
             var uriBuilder = new UriBuilder();
             uriBuilder.Path = "api/v1/supplier/reportDetailByPeriod";
             var query = HttpUtility.ParseQueryString(uriBuilder.Query);
+
             DateTime date = DateTime.UtcNow.Date;
             query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
             date = date.AddDays(-8);
@@ -35,6 +36,7 @@ namespace MarketplaceAnalytics.WB.Sales
             query["dateFrom"] = dateStr ;
             query["limit"] = "100000";
             query["rrdid"] = _rrdid.ToString();
+
             uriBuilder.Query = query.ToString();
             return uriBuilder.Uri.PathAndQuery;
         }

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.WB.Stocks
 {
-    internal class StockModel
+    public class StockModel
     {
         public DateTime lastChangeDate { get; set; }
         public string supplierArticle { get; set; }

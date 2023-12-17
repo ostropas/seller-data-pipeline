@@ -1,4 +1,6 @@
-﻿using System;
+﻿using MarketplaceAnalytics.ApiClients.Ozon;
+using Microsoft.Extensions.Logging;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http.Json;
@@ -7,18 +9,9 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Orders
 {
-    internal class OrderCommand : ICommand
+    internal class OrderCommand : OzonBaseCommand, ICommand
     {
-        private Func<HttpClient> HttpClient { get; set; }
-        private OzonContext OzonContext { get; set; }
-        private LogWriter LogWriter { get; set; }
-        public OrderCommand(Func<HttpClient> httpClient, OzonContext ozonContext, LogWriter logWriter) { 
-            HttpClient = httpClient;
-            OzonContext = ozonContext;
-            LogWriter = logWriter;
-        }
-
-        public void Dispose()
+        public OrderCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<OrderCommand> logger) : base(ozonApiClient, ozonContext, logger)
         {
         }
 
@@ -28,16 +21,11 @@ namespace MarketplaceAnalytics.Ozon.Orders
             orderRequestModel.page_size = 100;
             orderRequestModel.page = 1;
 
-            OrderSupplyRequest request = new OrderSupplyRequest(HttpClient, null, OzonContext, LogWriter);
-
             List<OrderModel> orders = new List<OrderModel>();
 
             int maxCount = 100;
             while (true && maxCount-- > 0) {
-                JsonContent jsonContent = JsonContent.Create(orderRequestModel);
-                request.UpdateHttpContent(jsonContent);
-                await RequestHelper.TryRunRequest(request);
-                OrderSupplyResponseModel res = request.Result;
+                OrderSupplyResponseModel res = await _apiClient.GetOrders(orderRequestModel);
                 orders.AddRange(res.supply_orders);
                 if (res.total_supply_orders_count == orders.Count) break;
                 if (res.total_supply_orders_count - orders.Count < orderRequestModel.page_size)
@@ -50,18 +38,14 @@ namespace MarketplaceAnalytics.Ozon.Orders
             List<Task> tasks = new List<Task>();
             List<OrderModel> newOrders = new List<OrderModel>();
 
-            OzonContext.ExecuteOperation(() =>
+            foreach (OrderModel order in orders)
             {
-
-                foreach (OrderModel order in orders)
+                OrderModel foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
+                if (foundItem == null)
                 {
-                    OrderModel foundItem = OzonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
-                    if (foundItem == null)
-                    {
-                        newOrders.Add(order);
-                    }
+                    newOrders.Add(order);
                 }
-            });
+            }
 
             foreach (OrderModel order in newOrders)
             {
@@ -72,34 +56,31 @@ namespace MarketplaceAnalytics.Ozon.Orders
             await Task.WhenAll(tasks);
 
 
-            OzonContext.ExecuteOperation(() =>
+            List<OrderModel> ordersToDb = new List<OrderModel> ();
+            foreach (OrderModel order in orders)
             {
-                List<OrderModel> newOrders = new List<OrderModel> ();
-                foreach (OrderModel order in orders)
+                order.update_time = DateTime.UtcNow;
+                order.update_status_time = order.update_time;
+                OrderModel foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
+                if (foundItem != null )
                 {
-                    order.update_time = DateTime.UtcNow;
-                    order.update_status_time = order.update_time;
-                    OrderModel foundItem = OzonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
-                    if (foundItem != null )
+                    if (foundItem.state != order.state)
                     {
-                        if (foundItem.state != order.state)
-                        {
-                            foundItem.state = order.state;
-                            foundItem.update_status_time = order.update_status_time;
-                        }
-                        foundItem.update_time = order.update_time;
-                    } 
-                    else
-                    {
-                        newOrders.Add(order);
+                        foundItem.state = order.state;
+                        foundItem.update_status_time = order.update_status_time;
                     }
-                }
-                if (newOrders.Count > 0)
+                    foundItem.update_time = order.update_time;
+                } 
+                else
                 {
-                    OzonContext.OzonSupplyOrders.AddRange(newOrders);
+                    ordersToDb.Add(order);
                 }
-                OzonContext.SaveChanges();
-            });
+            }
+            if (ordersToDb.Count > 0)
+            {
+                await _ozonContext.OzonSupplyOrders.AddRangeAsync(ordersToDb);
+            }
+            await _ozonContext.SaveChangesAsync();
 
         }
 
@@ -112,12 +93,8 @@ namespace MarketplaceAnalytics.Ozon.Orders
             itemRequestModel.page = 1;
             itemRequestModel.supply_order_id = order.supply_order_id;
             int maxCount = 100;
-            OrderSupplyItemRequest itemRequest = new OrderSupplyItemRequest(HttpClient, null, OzonContext, LogWriter);
             while (true && maxCount-- > 0) {
-                JsonContent jsonContent = JsonContent.Create(itemRequestModel);
-                itemRequest.UpdateHttpContent(jsonContent);
-                await RequestHelper.TryRunRequest(itemRequest, 10, 50);
-                OrderSupplyItemResponseModel res = itemRequest.Result;
+                OrderSupplyItemResponseModel res = await _apiClient.GetOrderItems(itemRequestModel);
                 order.items.AddRange(res.items);
 
                 if (res.total_items_count == order.items.Count) break;

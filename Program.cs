@@ -9,6 +9,7 @@ using MarketplaceAnalytics;
 using MarketplaceAnalytics.Ozon.Stocks;
 using MarketplaceAnalytics.Ozon.Delivery;
 using MarketplaceAnalytics.Ozon.Analytics;
+using MarketplaceAnalytics.Ozon.Orders;
 
 class Program
 {
@@ -77,10 +78,13 @@ class Program
 
             services.AddSingleton<CommandsExecutor>();
 
+            /*
             services.AddTransient<ICommand, StockCommand>();
             services.AddTransient<ICommand, DeliveryCommand>();
             services.AddTransient<ICommand, DailyDeliveryCommand>();
             services.AddTransient<ICommand, AnalyticsCommand>();
+            */
+            services.AddTransient<ICommand, OrderCommand>();
         }
     }
 

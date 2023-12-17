@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MarketplaceAnalytics.Migrations
 {
     [DbContext(typeof(OzonContext))]
-    [Migration("20231214231216_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20231217170817_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

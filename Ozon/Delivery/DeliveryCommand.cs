@@ -33,7 +33,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
-                List<DeliveryItemModel>? res = await _apiClient.GetDeliveryItems(requestModel);
+                List<DeliveryItemModel>? res = await _apiClient.GetDeliveryItems<DeliveryItemModel>(requestModel);
                 if (res.Count == 0)
                 {
                     break;
@@ -74,6 +74,11 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                 await _ozonContext.OzonDeliveryItems.AddRangeAsync(newItems);
             }
             await _ozonContext.SaveChangesAsync();
+        }
+
+        public string GetGroup()
+        {
+            return "OzonDelivery";
         }
     }
 }

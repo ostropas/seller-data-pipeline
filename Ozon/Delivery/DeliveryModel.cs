@@ -134,9 +134,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public long id { get; set; }
     }
 
-    public class DeliveryItemModel : BaseDeliveryItemModel<Product, AnalyticsData, FinancialData>
-    {
-    }
+    public class DeliveryItemModel : BaseDeliveryItemModel<Product, AnalyticsData, FinancialData>{}
 
     public class DailyDeliveryItemModel : BaseDeliveryItemModel<DailyProduct, DailyAnalyticsData, DailyFinancialData> { }
 }

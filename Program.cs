@@ -78,6 +78,7 @@ class Program
 
             services.AddTransient<ICommand, StockCommand>();
             services.AddTransient<ICommand, DeliveryCommand>();
+            services.AddTransient<ICommand, DailyDeliveryCommand>();
         }
     }
 
@@ -94,7 +95,25 @@ class Program
         public async Task ExecuteCommands()
         {
             _logger.LogInformation("Start execute");
-            List<Task> tasks = _commands.Select(c => Task.Run(c.Execute)).ToList();
+
+            IEnumerable<IGrouping<string, ICommand>> groups = _commands.GroupBy(c => c.GetGroup());
+
+            List<Task> tasks = new List<Task>();
+
+
+            foreach (IGrouping<string, ICommand> group in groups)
+            {
+                List<ICommand> commands = group.ToList();
+
+                tasks.Add(Task.Run(async () =>
+                {
+                    foreach (ICommand command in commands)
+                    {
+                        await command.Execute();
+                    }
+                }));
+            }
+
             await Task.WhenAll(tasks);
             _logger.LogInformation("Complete execute");
         }

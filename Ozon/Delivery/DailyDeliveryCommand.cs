@@ -1,21 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using MarketplaceAnalytics.ApiClients.Ozon;
+using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Delivery
 {
-    internal class DailyDeliveryCommand : ICommand
+    internal class DailyDeliveryCommand : OzonBaseCommand, ICommand
     {
-        private Func<HttpClient> HttpClient { get; set; }
-        private OzonContext OzonContext { get; set; }
-        private LogWriter LogWriter { get; set; }
-        public DailyDeliveryCommand (Func<HttpClient> httpClient, OzonContext ozonContext, LogWriter logWriter) { 
-            HttpClient = httpClient;
-            OzonContext = ozonContext;
-            LogWriter = logWriter;
+        public DailyDeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DailyDeliveryCommand> logger) : base(ozonApiClient, ozonContext, logger)
+        {
         }
 
         public async Task Execute()
@@ -42,37 +34,30 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
             List<DailyDeliveryItemModel> items = new ();
 
-            DeliveryRequest<DailyDeliveryModel, DailyDeliveryItemModel> request = new DeliveryRequest<DailyDeliveryModel, DailyDeliveryItemModel>(HttpClient, null, OzonContext, LogWriter);
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
-                JsonContent jsonContent = JsonContent.Create(requestModel);
-                request.UpdateHttpContent(jsonContent);
-                await RequestHelper.TryRunRequest(request);
-                var res = request.Result;
-                if (res == null || res.result.Count == 0)
+                var res = await _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(requestModel);
+                if (res.Count == 0)
                 {
                     break;
                 }
 
-                items.AddRange(res.result);
+                items.AddRange(res);
                 requestModel.offset += 1000;
             }
-            request.Dispose();
 
             foreach (var item in items) { 
                 item.update_time = DateTime.UtcNow;
             }
 
-            OzonContext.ExecuteOperation(() =>
-            {
-                OzonContext.OzonDailyDeliveryItems.AddRangeAsync(items);
-                OzonContext.SaveChanges();
-            });
+            await _ozonContext.OzonDailyDeliveryItems.AddRangeAsync(items);
+            await _ozonContext.SaveChangesAsync();
         }
 
-        public void Dispose()
+        public string GetGroup()
         {
+            return "OzonDelivery";
         }
     }
 }

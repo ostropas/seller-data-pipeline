@@ -35,9 +35,9 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             return new();
         }
 
-        public async Task<List<DeliveryItemModel>> GetDeliveryItems(DeliveryRequestModel request)
+        public async Task<List<T>> GetDeliveryItems<T>(DeliveryRequestModel request)
         {
-            DeliveryModel response = await PostRequest<DeliveryModel, DeliveryRequestModel>("v2/posting/fbo/list", request);
+            BaseDeliveryModel<T> response = await PostRequest<BaseDeliveryModel<T>, DeliveryRequestModel>("v2/posting/fbo/list", request);
             if (response != null)
             {
                 return response.result;

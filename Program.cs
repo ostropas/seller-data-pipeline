@@ -8,6 +8,7 @@ using MarketplaceAnalytics.ApiClients.Ozon;
 using MarketplaceAnalytics;
 using MarketplaceAnalytics.Ozon.Stocks;
 using MarketplaceAnalytics.Ozon.Delivery;
+using MarketplaceAnalytics.Ozon.Analytics;
 
 class Program
 {
@@ -79,6 +80,7 @@ class Program
             services.AddTransient<ICommand, StockCommand>();
             services.AddTransient<ICommand, DeliveryCommand>();
             services.AddTransient<ICommand, DailyDeliveryCommand>();
+            services.AddTransient<ICommand, AnalyticsCommand>();
         }
     }
 
@@ -100,7 +102,6 @@ class Program
 
             List<Task> tasks = new List<Task>();
 
-
             foreach (IGrouping<string, ICommand> group in groups)
             {
                 List<ICommand> commands = group.ToList();
@@ -109,7 +110,9 @@ class Program
                 {
                     foreach (ICommand command in commands)
                     {
+                        _logger.LogInformation($"{command.GetType()} start");
                         await command.Execute();
+                        _logger.LogInformation($"{command.GetType()} completed");
                     }
                 }));
             }

@@ -1,22 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using MarketplaceAnalytics.ApiClients.Ozon;
+using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Analytics
 {
-    internal class AnalyticsCommand : ICommand
+    internal class AnalyticsCommand : OzonBaseCommand, ICommand
     {
-        private Func<HttpClient> HttpClient { get; set; }
-        private OzonContext OzonContext { get; set; }
-        private LogWriter LogWriter { get; set; }
-        public AnalyticsCommand  (Func<HttpClient> httpClient, OzonContext ozonContext, LogWriter logWriter) { 
-            HttpClient = httpClient;
-            OzonContext = ozonContext;
-            LogWriter = logWriter;
+        public AnalyticsCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<AnalyticsCommand> logger) : base(ozonApiClient, ozonContext, logger)
+        {
         }
 
         public async Task Execute()
@@ -56,20 +48,16 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
             List<AnalyticsModel> results = new List<AnalyticsModel>();
 
-            AnalyticsRequest request = new AnalyticsRequest(HttpClient, null , OzonContext, LogWriter);
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
-                JsonContent jsonContent = JsonContent.Create(requestModel);
-                request.UpdateHttpContent(jsonContent);
-                await RequestHelper.TryRunRequest(request, 10);
-                var res = request.Result;
-                if (res == null || res.result == null || res.result.data.Count == 0)
+                var res = await _apiClient.GetAnalytics(requestModel);
+                if (res.Count == 0)
                 {
                     break;
                 }
 
-                foreach (var item in res.result.data)
+                foreach (var item in res)
                 {
                     AnalyticsModel newModel = new AnalyticsModel();
                     newModel.ozon_id = item.dimensions[0].id;
@@ -106,16 +94,13 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             maxCount = 100;
             while (true && maxCount-- > 0)
             {
-                JsonContent jsonContent = JsonContent.Create(requestModel);
-                request.UpdateHttpContent(jsonContent);
-                await RequestHelper.TryRunRequest(request, 10);
-                var res = request.Result;
-                if (res == null || res.result == null || res.result.data.Count == 0)
+                var res = await _apiClient.GetAnalytics(requestModel);
+                if (res.Count == 0)
                 {
                     break;
                 }
 
-                foreach (var item in res.result.data)
+                foreach (var item in res)
                 {
                     string id = item.dimensions[0].id;
                     AnalyticsModel newModel = results.FirstOrDefault(x => x.ozon_id == id);
@@ -147,17 +132,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                 requestModel.offset += 1000;
             }
 
-            request.Dispose();
-
-            OzonContext.ExecuteOperation(() =>
-            {
-                OzonContext.OzonAnalytics.AddRange(results);
-                OzonContext.SaveChanges();
-            });
-        }
-
-        public void Dispose()
-        {
+            await _ozonContext.OzonAnalytics.AddRangeAsync(results);
+            await _ozonContext.SaveChangesAsync();
         }
     }
 }

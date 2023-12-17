@@ -46,7 +46,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                 JsonContent jsonContent = JsonContent.Create(requestModel);
                 request.UpdateHttpContent (jsonContent);
                 await RequestHelper.TryRunRequest(request);
-                var res = request.Result;
+                DeliveryModel res = request.Result;
                 if (res == null || res.result.Count == 0)
                 {
                     break;

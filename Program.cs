@@ -5,6 +5,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using MarketplaceAnalytics.WB;
+using MarketplaceAnalytics.ApiClients.Ozon;
+using MarketplaceAnalytics;
+using MarketplaceAnalytics.Ozon.Stocks;
 
 class Program
 {
@@ -14,18 +17,12 @@ class Program
 
         IServiceCollection services = new ServiceCollection();
 
-
         Startup startup = new Startup(args[0]);
         startup.ConfigureServices(services);
         IServiceProvider serviceProvider = services.BuildServiceProvider();
 
-        // Get Service and call method
-        var service = serviceProvider.GetService<IMyService>();
-        await service.MyServiceMethod();
-
-        var lol = serviceProvider.GetService<SecondService>();
-        lol.Lol();
-
+        var service = serviceProvider.GetService<CommandsExecutor>();
+        await service.ExecuteCommands();
     }
 
     public class Startup
@@ -43,9 +40,8 @@ class Program
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddLogging(opt => opt.AddConsole());
-            services.AddSingleton<IConfigurationRoot>(Configuration);
-            services.AddSingleton<IMyService, MyService>();
-            services.AddSingleton<SecondService, LolClass>();
+            services.AddSingleton(Configuration);
+
             services.AddDbContext<OzonContext>(opt =>
             {
                 opt.UseNpgsql(Configuration["OzonSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
@@ -67,6 +63,19 @@ class Program
                 b.SetMinimumLevel(LogLevel.Information);
                 b.AddProvider(new CustomFileLoggerProvider());
             });
+            services.AddSingleton<OzonApiClient>();
+
+            services.AddHttpClient<OzonApiClient>(httpClient =>
+            {
+                httpClient.DefaultRequestHeaders.Add("Client-Id", Configuration["OzonSettings:ClientId"]);
+                httpClient.DefaultRequestHeaders.Add("Api-Key", Configuration["OzonSettings:ApiKey"]);
+                httpClient.BaseAddress = new Uri("https://api-seller.ozon.ru/");
+            });
+
+
+            services.AddSingleton<CommandsExecutor>();
+
+            services.AddTransient<ICommand, StockCommand>();
         }
     }
 
@@ -84,9 +93,9 @@ class Program
     {
         private readonly ILogger<LolClass> _logger;
 
-        public LolClass(ILoggerFactory loggerFactory)
+        public LolClass(ILogger<LolClass> logger)
         {
-            _logger = loggerFactory.CreateLogger<LolClass>(); 
+            _logger = logger;
         }
 
         public void Lol()
@@ -193,6 +202,25 @@ class Program
             //Write log messages to text file
             _logFileWriter.WriteLine($"[{logLevel}] [{_categoryName}] {message}");
             _logFileWriter.Flush();
+        }
+    }
+
+    public class CommandsExecutor
+    {
+        private readonly IEnumerable<ICommand> _commands;
+        private readonly ILogger _logger;
+        public CommandsExecutor(ILogger<CommandsExecutor> logger, IEnumerable<ICommand> commands)
+        {
+            _logger = logger;
+            _commands = commands;
+        }
+
+        public async Task ExecuteCommands()
+        {
+            _logger.LogInformation("Start execute");
+            List<Task> tasks = _commands.Select(c => Task.Run(c.Execute)).ToList();
+            await Task.WhenAll(tasks);
+            _logger.LogInformation("Complete execute");
         }
     }
 }

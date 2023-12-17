@@ -1,4 +1,6 @@
-﻿using System;
+﻿using MarketplaceAnalytics.ApiClients.Ozon;
+using Microsoft.Extensions.Logging;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -10,13 +12,15 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 {
     internal class StockCommand : ICommand
     {
-        private Func<HttpClient> HttpClient { get; set; }
-        private OzonContext OzonContext { get; set; }
-        private LogWriter LogWriter { get; set; }
-        public StockCommand(Func<HttpClient> httpClient, OzonContext ozonContext, LogWriter logWriter) { 
-            HttpClient = httpClient;
-            OzonContext = ozonContext;
-            LogWriter = logWriter;
+        private readonly OzonApiClient _apiClient;
+        private readonly OzonContext _ozonContext;
+        private readonly ILogger _logger;
+
+        public StockCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<StockCommand> logger)
+        {
+            _apiClient = ozonApiClient;
+            _ozonContext = ozonContext;
+            _logger = logger;
         }
 
         public async Task Execute()
@@ -30,29 +34,22 @@ namespace MarketplaceAnalytics.Ozon.Stocks
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
-                JsonContent stockReportContent = JsonContent.Create(requestModel);
-                StockRequest stockRequest = new StockRequest(HttpClient, stockReportContent, OzonContext, LogWriter);
-                await RequestHelper.TryRunRequest(stockRequest);
-                var res = stockRequest.Result;
-                if (res.result.rows.Count == 0)
+                List<StockItemModel> res = await _apiClient.GetStocks(requestModel);
+                if (res.Count == 0)
                 {
                     break;
                 }
 
-                items.AddRange(res.result.rows);
+                items.AddRange(res);
                 requestModel.offset += 1000;
-                stockRequest.Dispose();
             }
 
             foreach (var item in items) { 
                 item.update_time = DateTime.UtcNow;
             }
 
-            OzonContext.ExecuteOperation(() =>
-            {
-                OzonContext.OzonStocks.AddRange(items);
-                OzonContext.SaveChanges();
-            });
+            await _ozonContext.AddRangeAsync(items);
+            await _ozonContext.SaveChangesAsync();
         }
 
         public void Dispose()

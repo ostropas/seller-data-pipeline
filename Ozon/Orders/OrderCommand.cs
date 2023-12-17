@@ -37,7 +37,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
                 JsonContent jsonContent = JsonContent.Create(orderRequestModel);
                 request.UpdateHttpContent(jsonContent);
                 await RequestHelper.TryRunRequest(request);
-                var res = request.Result;
+                OrderSupplyResponseModel res = request.Result;
                 orders.AddRange(res.supply_orders);
                 if (res.total_supply_orders_count == orders.Count) break;
                 if (res.total_supply_orders_count - orders.Count < orderRequestModel.page_size)

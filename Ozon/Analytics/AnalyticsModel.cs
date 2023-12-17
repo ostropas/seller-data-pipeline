@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Analytics
 {
-    internal class AnalyticsModel
+    public class AnalyticsModel
     {
         public DateTime update_time { get; set; }
         [Key]
@@ -47,7 +47,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
     }
 
 
-    class AnalyticsRequestModel
+    public class AnalyticsRequestModel
     {
         public string date_from { get; set; }
         public string date_to { get; set; }
@@ -68,13 +68,13 @@ namespace MarketplaceAnalytics.Ozon.Analytics
         public List<AnalyticsResponseItemDataModel> data { get; set; }
     }
 
-    class AnalyticsResponseItemDataModel
+    public class AnalyticsResponseItemDataModel
     {
         public List<AnalyticsResponseItemDimensionModel> dimensions { get; set; }
         public List<float> metrics { get; set; }
     }
 
-    class AnalyticsResponseItemDimensionModel
+    public class AnalyticsResponseItemDimensionModel
     {
         public string id { get; set; }
         public string name { get; set; }

@@ -43,20 +43,13 @@ namespace MarketplaceAnalytics.Ozon
 
             OzonContext ozonContext = null;// new OzonContext (_settings.ConnectionString);
 
-            RelationalDatabaseCreator databaseCreator =
-            (RelationalDatabaseCreator)ozonContext.Database.GetService<IDatabaseCreator>();
-
-            if (!ozonContext.OzonStocks.CheckTableExists())
-            {
-                await databaseCreator.CreateTablesAsync();
-            }
-
 
             List<ICommand> commands = new List<ICommand>
             {
-                //new StockCommand(CreateClient, ozonContext, _logWriter),
+                //new StockCommand(CreateClient, ozonContext, _logWriter), - готово
+
                 //new DeliveryCommand(CreateClient, ozonContext, _logWriter),
-                new AnalyticsCommand(CreateClient, ozonContext, _logWriter),
+                //new AnalyticsCommand(CreateClient, ozonContext, _logWriter),
                 //new DailyDeliveryCommand(CreateClient, ozonContext, _logWriter),
                 //new OrderCommand(CreateClient, ozonContext, _logWriter)
             };
@@ -64,11 +57,6 @@ namespace MarketplaceAnalytics.Ozon
             List<Task> tasks = commands.Select(c => Task.Run(c.Execute)).ToList();
             await Task.WhenAll(tasks);
 
-
-            foreach (ICommand item in commands)
-            {
-                item.Dispose();
-            }
 
             ozonContext.Dispose();
         }

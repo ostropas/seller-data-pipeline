@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.ApiClients.Ozon
 {
-    internal class OzonApiClient : BaseApiClient
+    public class OzonApiClient : BaseApiClient
     {
         public OzonApiClient(HttpClient httpClient, ILogger<OzonApiClient> logger) : base(httpClient, logger)
         {

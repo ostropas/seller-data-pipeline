@@ -10,18 +10,11 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Stocks
 {
-    internal class StockCommand : ICommand
+    internal class StockCommand : OzonBaseCommand, ICommand
     {
-        private readonly OzonApiClient _apiClient;
-        private readonly OzonContext _ozonContext;
-        private readonly ILogger _logger;
 
-        public StockCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<StockCommand> logger)
-        {
-            _apiClient = ozonApiClient;
-            _ozonContext = ozonContext;
-            _logger = logger;
-        }
+        public StockCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<StockCommand> logger) : base(ozonApiClient, ozonContext, logger)
+        { }
 
         public async Task Execute()
         {
@@ -42,6 +35,12 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 
                 items.AddRange(res);
                 requestModel.offset += 1000;
+            }
+
+            if (items.Count == 0)
+            {
+                _logger.LogError("Empty items");
+                return;
             }
 
             foreach (var item in items) { 

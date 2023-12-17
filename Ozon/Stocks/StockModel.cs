@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Stocks
 {
@@ -18,7 +13,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         public StockModel result { get; set; }
     }
 
-    internal class StockItemModel
+    public class StockItemModel
     {
         public long sku { get; set; }
         public string warehouse_name { get;set; }

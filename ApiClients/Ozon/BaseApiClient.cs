@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using MarketplaceAnalytics.Ozon.Analytics;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Collections.Specialized;
 using System.Net.Http.Json;
@@ -8,7 +9,6 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 {
     public interface IApiClient
     {
-
     }
 
     public abstract class BaseApiClient : IApiClient
@@ -27,7 +27,6 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
         protected async Task<T> GetRequest<T>(string url, Action<NameValueCollection> opt = null)
         {
-            Logger.LogInformation($"Request {url} started");
             UriBuilder uriBuilder = new UriBuilder(url);
             if (opt != null)
             {
@@ -65,7 +64,6 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
             try
             {
-                Logger.LogInformation($"Request {url} completed");
                 T res = JsonConvert.DeserializeObject<T>(data);
                 return res;
             }
@@ -79,7 +77,6 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
         protected async Task<TResponse> PostRequest<TResponse, TRequest>(string url, TRequest request = null) where TRequest : class
         {
-            Logger.LogInformation($"Request {url} started");
             JsonContent jsonContent = null;
             if (request != null)
             {
@@ -111,7 +108,6 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
             try
             {
-                Logger.LogInformation($"Request {url} completed");
                 TResponse res = JsonConvert.DeserializeObject<TResponse>(data);
                 return res;
             }

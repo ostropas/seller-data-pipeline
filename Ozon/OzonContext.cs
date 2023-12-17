@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon
 {
-    internal class OzonContext : DbContext
+    public class OzonContext : DbContext
     {
         private readonly object balanceLock = new object();
 

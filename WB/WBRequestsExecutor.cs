@@ -52,13 +52,6 @@ namespace MarketplaceAnalytics.WB
 
             WbContext wbContext = null;
 
-            RelationalDatabaseCreator databaseCreator =
-            (RelationalDatabaseCreator)wbContext.Database.GetService<IDatabaseCreator>();
-
-            if (!wbContext.WbStocks.CheckTableExists())
-            {
-                await databaseCreator.CreateTablesAsync();
-            }
 
             List<ICommand> commands = new List<ICommand>()
             {
@@ -83,10 +76,6 @@ namespace MarketplaceAnalytics.WB
             List<Task> tasks = commands.Select(c => Task.Run(c.Execute)).ToList();
             await Task.WhenAll(tasks);
 
-            foreach (ICommand item in commands)
-            {
-                item.Dispose();
-            }
 
             wbContext.Dispose();
         }

@@ -1,6 +1,6 @@
 ﻿namespace MarketplaceAnalytics
 {
-    internal interface ICommand : IDisposable
+    internal interface ICommand
     {
         Task Execute();
     }

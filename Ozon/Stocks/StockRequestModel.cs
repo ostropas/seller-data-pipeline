@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Stocks
 {
-    internal class StockRequestModel
+    public class StockRequestModel
     {
         public int limit { get; set; } = 1000;
         public int offset { get; set; }

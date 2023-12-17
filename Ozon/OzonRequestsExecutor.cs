@@ -54,11 +54,11 @@ namespace MarketplaceAnalytics.Ozon
 
             List<ICommand> commands = new List<ICommand>
             {
-                new StockCommand(CreateClient, ozonContext, _logWriter),
-                new DeliveryCommand(CreateClient, ozonContext, _logWriter),
+                //new StockCommand(CreateClient, ozonContext, _logWriter),
+                //new DeliveryCommand(CreateClient, ozonContext, _logWriter),
                 new AnalyticsCommand(CreateClient, ozonContext, _logWriter),
-                new DailyDeliveryCommand(CreateClient, ozonContext, _logWriter),
-                new OrderCommand(CreateClient, ozonContext, _logWriter)
+                //new DailyDeliveryCommand(CreateClient, ozonContext, _logWriter),
+                //new OrderCommand(CreateClient, ozonContext, _logWriter)
             };
 
             List<Task> tasks = commands.Select(c => Task.Run(c.Execute)).ToList();

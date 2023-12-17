@@ -50,7 +50,7 @@ namespace MarketplaceAnalytics.WB
         public async Task Execute()
         {
 
-            WbContext wbContext = new WbContext(_settings.ConnectionString);
+            WbContext wbContext = null;
 
             RelationalDatabaseCreator databaseCreator =
             (RelationalDatabaseCreator)wbContext.Database.GetService<IDatabaseCreator>();
@@ -62,16 +62,16 @@ namespace MarketplaceAnalytics.WB
 
             List<ICommand> commands = new List<ICommand>()
             {
-                new ReportDetailCommand(CreateClient, wbContext, _logWriter),
-                new RequestWrapper(new StockRequest(CreateClient, wbContext, _logWriter)),
-                new RequestWrapper(new SaleRequest(CreateClient, wbContext, _logWriter)),
-                new RequestWrapper(new OrderRequest(CreateClient, wbContext, _logWriter))
+                //new ReportDetailCommand(CreateClient, wbContext, _logWriter),
+                //new RequestWrapper(new StockRequest(CreateClient, wbContext, _logWriter)),
+                //new RequestWrapper(new SaleRequest(CreateClient, wbContext, _logWriter)),
+                //new RequestWrapper(new OrderRequest(CreateClient, wbContext, _logWriter))
             };
 
             if (!string.IsNullOrEmpty(_settings.MpStatApiKey))
             {
-                commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-1>")));
-                commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-2>")));
+                //commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-1>")));
+                //commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-2>")));
             }
 
             if (!string.IsNullOrEmpty(_settings.AdvertApiKey))

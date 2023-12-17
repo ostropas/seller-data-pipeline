@@ -11,14 +11,8 @@ namespace MarketplaceAnalytics.WB
     internal class WbContext : DbContext
     {
         private readonly object balanceLock = new object();
-        private string _dbConnectionString;
-        public WbContext(string connectionString) {
-            _dbConnectionString = connectionString;
-            Database.EnsureCreated();
+        public WbContext(DbContextOptions<WbContext> options) : base(options) {
         }
-
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseNpgsql(_dbConnectionString).
-            UseSnakeCaseNamingConvention();
 
         public void ExecuteOperation(Action task)
         {

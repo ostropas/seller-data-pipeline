@@ -1,40 +1,120 @@
-﻿using MarketplaceAnalytics;
-using MarketplaceAnalytics.WB;
-using MarketplaceAnalytics.Ozon;
-using Newtonsoft.Json;
-using Microsoft.EntityFrameworkCore.Design;
+﻿using MarketplaceAnalytics.Ozon;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+using MarketplaceAnalytics.WB;
 
 class Program
 {
     static public async Task Main(String[] args)
     {
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-        LogWriter logWriter = new LogWriter();
 
-        logWriter.Log("Start update");
+        IServiceCollection services = new ServiceCollection();
 
-        RequestHelper.Init(logWriter);
 
-        try
+        Startup startup = new Startup(args[0]);
+        startup.ConfigureServices(services);
+        IServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        // Get Service and call method
+        var service = serviceProvider.GetService<IMyService>();
+        await service.MyServiceMethod();
+
+        var lol = serviceProvider.GetService<SecondService>();
+        lol.Lol();
+
+    }
+
+    public class Startup
+    {
+        IConfigurationRoot Configuration { get; }
+
+        public Startup(string configName)
         {
-            string strSettings = File.ReadAllText(args[0]);
-            Settings settings = JsonConvert.DeserializeObject<Settings>(strSettings);
+            var builder = new ConfigurationBuilder()
+                .AddJsonFile(configName);
 
-            List<IBaseExecutor> executors = new()
-            {
-                new WBRequestsExecutor(settings.WbSettings, logWriter),
-                new OzonRequestsExecutor(settings.OzonSettings, logWriter)
-            };
-
-
-            List<Task> tasks = executors.Select(c => Task.Run(c.Execute)).ToList();
-            await Task.WhenAll(tasks);
+            Configuration = builder.Build();
         }
-        catch (Exception e)
+
+        public void ConfigureServices(IServiceCollection services)
         {
-            logWriter.Log($"Update error: {e.ToString()}");
-            return;
+            services.AddLogging(opt => opt.AddConsole());
+            services.AddSingleton<IConfigurationRoot>(Configuration);
+            services.AddSingleton<IMyService, MyService>();
+            services.AddSingleton<SecondService, LolClass>();
+            services.AddDbContext<OzonContext>(opt =>
+            {
+                opt.UseNpgsql(Configuration["OzonSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
+            });
+            services.AddDbContext<WbContext>(opt =>
+            {
+                opt.UseNpgsql(Configuration["WbSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
+            });
+
+            services.AddLogging(b =>
+            {
+                b.AddSimpleConsole(options =>
+                {
+                    options.IncludeScopes = true;
+                    options.SingleLine = true;
+                    options.TimestampFormat = "HH:mm:ss ";
+                });
+                
+                b.SetMinimumLevel(LogLevel.Information);
+                b.AddProvider(new CustomFileLoggerProvider());
+            });
+        }
+    }
+
+    public interface IMyService
+    {
+        Task MyServiceMethod();
+    }
+
+    public interface SecondService
+    {
+        void Lol();
+    }
+
+    public class LolClass : SecondService
+    {
+        private readonly ILogger<LolClass> _logger;
+
+        public LolClass(ILoggerFactory loggerFactory)
+        {
+            _logger = loggerFactory.CreateLogger<LolClass>(); 
+        }
+
+        public void Lol()
+        {
+            _logger.LogInformation("Prekol");
+        }
+    }
+
+    public class MyService : IMyService
+    {
+        private readonly string _baseUrl;
+        private readonly string _token;
+        private readonly ILogger<MyService> _logger;
+
+        public MyService(ILoggerFactory loggerFactory, IConfigurationRoot config, OzonContext ozonContext, WbContext wbContext)
+        {
+            //var baseUrl = config["SomeConfigItem:BaseUrl"];
+            //var token = config["SomeConfigItem:Token"];
+
+            //_baseUrl = baseUrl;
+            //_token = token;
+            _logger = loggerFactory.CreateLogger<MyService>();
+        }
+
+        public async Task MyServiceMethod()
+        {
+            _logger.LogInformation("lol");
+            _logger.LogInformation("kek");
         }
     }
 
@@ -46,6 +126,73 @@ class Program
             optionsBuilder.UseNpgsql().UseSnakeCaseNamingConvention();
 
             return new OzonContext(optionsBuilder.Options);
+        }
+    }
+
+    // Customized ILoggerProvider, writes logs to text files
+    public class CustomFileLoggerProvider : ILoggerProvider
+    {
+        private readonly StreamWriter _logFileWriter;
+
+        public CustomFileLoggerProvider()
+        {
+            string logPath = $"log_{DateTime.Now.Date.ToString("yyyy_MM_dd_hh_mm")}.txt";
+            _logFileWriter = new StreamWriter(logPath, append: true);
+        }
+
+        public ILogger CreateLogger(string categoryName)
+        {
+            return new CustomFileLogger(categoryName, _logFileWriter);
+        }
+
+        public void Dispose()
+        {
+            _logFileWriter.Dispose();
+        }
+    }
+
+    // Customized ILogger, writes logs to text files
+    public class CustomFileLogger : ILogger
+    {
+        private readonly string _categoryName;
+        private readonly StreamWriter _logFileWriter;
+
+        public CustomFileLogger(string categoryName, StreamWriter logFileWriter)
+        {
+            _categoryName = categoryName;
+            _logFileWriter = logFileWriter;
+        }
+
+        public IDisposable BeginScope<TState>(TState state)
+        {
+            return null;
+        }
+
+        public bool IsEnabled(LogLevel logLevel)
+        {
+            // Ensure that only information level and higher logs are recorded
+            return logLevel >= LogLevel.Information;
+        }
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception exception,
+            Func<TState, Exception, string> formatter)
+        {
+            // Ensure that only information level and higher logs are recorded
+            if (!IsEnabled(logLevel))
+            {
+                return;
+            }
+
+            // Get the formatted log message
+            var message = formatter(state, exception);
+
+            //Write log messages to text file
+            _logFileWriter.WriteLine($"[{logLevel}] [{_categoryName}] {message}");
+            _logFileWriter.Flush();
         }
     }
 }

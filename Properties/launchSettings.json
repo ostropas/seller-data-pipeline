@@ -2,7 +2,7 @@
   "profiles": {
     "MarketplaceAnalytics": {
       "commandName": "Project",
-      "commandLineArgs": "settings.json"
+      "commandLineArgs": "config.json"
     }
   }
 }

@@ -16,7 +16,6 @@ namespace MarketplaceAnalytics.Ozon
     internal class OzonContext : DbContext
     {
         private readonly object balanceLock = new object();
-        private string _dbConnectionString;
 
         public OzonContext(DbContextOptions<OzonContext> options) : base(options) {
         }

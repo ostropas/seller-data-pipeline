@@ -62,7 +62,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
                 request.UpdateHttpContent(jsonContent);
-                await RequestHelper.TryRunRequest(request);
+                await RequestHelper.TryRunRequest(request, 10);
                 var res = request.Result;
                 if (res == null || res.result == null || res.result.data.Count == 0)
                 {
@@ -108,7 +108,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             {
                 JsonContent jsonContent = JsonContent.Create(requestModel);
                 request.UpdateHttpContent(jsonContent);
-                await RequestHelper.TryRunRequest(request);
+                await RequestHelper.TryRunRequest(request, 10);
                 var res = request.Result;
                 if (res == null || res.result == null || res.result.data.Count == 0)
                 {

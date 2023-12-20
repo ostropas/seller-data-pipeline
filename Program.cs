@@ -51,11 +51,11 @@ class Program
             services.AddDbContext<OzonContext>(opt =>
             {
                 opt.UseNpgsql(Configuration["OzonSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
-            });
+            }, contextLifetime: ServiceLifetime.Transient);
             services.AddDbContext<WbContext>(opt =>
             {
                 opt.UseNpgsql(Configuration["WbSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
-            });
+            }, contextLifetime: ServiceLifetime.Transient);
 
             services.AddLogging(b =>
             {

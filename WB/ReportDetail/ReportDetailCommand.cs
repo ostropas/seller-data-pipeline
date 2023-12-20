@@ -26,7 +26,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
             long rrid = 0;
             while (true && maxCount-- > 0)
             {
-                List<ReportModel> res = await _apiClient.GetReports(rrid, -8);
+                List<ReportModel> res = await _apiClient.GetReports(rrid, 8);
                 if (res.Count == 0)
                 {
                     break;

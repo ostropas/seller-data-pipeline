@@ -13,8 +13,15 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
         {
         }
 
-        public async Task<List<StockItemModel>> GetStocks(StockRequestModel request)
+        public async Task<List<StockItemModel>> GetStocks(int offset)
         {
+            var request = new
+            {
+                limit = 1000,
+                offset,
+                warehouse_type = "ALL"
+            };
+
             StockResponse response = await PostRequest<StockResponse>("v2/analytics/stock_on_warehouses", request);
             if (response != null)
             {

@@ -84,6 +84,7 @@ namespace MarketplaceAnalytics.ApiClients
             if (request != null)
             {
                 jsonContent = JsonContent.Create(request);
+                _logger.LogInformation("Json data {0}", jsonContent.Value);
             }
             int numberOfTry = 0;
             HttpResponseMessage response = null;

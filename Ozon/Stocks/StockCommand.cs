@@ -18,23 +18,20 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 
         public async Task Execute()
         {
-            StockRequestModel requestModel = new StockRequestModel();
-            requestModel.offset = 0;
-
-
+            int offset = 0;
             List<StockItemModel> items = new List<StockItemModel>();
 
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
-                List<StockItemModel> res = await _apiClient.GetStocks(requestModel);
+                List<StockItemModel> res = await _apiClient.GetStocks(offset);
                 if (res.Count == 0)
                 {
                     break;
                 }
 
                 items.AddRange(res);
-                requestModel.offset += 1000;
+                offset += 1000;
             }
 
             if (items.Count == 0)

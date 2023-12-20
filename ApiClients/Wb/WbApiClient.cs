@@ -1,4 +1,5 @@
 ﻿using MarketplaceAnalytics.WB.ReportDetail;
+using MarketplaceAnalytics.WB.Stocks;
 using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.ApiClients.Wb
@@ -21,6 +22,25 @@ namespace MarketplaceAnalytics.ApiClients.Wb
                 opt["dateFrom"] = dateStr ;
                 opt["limit"] = "100000";
                 opt["rrdid"] = rrid.ToString();
+            });
+
+            if (res != null)
+            {
+                return res;
+            }
+            return new();
+        }
+
+        public async Task<List<StockModel>> GetStocks(int daysOffset)
+        {
+            var res = await GetRequest<List<StockModel>>("api/v1/supplier/stocks", query =>
+            {
+                DateTime date = DateTime.UtcNow;
+                query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
+                date = date.AddDays(-daysOffset);
+                date = date.Date;
+                string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
+                query["dateFrom"] = dateStr;
             });
 
             if (res != null)

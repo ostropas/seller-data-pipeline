@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using MarketplaceAnalytics.WB;
 using MarketplaceAnalytics.ApiClients.Ozon;
 using MarketplaceAnalytics;
-using MarketplaceAnalytics.Ozon.Stocks;
 using MarketplaceAnalytics.Ozon.Delivery;
 using MarketplaceAnalytics.Ozon.Analytics;
 using MarketplaceAnalytics.Ozon.Orders;
@@ -97,8 +96,8 @@ class Program
             services.AddTransient<ICommand, OrderCommand>();
             services.AddTransient<ICommand, ReportDetailCommand>();
             */
+            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Stocks.StockCommand>();
 
-            services.AddTransient<ICommand, ReportDetailCommand>();
         }
     }
 

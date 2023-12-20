@@ -55,8 +55,6 @@ namespace MarketplaceAnalytics.WB
 
             List<ICommand> commands = new List<ICommand>()
             {
-                //new ReportDetailCommand(CreateClient, wbContext, _logWriter),
-                //new RequestWrapper(new StockRequest(CreateClient, wbContext, _logWriter)),
                 //new RequestWrapper(new SaleRequest(CreateClient, wbContext, _logWriter)),
                 //new RequestWrapper(new OrderRequest(CreateClient, wbContext, _logWriter))
             };

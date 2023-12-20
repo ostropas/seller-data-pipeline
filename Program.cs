@@ -95,6 +95,7 @@ class Program
             services.AddTransient<ICommand, DailyDeliveryCommand>();
             services.AddTransient<ICommand, AnalyticsCommand>();
             services.AddTransient<ICommand, OrderCommand>();
+            services.AddTransient<ICommand, ReportDetailCommand>();
             */
 
             services.AddTransient<ICommand, ReportDetailCommand>();

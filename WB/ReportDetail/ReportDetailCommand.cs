@@ -19,6 +19,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
         public async Task Execute()
         {
             DateTime date = DateTime.UtcNow.Date;
+            if (date.DayOfWeek != DayOfWeek.Tuesday) return;
 
             List<ReportModel> reportModels = new List<ReportModel>();
             int maxCount = 100;

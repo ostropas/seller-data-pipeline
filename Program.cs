@@ -96,9 +96,10 @@ class Program
             services.AddTransient<ICommand, OrderCommand>();
             services.AddTransient<ICommand, ReportDetailCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Stocks.StockCommand>();
+            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Sales.SaleCommand>();
             */
 
-            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Sales.SaleCommand>();
+            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
         }
     }
 

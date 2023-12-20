@@ -53,11 +53,6 @@ namespace MarketplaceAnalytics.WB
             WbContext wbContext = null;
 
 
-            List<ICommand> commands = new List<ICommand>()
-            {
-                //new RequestWrapper(new OrderRequest(CreateClient, wbContext, _logWriter))
-            };
-
             if (!string.IsNullOrEmpty(_settings.MpStatApiKey))
             {
                 //commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-1>")));

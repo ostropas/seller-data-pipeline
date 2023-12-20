@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.ReportDetail;
+﻿using MarketplaceAnalytics.WB.Orders;
+using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.Sales;
 using MarketplaceAnalytics.WB.Stocks;
 using Microsoft.Extensions.Logging;
@@ -55,6 +56,25 @@ namespace MarketplaceAnalytics.ApiClients.Wb
         {
 
             List<SaleModel> res = await GetRequest<List<SaleModel>>("api/v1/supplier/sales", query =>
+            {
+                DateTime date = DateTime.UtcNow.Date;
+                query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
+                date = date.AddDays(-daysOffset);
+                string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
+                query["dateFrom"] = dateStr ;
+            });
+
+            if (res != null)
+            {
+                return res;
+            }
+            return new();
+        }
+
+        public async Task<List<OrderModel>> GetOrders(int daysOffset)
+        {
+
+            List<OrderModel> res = await GetRequest<List<OrderModel>>("api/v1/supplier/orders", query =>
             {
                 DateTime date = DateTime.UtcNow.Date;
                 query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);

@@ -53,15 +53,14 @@ namespace MarketplaceAnalytics.WB
             WbContext wbContext = null;
 
 
+            List<ICommand> commands = new List<ICommand>()
+            {
+            };
+
             if (!string.IsNullOrEmpty(_settings.MpStatApiKey))
             {
                 //commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-1>")));
                 //commands.Add(new RequestWrapper(new MpStatPricesRequest(CreateMpStatClient, wbContext, _logWriter, "<seller-2>")));
-            }
-
-            if (!string.IsNullOrEmpty(_settings.AdvertApiKey))
-            {
-                commands.Add(new CampaignCommand(CreateAdvertClient, wbContext, _logWriter));
             }
 
 

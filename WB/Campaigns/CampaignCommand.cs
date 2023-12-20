@@ -1,47 +1,28 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using MarketplaceAnalytics.ApiClients.Wb;
 
 namespace MarketplaceAnalytics.WB.Campaigns
 {
     internal class CampaignCommand : ICommand
     {
-        private Func<HttpClient> HttpClient { get; set; }
-        private WbContext Context { get; set; }
-        private LogWriter LogWriter { get; set; }
-        internal CampaignCommand (Func<HttpClient> httpClientCreator, WbContext context, LogWriter logWriter) { 
-            HttpClient = httpClientCreator;
-            Context = context;
-            LogWriter = logWriter;
-        }
+        private readonly WbContext _context;
+        private readonly WbAdvertApiClient _client;
 
-        public void Dispose()
+        public CampaignCommand(WbContext context, WbAdvertApiClient client)
         {
+            _context = context;
+            _client = client;
         }
 
         public async Task Execute()
         {
-            CampaignRequest request = new CampaignRequest(HttpClient, Context, LogWriter);
-            await RequestHelper.TryRunRequest(request);
-            List<CampaignResponse> campaigns = request.Result;
-            request.Dispose();
+            List<CampaignResponse> campaigns = await _client.GetCampaingins();
 
             List<CampaignInfoModel> infos = new List<CampaignInfoModel>();
 
-            CampaignFullInfoRequest campaignFullInfoRequest = new CampaignFullInfoRequest(HttpClient, Context, LogWriter);
             foreach (CampaignResponse campaign in campaigns)
             {
-                campaignFullInfoRequest.SetCampaignId(campaign.advertId);
-                await RequestHelper.TryRunRequest(campaignFullInfoRequest, 10, 10);
-
-                if (campaignFullInfoRequest.Result == null)
-                {
-                    continue;
-                }
-
-                CampaignInfoModel info = campaignFullInfoRequest.Result;
+                CampaignInfoModel info = await _client.GetCampaingInfo(campaign, 1);
+                if (info == null) continue;
                 info.endTime = campaign.endTime;
                 info.createTime = campaign.createTime;
                 info.changeTime = campaign.changeTime;
@@ -52,18 +33,14 @@ namespace MarketplaceAnalytics.WB.Campaigns
                 info.type = campaign.type;
                 infos.Add(info);
             }
-            campaignFullInfoRequest.Dispose();
 
             foreach (CampaignInfoModel item in infos)
             {
                 item.update_time = DateTime.UtcNow;
             }
 
-            Context.ExecuteOperation(() =>
-            {
-                Context.WbCampaigns.AddRangeAsync(infos);
-                Context.SaveChanges();
-            });
+            await _context.WbCampaigns.AddRangeAsync(infos);
+            await _context.SaveChangesAsync();
         }
     }
 }

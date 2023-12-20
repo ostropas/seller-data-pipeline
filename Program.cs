@@ -70,6 +70,7 @@ class Program
             });
             services.AddSingleton<OzonApiClient>();
             services.AddSingleton<WbApiClient>();
+            services.AddSingleton<WbAdvertApiClient>();
 
             services.AddHttpClient<OzonApiClient>(httpClient =>
             {
@@ -85,6 +86,13 @@ class Program
                 httpClient.BaseAddress = new Uri("https://statistics-api.wildberries.ru/");
             });
 
+            services.AddHttpClient<WbAdvertApiClient>(httpClient =>
+            {
+
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {Configuration["WbSettings:AdvertApiKey"]}");
+                httpClient.BaseAddress = new Uri("https://advert-media-api.wb.ru/");
+            });
+
 
             services.AddSingleton<CommandsExecutor>();
 
@@ -97,9 +105,10 @@ class Program
             services.AddTransient<ICommand, ReportDetailCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Stocks.StockCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Sales.SaleCommand>();
+            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
             */
 
-            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
+            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Campaigns.CampaignCommand>();
         }
     }
 

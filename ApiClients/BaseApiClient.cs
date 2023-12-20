@@ -46,6 +46,8 @@ namespace MarketplaceAnalytics.ApiClients
                 response = await _httpClient.GetAsync(pathAndQuery);
                 if (!response.IsSuccessStatusCode)
                 {
+                    string errorData = await response.Content.ReadAsStringAsync();
+                    _logger.LogWarning($"Request error: {errorData}");
                     await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
                 }
             }
@@ -91,6 +93,8 @@ namespace MarketplaceAnalytics.ApiClients
                 response = await _httpClient.PostAsync(url, jsonContent);
                 if (!response.IsSuccessStatusCode)
                 {
+                    string errorData = await response.Content.ReadAsStringAsync();
+                    _logger.LogWarning($"Request error: {errorData}");
                     await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
                 }
             }

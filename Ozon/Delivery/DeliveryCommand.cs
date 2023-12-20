@@ -11,21 +11,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
         public async Task Execute()
         {
-            DeliveryRequestModel requestModel = new DeliveryRequestModel();
-            requestModel.offset = 0;
-            DateTime dateTime = DateTime.UtcNow.Date;
-            dateTime = dateTime.AddDays(-14);
-
-            requestModel.filter = new Filter()
-            {
-                since = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", dateTime)
-            };
-            requestModel.with = new With()
-            {
-                analytics_data = true,
-                financial_data = true
-            };
-            requestModel.limit = 1000;
+            int offset = 0;
 
 
             List<DeliveryItemModel> items = new ();
@@ -33,14 +19,14 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
-                List<DeliveryItemModel>? res = await _apiClient.GetDeliveryItems<DeliveryItemModel>(requestModel);
+                List<DeliveryItemModel>? res = await _apiClient.GetDeliveryItems<DeliveryItemModel>(offset, 1);
                 if (res.Count == 0)
                 {
                     break;
                 }
 
                 items.AddRange(res);
-                requestModel.offset += 1000;
+                offset += 1000;
             }
 
             foreach (var item in items) { 

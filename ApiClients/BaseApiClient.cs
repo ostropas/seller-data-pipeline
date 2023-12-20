@@ -78,7 +78,7 @@ namespace MarketplaceAnalytics.ApiClients
         }
 
 
-        protected async Task<TResponse> PostRequest<TResponse, TRequest>(string url, TRequest request = null) where TRequest : class
+        protected async Task<TResponse> PostRequest<TResponse>(string url, object request)
         {
             JsonContent jsonContent = null;
             if (request != null)

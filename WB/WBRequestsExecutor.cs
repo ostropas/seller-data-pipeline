@@ -23,30 +23,6 @@ namespace MarketplaceAnalytics.WB
             _logWriter = logWriter;
         }
 
-        private HttpClient CreateClient()
-        {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Authorization", _settings.AuthKey);
-            httpClient.BaseAddress = new Uri(BaseURL);
-            return httpClient;
-        }
-
-        private HttpClient CreateMpStatClient()
-        {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("X-Mpstats-TOKEN", _settings.MpStatApiKey);
-            httpClient.BaseAddress = new Uri("https://mpstats.io");
-            return httpClient;
-        }
-
-        private HttpClient CreateAdvertClient()
-        {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_settings.AdvertApiKey}");
-            httpClient.BaseAddress = new Uri("https://advert-api.wb.ru");
-            return httpClient;
-        }
-
         public async Task Execute()
         {
 

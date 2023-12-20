@@ -12,6 +12,8 @@ using MarketplaceAnalytics.Ozon.Orders;
 using System.Reflection;
 using MarketplaceAnalytics.ApiClients.Wb;
 using MarketplaceAnalytics.WB.ReportDetail;
+using MarketplaceAnalytics.WB.MpStatPrices;
+using MarketplaceAnalytics.Ozon.Stocks;
 
 class Program
 {
@@ -69,8 +71,6 @@ class Program
                 b.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning);
             });
             services.AddSingleton<OzonApiClient>();
-            services.AddSingleton<WbApiClient>();
-            services.AddSingleton<WbAdvertApiClient>();
 
             services.AddHttpClient<OzonApiClient>(httpClient =>
             {
@@ -79,6 +79,7 @@ class Program
                 httpClient.BaseAddress = new Uri("https://api-seller.ozon.ru/");
             });
 
+            services.AddSingleton<WbApiClient>();
             services.AddHttpClient<WbApiClient>(httpClient =>
             {
 
@@ -86,29 +87,37 @@ class Program
                 httpClient.BaseAddress = new Uri("https://statistics-api.wildberries.ru/");
             });
 
+            services.AddSingleton<WbAdvertApiClient>();
             services.AddHttpClient<WbAdvertApiClient>(httpClient =>
             {
-
                 httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {Configuration["WbSettings:AdvertApiKey"]}");
                 httpClient.BaseAddress = new Uri("https://advert-media-api.wb.ru/");
+            });
+
+            services.AddSingleton<WbMPStatApiClient>();
+            services.AddHttpClient<WbMPStatApiClient>(httpClient =>
+            {
+                httpClient.DefaultRequestHeaders.Add("X-Mpstats-TOKEN", Configuration["WbSettings:MpStatApiKey"]);
+                httpClient.BaseAddress = new Uri("https://mpstats.io/");
             });
 
 
             services.AddSingleton<CommandsExecutor>();
 
-            /*
+            // Ozon
             services.AddTransient<ICommand, StockCommand>();
             services.AddTransient<ICommand, DeliveryCommand>();
             services.AddTransient<ICommand, DailyDeliveryCommand>();
             services.AddTransient<ICommand, AnalyticsCommand>();
             services.AddTransient<ICommand, OrderCommand>();
+
+            // WB
             services.AddTransient<ICommand, ReportDetailCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Stocks.StockCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Sales.SaleCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
-            */
-
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Campaigns.CampaignCommand>();
+            services.AddTransient<ICommand, MpStatPricesCommand>();
         }
     }
 

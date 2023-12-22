@@ -21,6 +21,12 @@ class Program
     {
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
+        Console.WriteLine("Args:");
+        foreach (string item in args)
+        {
+            Console.WriteLine(item);
+        }
+
         IServiceCollection services = new ServiceCollection();
 
         Startup startup = new Startup(args[0]);
@@ -104,7 +110,6 @@ class Program
 
             services.AddSingleton<CommandsExecutor>();
 
-            /*
             // Ozon
             services.AddTransient<ICommand, StockCommand>();
             services.AddTransient<ICommand, DeliveryCommand>();
@@ -119,7 +124,6 @@ class Program
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Campaigns.CampaignCommand>();
             services.AddTransient<ICommand, MpStatPricesCommand>();
-            */
         }
     }
 

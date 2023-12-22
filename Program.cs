@@ -104,6 +104,7 @@ class Program
 
             services.AddSingleton<CommandsExecutor>();
 
+            /*
             // Ozon
             services.AddTransient<ICommand, StockCommand>();
             services.AddTransient<ICommand, DeliveryCommand>();
@@ -118,6 +119,7 @@ class Program
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Campaigns.CampaignCommand>();
             services.AddTransient<ICommand, MpStatPricesCommand>();
+            */
         }
     }
 

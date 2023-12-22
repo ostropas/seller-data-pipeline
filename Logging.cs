@@ -14,7 +14,12 @@ namespace MarketplaceAnalytics
 
         public CustomFileLoggerProvider()
         {
-            string logPath = $"log_{DateTime.Now.ToString("yyyy_MM_dd_hh_mm")}.txt";
+            string logsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs");
+            if (!Directory.Exists(logsPath))
+            {
+                Directory.CreateDirectory(logsPath);
+            }
+            string logPath = Path.Combine(logsPath, $"log_{DateTime.Now.ToString("yyyy_MM_dd_hh_mm")}.txt");
             _logFileWriter = new StreamWriter(logPath, append: true);
         }
 

@@ -57,8 +57,6 @@ class Program
                 opt.UseNpgsql(Configuration["WbSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
             }, contextLifetime: ServiceLifetime.Transient);
 
-            Console.WriteLine("mda");
-
             services.AddLogging(b =>
             {
                 b.AddSimpleConsole(options =>

@@ -66,6 +66,12 @@ class Program
             return mpStat != null;
         }
 
+        private bool SuppliersExist()
+        {
+            string? val = Configuration["WbSettings:SuppliersApiKey"];
+            return val != null;
+        }
+
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddLogging(opt => opt.AddConsole());
@@ -108,6 +114,17 @@ class Program
                 httpClient.DefaultRequestHeaders.Add("Authorization", Configuration["WbSettings:AuthKey"]);
                 httpClient.BaseAddress = new Uri("https://statistics-api.wildberries.ru/");
             });
+
+            if (SuppliersExist())
+            {
+                services.AddSingleton<WbSuppliersApiClient>();
+                services.AddHttpClient<WbSuppliersApiClient>(httpClient =>
+                {
+
+                    httpClient.DefaultRequestHeaders.Add("Authorization", Configuration["WbSettings:SuppliersApiKey"]);
+                    httpClient.BaseAddress = new Uri("https://suppliers-api.wildberries.ru/");
+                });
+            }
 
             if (AdvertExist())
             {

@@ -3,7 +3,8 @@
     "AuthKey": "<wb-statistics-token>",
     "ConnectionString": "Host=localhost;Port=5432;Database=marketplace;Username=marketplace;Password=<password>",
     "MpStatApiKey": "<mpstats-token>",
-    "AdvertApiKey": "<wb-advert-token>"
+    "AdvertApiKey": "<wb-advert-token>",
+    "SuppliersApiKey": "<wb-analytics-token>"
   },
     "OzonSettings": {
         "ClientId": "<ozon-client-id>",

@@ -49,6 +49,18 @@ class Program
             Configuration = builder.Build();
         }
 
+        private bool AdvertExist()
+        {
+            string? advertApiKey = Configuration["WbSettings:AdvertApiKey"];
+            return advertApiKey != null;
+        }
+
+        private bool MpStatExist()
+        {
+            string? mpStat = Configuration["WbSettings:MpStatApiKey"];
+            return mpStat != null;
+        }
+
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddLogging(opt => opt.AddConsole());
@@ -71,13 +83,12 @@ class Program
                     options.SingleLine = true;
                     options.TimestampFormat = "HH:mm:ss ";
                 });
-                
+
                 b.SetMinimumLevel(LogLevel.Information);
                 b.AddProvider(new CustomFileLoggerProvider());
                 b.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning);
             });
             services.AddSingleton<OzonApiClient>();
-
             services.AddHttpClient<OzonApiClient>(httpClient =>
             {
                 httpClient.DefaultRequestHeaders.Add("Client-Id", Configuration["OzonSettings:ClientId"]);
@@ -93,19 +104,25 @@ class Program
                 httpClient.BaseAddress = new Uri("https://statistics-api.wildberries.ru/");
             });
 
-            services.AddSingleton<WbAdvertApiClient>();
-            services.AddHttpClient<WbAdvertApiClient>(httpClient =>
+            if (AdvertExist())
             {
-                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {Configuration["WbSettings:AdvertApiKey"]}");
-                httpClient.BaseAddress = new Uri("https://advert-media-api.wb.ru/");
-            });
+                services.AddSingleton<WbAdvertApiClient>();
+                services.AddHttpClient<WbAdvertApiClient>(httpClient =>
+                {
+                    httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {Configuration["WbSettings:AdvertApiKey"]}");
+                    httpClient.BaseAddress = new Uri("https://advert-media-api.wb.ru/");
+                });
+            }
 
-            services.AddSingleton<WbMPStatApiClient>();
-            services.AddHttpClient<WbMPStatApiClient>(httpClient =>
+            if (MpStatExist())
             {
-                httpClient.DefaultRequestHeaders.Add("X-Mpstats-TOKEN", Configuration["WbSettings:MpStatApiKey"]);
-                httpClient.BaseAddress = new Uri("https://mpstats.io/");
-            });
+                services.AddSingleton<WbMPStatApiClient>();
+                services.AddHttpClient<WbMPStatApiClient>(httpClient =>
+                {
+                    httpClient.DefaultRequestHeaders.Add("X-Mpstats-TOKEN", Configuration["WbSettings:MpStatApiKey"]);
+                    httpClient.BaseAddress = new Uri("https://mpstats.io/");
+                });
+            }
 
 
             services.AddSingleton<CommandsExecutor>();
@@ -122,8 +139,16 @@ class Program
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Stocks.StockCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Sales.SaleCommand>();
             services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
-            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Campaigns.CampaignCommand>();
-            services.AddTransient<ICommand, MpStatPricesCommand>();
+
+            if (AdvertExist())
+            {
+                services.AddTransient<ICommand, MarketplaceAnalytics.WB.Campaigns.CampaignCommand>();
+            }
+
+            if (MpStatExist())
+            {
+                services.AddTransient<ICommand, MpStatPricesCommand>();
+            }
         }
     }
 

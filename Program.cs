@@ -30,11 +30,16 @@ class Program
         IServiceCollection services = new ServiceCollection();
 
         Startup startup = new Startup(args[0]);
+        List<string> filter = new List<string>();
+        if (args.Length > 1)
+        {
+            filter = args[1].Split(';').ToList();
+        }
         startup.ConfigureServices(services);
         IServiceProvider serviceProvider = services.BuildServiceProvider();
 
         var service = serviceProvider.GetService<CommandsExecutor>();
-        await service.ExecuteCommands();
+        await service.ExecuteCommands(filter);
     }
 
     public class Startup
@@ -162,11 +167,17 @@ class Program
             _commands = commands;
         }
 
-        public async Task ExecuteCommands()
+        public async Task ExecuteCommands(List<string> filter)
         {
             _logger.LogInformation("Start execute");
 
-            IEnumerable<IGrouping<string, ICommand>> groups = _commands.GroupBy(c => c.GetGroup());
+            IEnumerable<ICommand> filteredCommands = _commands;
+            if (filter.Count > 0)
+            {
+                filteredCommands = filteredCommands.Where(x => filter.Contains(x.GetGroup())).ToList();
+            }
+
+            IEnumerable<IGrouping<string, ICommand>> groups = filteredCommands.GroupBy(c => c.GetGroup());
 
             List<Task> tasks = new List<Task>();
 

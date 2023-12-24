@@ -36,9 +36,6 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             await _ozonContext.SaveChangesAsync();
         }
 
-        public string GetGroup()
-        {
-            return "OzonDelivery";
-        }
+        public string GetGroup() => "OzonDailyDelivery";
     }
 }

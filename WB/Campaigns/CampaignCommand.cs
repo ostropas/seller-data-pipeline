@@ -42,5 +42,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
             await _context.WbCampaigns.AddRangeAsync(infos);
             await _context.SaveChangesAsync();
         }
+
+        public string GetGroup() => "WbCampaign";
     }
 }

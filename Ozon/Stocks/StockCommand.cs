@@ -48,8 +48,6 @@ namespace MarketplaceAnalytics.Ozon.Stocks
             await _ozonContext.SaveChangesAsync();
         }
 
-        public void Dispose()
-        {
-        }
+        public string GetGroup() => "OzonStock";
     }
 }

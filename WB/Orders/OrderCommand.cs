@@ -21,5 +21,6 @@ namespace MarketplaceAnalytics.WB.Orders
             await _context.WbOrders.AddRangeAsync(res);
             await _context.SaveChangesAsync();
         }
+        public string GetGroup() => "WbOrder";
     }
 }

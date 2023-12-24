@@ -41,5 +41,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
                 await _context.SaveChangesAsync();
             }
         }
+
+        public string GetGroup() => "WbPrices";
     }
 }

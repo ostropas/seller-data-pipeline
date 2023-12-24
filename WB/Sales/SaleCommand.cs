@@ -21,5 +21,7 @@ namespace MarketplaceAnalytics.WB.Sales
             await _context.WbSales.AddRangeAsync(res);
             await _context.SaveChangesAsync();
         }
+
+        public string GetGroup() => "WbSale";
     }
 }

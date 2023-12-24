@@ -27,5 +27,7 @@ namespace MarketplaceAnalytics.WB.Stocks
             await _context.WbStocks.AddRangeAsync(res);
             await _context.SaveChangesAsync();
         }
+
+        public string GetGroup() => "WbStock";
     }
 }

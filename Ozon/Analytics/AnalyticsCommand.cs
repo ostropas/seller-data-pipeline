@@ -135,5 +135,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             await _ozonContext.OzonAnalytics.AddRangeAsync(results);
             await _ozonContext.SaveChangesAsync();
         }
+
+        public string GetGroup() => "OzonAnalytics";
     }
 }

@@ -105,5 +105,6 @@ namespace MarketplaceAnalytics.Ozon.Orders
                 itemRequestModel.page++;
             }
         }
+        public string GetGroup() => "OzonOrder";
     }
 }

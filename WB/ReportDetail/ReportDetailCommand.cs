@@ -46,5 +46,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
             await _context.WbReports.AddRangeAsync(reportModels);
             await _context.SaveChangesAsync();
         }
+
+        public string GetGroup() => "WbReport";
     }
 }

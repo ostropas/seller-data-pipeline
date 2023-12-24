@@ -636,6 +636,412 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.ToTable("wb_mp_stat_prices", (string)null);
                 });
 
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.CardModel", b =>
+                {
+                    b.Property<long>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
+
+                    b.Property<string>("brandName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("brand_name");
+
+                    b.Property<int>("nmID")
+                        .HasColumnType("integer")
+                        .HasColumnName("nm_id");
+
+                    b.Property<string>("vendorCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("vendor_code");
+
+                    b.HasKey("id")
+                        .HasName("pk_wb_nm_cards");
+
+                    b.ToTable("wb_nm_cards", (string)null);
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Conversions", b =>
+                {
+                    b.Property<long>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
+
+                    b.Property<int>("addToCartPercent")
+                        .HasColumnType("integer")
+                        .HasColumnName("add_to_cart_percent");
+
+                    b.Property<int>("buyoutsPercent")
+                        .HasColumnType("integer")
+                        .HasColumnName("buyouts_percent");
+
+                    b.Property<int>("cartToOrderPercent")
+                        .HasColumnType("integer")
+                        .HasColumnName("cart_to_order_percent");
+
+                    b.Property<long?>("periodComparison")
+                        .HasColumnType("bigint")
+                        .HasColumnName("period_comparison");
+
+                    b.Property<long?>("previousPeriod")
+                        .HasColumnType("bigint")
+                        .HasColumnName("previous_period");
+
+                    b.Property<long?>("selectedPeriod")
+                        .HasColumnType("bigint")
+                        .HasColumnName("selected_period");
+
+                    b.HasKey("id")
+                        .HasName("pk_wb_nm_conversions");
+
+                    b.HasIndex("periodComparison")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_conversions_period_comparison");
+
+                    b.HasIndex("previousPeriod")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_conversions_previous_period");
+
+                    b.HasIndex("selectedPeriod")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_conversions_selected_period");
+
+                    b.ToTable("wb_nm_conversions", (string)null);
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Object", b =>
+                {
+                    b.Property<long>("internal_id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("internal_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("internal_id"));
+
+                    b.Property<long>("card_id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_id");
+
+                    b.Property<int>("id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<string>("name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("internal_id")
+                        .HasName("pk_wb_nm_objects");
+
+                    b.HasIndex("card_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_objects_card_id");
+
+                    b.ToTable("wb_nm_objects", (string)null);
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.PeriodComparison", b =>
+                {
+                    b.Property<long>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
+
+                    b.Property<int>("addToCartDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("add_to_cart_dynamics");
+
+                    b.Property<int>("avgOrdersCountPerDayDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("avg_orders_count_per_day_dynamics");
+
+                    b.Property<int>("avgPriceRubDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("avg_price_rub_dynamics");
+
+                    b.Property<int>("buyoutsCountDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("buyouts_count_dynamics");
+
+                    b.Property<int>("buyoutsSumRubDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("buyouts_sum_rub_dynamics");
+
+                    b.Property<int>("cancelCountDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancel_count_dynamics");
+
+                    b.Property<int>("cancelSumRubDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancel_sum_rub_dynamics");
+
+                    b.Property<int>("openCardDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("open_card_dynamics");
+
+                    b.Property<int>("ordersCountDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("orders_count_dynamics");
+
+                    b.Property<int>("ordersSumRubDynamics")
+                        .HasColumnType("integer")
+                        .HasColumnName("orders_sum_rub_dynamics");
+
+                    b.Property<long>("statistics_id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("statistics_id");
+
+                    b.HasKey("id")
+                        .HasName("pk_wb_nm_period_comparison");
+
+                    b.HasIndex("statistics_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_period_comparison_statistics_id");
+
+                    b.ToTable("wb_nm_period_comparison", (string)null);
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.PreviousPeriod", b =>
+                {
+                    b.Property<long>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
+
+                    b.Property<int>("addToCartCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("add_to_cart_count");
+
+                    b.Property<double>("avgOrdersCountPerDay")
+                        .HasColumnType("double precision")
+                        .HasColumnName("avg_orders_count_per_day");
+
+                    b.Property<int>("avgPriceRub")
+                        .HasColumnType("integer")
+                        .HasColumnName("avg_price_rub");
+
+                    b.Property<string>("begin")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("begin");
+
+                    b.Property<int>("buyoutsCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("buyouts_count");
+
+                    b.Property<int>("buyoutsSumRub")
+                        .HasColumnType("integer")
+                        .HasColumnName("buyouts_sum_rub");
+
+                    b.Property<int>("cancelCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancel_count");
+
+                    b.Property<int>("cancelSumRub")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancel_sum_rub");
+
+                    b.Property<string>("end")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("end");
+
+                    b.Property<int>("openCardCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("open_card_count");
+
+                    b.Property<int>("ordersCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("orders_count");
+
+                    b.Property<int>("ordersSumRub")
+                        .HasColumnType("integer")
+                        .HasColumnName("orders_sum_rub");
+
+                    b.Property<long>("statistics_id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("statistics_id");
+
+                    b.HasKey("id")
+                        .HasName("pk_wb_nm_previous_period");
+
+                    b.HasIndex("statistics_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_previous_period_statistics_id");
+
+                    b.ToTable("wb_nm_previous_period", (string)null);
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.SelectedPeriod", b =>
+                {
+                    b.Property<long>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
+
+                    b.Property<int>("addToCartCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("add_to_cart_count");
+
+                    b.Property<int>("avgOrdersCountPerDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("avg_orders_count_per_day");
+
+                    b.Property<int>("avgPriceRub")
+                        .HasColumnType("integer")
+                        .HasColumnName("avg_price_rub");
+
+                    b.Property<string>("begin")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("begin");
+
+                    b.Property<int>("buyoutsCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("buyouts_count");
+
+                    b.Property<int>("buyoutsSumRub")
+                        .HasColumnType("integer")
+                        .HasColumnName("buyouts_sum_rub");
+
+                    b.Property<int>("cancelCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancel_count");
+
+                    b.Property<int>("cancelSumRub")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancel_sum_rub");
+
+                    b.Property<string>("end")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("end");
+
+                    b.Property<int>("openCardCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("open_card_count");
+
+                    b.Property<int>("ordersCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("orders_count");
+
+                    b.Property<int>("ordersSumRub")
+                        .HasColumnType("integer")
+                        .HasColumnName("orders_sum_rub");
+
+                    b.Property<long>("statistics_id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("statistics_id");
+
+                    b.HasKey("id")
+                        .HasName("pk_wb_nm_selected_period");
+
+                    b.HasIndex("statistics_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_selected_period_statistics_id");
+
+                    b.ToTable("wb_nm_selected_period", (string)null);
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Statistics", b =>
+                {
+                    b.Property<long>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
+
+                    b.Property<long>("card_id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_id");
+
+                    b.HasKey("id")
+                        .HasName("pk_wb_nm_statistics");
+
+                    b.HasIndex("card_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_statistics_card_id");
+
+                    b.ToTable("wb_nm_statistics", (string)null);
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Stocks", b =>
+                {
+                    b.Property<long>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
+
+                    b.Property<long>("card_id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_id");
+
+                    b.Property<int>("stocksMp")
+                        .HasColumnType("integer")
+                        .HasColumnName("stocks_mp");
+
+                    b.Property<int>("stocksWb")
+                        .HasColumnType("integer")
+                        .HasColumnName("stocks_wb");
+
+                    b.HasKey("id")
+                        .HasName("pk_wb_nm_stocks");
+
+                    b.HasIndex("card_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_stocks_card_id");
+
+                    b.ToTable("wb_nm_stocks", (string)null);
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Tag", b =>
+                {
+                    b.Property<long>("internal_id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("internal_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("internal_id"));
+
+                    b.Property<long>("card_id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_id");
+
+                    b.Property<int>("id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<string>("name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("internal_id")
+                        .HasName("pk_wb_nm_tags");
+
+                    b.HasIndex("card_id")
+                        .HasDatabaseName("ix_wb_nm_tags_card_id");
+
+                    b.ToTable("wb_nm_tags", (string)null);
+                });
+
             modelBuilder.Entity("MarketplaceAnalytics.WB.Orders.OrderModel", b =>
                 {
                     b.Property<int>("id")
@@ -1317,6 +1723,114 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.Navigation("App");
                 });
 
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Conversions", b =>
+                {
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.PeriodComparison", "PeriodComparison")
+                        .WithOne("conversions")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Conversions", "periodComparison")
+                        .HasConstraintName("fk_wb_nm_conversions_wb_nm_period_comparison_period_comparison");
+
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.PreviousPeriod", "PreviousPeriod")
+                        .WithOne("conversions")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Conversions", "previousPeriod")
+                        .HasConstraintName("fk_wb_nm_conversions_wb_nm_previous_period_previous_period");
+
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.SelectedPeriod", "SelectedPeriod")
+                        .WithOne("conversions")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Conversions", "selectedPeriod")
+                        .HasConstraintName("fk_wb_nm_conversions_wb_nm_selected_period_selected_period");
+
+                    b.Navigation("PeriodComparison");
+
+                    b.Navigation("PreviousPeriod");
+
+                    b.Navigation("SelectedPeriod");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Object", b =>
+                {
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.CardModel", "Card")
+                        .WithOne("object")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Object", "card_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wb_nm_objects_wb_nm_cards_card_id");
+
+                    b.Navigation("Card");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.PeriodComparison", b =>
+                {
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.Statistics", "Statistics")
+                        .WithOne("periodComparison")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.PeriodComparison", "statistics_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wb_nm_period_comparison_wb_nm_statistics_statistics_id");
+
+                    b.Navigation("Statistics");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.PreviousPeriod", b =>
+                {
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.Statistics", "Statistics")
+                        .WithOne("previousPeriod")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.PreviousPeriod", "statistics_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wb_nm_previous_period_wb_nm_statistics_statistics_id");
+
+                    b.Navigation("Statistics");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.SelectedPeriod", b =>
+                {
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.Statistics", "Statistics")
+                        .WithOne("selectedPeriod")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.SelectedPeriod", "statistics_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wb_nm_selected_period_wb_nm_statistics_statistics_id");
+
+                    b.Navigation("Statistics");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Statistics", b =>
+                {
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.CardModel", "Card")
+                        .WithOne("statistics")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Statistics", "card_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wb_nm_statistics_wb_nm_cards_card_id");
+
+                    b.Navigation("Card");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Stocks", b =>
+                {
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.CardModel", "Card")
+                        .WithOne("stocks")
+                        .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Stocks", "card_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wb_nm_stocks_wb_nm_cards_card_id");
+
+                    b.Navigation("Card");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Tag", b =>
+                {
+                    b.HasOne("MarketplaceAnalytics.WB.NmReport.CardModel", "Card")
+                        .WithMany("tags")
+                        .HasForeignKey("card_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wb_nm_tags_wb_nm_cards_card_id");
+
+                    b.Navigation("Card");
+                });
+
             modelBuilder.Entity("MarketplaceAnalytics.WB.Campaigns.App", b =>
                 {
                     b.Navigation("nm");
@@ -1332,6 +1846,50 @@ namespace MarketplaceAnalytics.Migrations.Wb
             modelBuilder.Entity("MarketplaceAnalytics.WB.Campaigns.Day", b =>
                 {
                     b.Navigation("apps");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.CardModel", b =>
+                {
+                    b.Navigation("object")
+                        .IsRequired();
+
+                    b.Navigation("statistics")
+                        .IsRequired();
+
+                    b.Navigation("stocks")
+                        .IsRequired();
+
+                    b.Navigation("tags");
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.PeriodComparison", b =>
+                {
+                    b.Navigation("conversions")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.PreviousPeriod", b =>
+                {
+                    b.Navigation("conversions")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.SelectedPeriod", b =>
+                {
+                    b.Navigation("conversions")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MarketplaceAnalytics.WB.NmReport.Statistics", b =>
+                {
+                    b.Navigation("periodComparison")
+                        .IsRequired();
+
+                    b.Navigation("previousPeriod")
+                        .IsRequired();
+
+                    b.Navigation("selectedPeriod")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

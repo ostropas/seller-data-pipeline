@@ -14,6 +14,7 @@ using MarketplaceAnalytics.ApiClients.Wb;
 using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.MpStatPrices;
 using MarketplaceAnalytics.Ozon.Stocks;
+using MarketplaceAnalytics.WB.NmReport;
 
 class Program
 {
@@ -170,6 +171,11 @@ class Program
             if (MpStatExist())
             {
                 services.AddTransient<ICommand, MpStatPricesCommand>();
+            }
+
+            if (SuppliersExist())
+            {
+                services.AddTransient<ICommand, NmCommand>();
             }
         }
     }

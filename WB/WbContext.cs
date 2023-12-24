@@ -1,5 +1,6 @@
 ﻿using MarketplaceAnalytics.WB.Campaigns;
 using MarketplaceAnalytics.WB.MpStatPrices;
+using MarketplaceAnalytics.WB.NmReport;
 using MarketplaceAnalytics.WB.Orders;
 using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.Sales;
@@ -28,5 +29,6 @@ namespace MarketplaceAnalytics.WB
         public DbSet<OrderModel> WbOrders{ get; set; }
         public DbSet<MpStatPricesModel> WbMpStatPrices{ get; set; }
         public DbSet<CampaignInfoModel> WbCampaigns { get; set; }
+        public DbSet<CardModel> WbNmCards { get; set; }
     }
 }

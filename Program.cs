@@ -73,6 +73,12 @@ class Program
             return val != null;
         }
 
+        private bool OzonExist()
+        {
+            string? val = Configuration["OzonSettings:ApiKey"];
+            return val != null;
+        }
+
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddLogging(opt => opt.AddConsole());
@@ -80,11 +86,19 @@ class Program
 
             services.AddDbContext<OzonContext>(opt =>
             {
+#if DEBUG
+                opt.UseInMemoryDatabase("OzonDb");
+#else
                 opt.UseNpgsql(Configuration["OzonSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
+#endif
             }, contextLifetime: ServiceLifetime.Transient);
             services.AddDbContext<WbContext>(opt =>
             {
+#if DEBUG
+                opt.UseInMemoryDatabase("WbDb");
+#else
                 opt.UseNpgsql(Configuration["WbSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
+#endif
             }, contextLifetime: ServiceLifetime.Transient);
 
             services.AddLogging(b =>
@@ -99,13 +113,6 @@ class Program
                 b.SetMinimumLevel(LogLevel.Information);
                 b.AddProvider(new CustomFileLoggerProvider());
                 b.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning);
-            });
-            services.AddSingleton<OzonApiClient>();
-            services.AddHttpClient<OzonApiClient>(httpClient =>
-            {
-                httpClient.DefaultRequestHeaders.Add("Client-Id", Configuration["OzonSettings:ClientId"]);
-                httpClient.DefaultRequestHeaders.Add("Api-Key", Configuration["OzonSettings:ApiKey"]);
-                httpClient.BaseAddress = new Uri("https://api-seller.ozon.ru/");
             });
 
             services.AddSingleton<WbApiClient>();
@@ -151,11 +158,21 @@ class Program
             services.AddSingleton<CommandsExecutor>();
 
             // Ozon
-            services.AddTransient<ICommand, StockCommand>();
-            services.AddTransient<ICommand, DeliveryCommand>();
-            services.AddTransient<ICommand, DailyDeliveryCommand>();
-            services.AddTransient<ICommand, AnalyticsCommand>();
-            services.AddTransient<ICommand, OrderCommand>();
+            if (OzonExist())
+            {
+                services.AddSingleton<OzonApiClient>();
+                services.AddHttpClient<OzonApiClient>(httpClient =>
+                {
+                    httpClient.DefaultRequestHeaders.Add("Client-Id", Configuration["OzonSettings:ClientId"]);
+                    httpClient.DefaultRequestHeaders.Add("Api-Key", Configuration["OzonSettings:ApiKey"]);
+                    httpClient.BaseAddress = new Uri("https://api-seller.ozon.ru/");
+                });
+                services.AddTransient<ICommand, StockCommand>();
+                services.AddTransient<ICommand, DeliveryCommand>();
+                services.AddTransient<ICommand, DailyDeliveryCommand>();
+                services.AddTransient<ICommand, AnalyticsCommand>();
+                services.AddTransient<ICommand, OrderCommand>();
+            }
 
             // WB
             services.AddTransient<ICommand, ReportDetailCommand>();

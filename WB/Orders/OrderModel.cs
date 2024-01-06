@@ -36,6 +36,7 @@ namespace MarketplaceAnalytics.WB.Orders
         public double? priceWithDisc { get; set; }
         public string? countryName { get; set; }
         public string? oblastOkrugName { get; set; }
+        public string? srid { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }

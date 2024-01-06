@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.Migrations.Wb
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.8")
+                .HasAnnotation("ProductVersion", "7.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -1131,6 +1131,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.Property<double?>("spp")
                         .HasColumnType("double precision")
                         .HasColumnName("spp");
+
+                    b.Property<string>("srid")
+                        .HasColumnType("text")
+                        .HasColumnName("srid");
 
                     b.Property<string>("sticker")
                         .IsRequired()

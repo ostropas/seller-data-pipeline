@@ -15,13 +15,10 @@ namespace MarketplaceAnalytics
     {
         public OzonContext CreateDbContext(string[] args)
         {
-            var builder = new ConfigurationBuilder()
-                .AddJsonFile(args[0]);
-
-            IConfigurationRoot Configuration = builder.Build();
+            string connection = Environment.GetEnvironmentVariable("MARKETPLACE_DB_CONNECTION") ?? throw new InvalidOperationException("Set the MARKETPLACE_DB_CONNECTION environment variable before running dotnet ef.");
 
             var optionsBuilder = new DbContextOptionsBuilder<OzonContext>();
-            optionsBuilder.UseNpgsql(Configuration["OzonSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
+            optionsBuilder.UseNpgsql(connection).UseSnakeCaseNamingConvention();
 
             return new OzonContext(optionsBuilder.Options);
         }
@@ -31,13 +28,10 @@ namespace MarketplaceAnalytics
     {
         public WbContext CreateDbContext(string[] args)
         {
-            var builder = new ConfigurationBuilder()
-                .AddJsonFile(args[0]);
-
-            IConfigurationRoot Configuration = builder.Build();
+            string connection = Environment.GetEnvironmentVariable("MARKETPLACE_DB_CONNECTION") ?? throw new InvalidOperationException("Set the MARKETPLACE_DB_CONNECTION environment variable before running dotnet ef.");
 
             var optionsBuilder = new DbContextOptionsBuilder<WbContext>();
-            optionsBuilder.UseNpgsql(Configuration["WbSettings:ConnectionString"]).UseSnakeCaseNamingConvention();
+            optionsBuilder.UseNpgsql(connection).UseSnakeCaseNamingConvention();
 
             return new WbContext(optionsBuilder.Options);
         }

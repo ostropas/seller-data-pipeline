@@ -475,6 +475,7 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+update.bat
 
 # Project-specific: local secrets, data exports, IDE and runtime output
 config.json

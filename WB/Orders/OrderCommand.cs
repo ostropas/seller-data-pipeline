@@ -17,6 +17,10 @@ namespace MarketplaceAnalytics.WB.Orders
         {
             List<OrderModel> res = await _apiClient.GetOrders(1);
             if (res.Count == 0) return;
+            foreach (var item in res)
+            {
+               item.update_time = DateTime.UtcNow;
+            }
 
             await _context.WbOrders.AddRangeAsync(res);
             await _context.SaveChangesAsync();

@@ -65,6 +65,9 @@ namespace MarketplaceAnalytics.Ozon.Delivery
     {
         public List<TFinacialProduct> products { get; set; }
 
+        public string? cluster_from { get; set; }
+        public string? cluster_to { get; set; }
+
         [ForeignKey("Delivery")]
         public long delivery_id { get; set; }
         public virtual TDelivery Delivery { get; set; }

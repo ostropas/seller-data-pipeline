@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.8")
+                .HasAnnotation("ProductVersion", "7.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -331,6 +331,14 @@ namespace MarketplaceAnalytics.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
 
+                    b.Property<string>("cluster_from")
+                        .HasColumnType("text")
+                        .HasColumnName("cluster_from");
+
+                    b.Property<string>("cluster_to")
+                        .HasColumnType("text")
+                        .HasColumnName("cluster_to");
+
                     b.Property<long>("delivery_id")
                         .HasColumnType("bigint")
                         .HasColumnName("delivery_id");
@@ -521,6 +529,14 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
+
+                    b.Property<string>("cluster_from")
+                        .HasColumnType("text")
+                        .HasColumnName("cluster_from");
+
+                    b.Property<string>("cluster_to")
+                        .HasColumnType("text")
+                        .HasColumnName("cluster_to");
 
                     b.Property<long>("delivery_id")
                         .HasColumnType("bigint")

@@ -130,7 +130,7 @@ class Program
                 {
 
                     httpClient.DefaultRequestHeaders.Add("Authorization", Configuration["WbSettings:SuppliersApiKey"]);
-                    httpClient.BaseAddress = new Uri("https://suppliers-api.wildberries.ru/");
+                    httpClient.BaseAddress = new Uri("https://seller-analytics-api.wildberries.ru/");
                 });
             }
 

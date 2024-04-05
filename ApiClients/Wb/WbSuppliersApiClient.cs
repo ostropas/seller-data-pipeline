@@ -25,7 +25,7 @@ namespace MarketplaceAnalytics.ApiClients.Wb
                 page
             };
 
-            NmModel response = await PostRequest<NmModel>("content/v1/analytics/nm-report/detail", request);
+            NmModel response = await PostRequest<NmModel>("api/v2/nm-report/detail", request);
 
             if (response != null)
             {

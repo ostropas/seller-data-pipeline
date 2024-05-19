@@ -79,6 +79,12 @@ class Program
             return val != null;
         }
 
+        private bool WbExist()
+        {
+            string? val = Configuration["WbSettings:AuthKey"];
+            return val != null;
+        }
+
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddLogging(opt => opt.AddConsole());
@@ -174,25 +180,28 @@ class Program
                 services.AddTransient<ICommand, OrderCommand>();
             }
 
-            // WB
-            services.AddTransient<ICommand, ReportDetailCommand>();
-            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Stocks.StockCommand>();
-            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Sales.SaleCommand>();
-            services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
-
-            if (AdvertExist())
+            if (WbExist())
             {
-                services.AddTransient<ICommand, MarketplaceAnalytics.WB.Campaigns.CampaignCommand>();
-            }
+                // WB
+                services.AddTransient<ICommand, ReportDetailCommand>();
+                services.AddTransient<ICommand, MarketplaceAnalytics.WB.Stocks.StockCommand>();
+                services.AddTransient<ICommand, MarketplaceAnalytics.WB.Sales.SaleCommand>();
+                services.AddTransient<ICommand, MarketplaceAnalytics.WB.Orders.OrderCommand>();
 
-            if (MpStatExist())
-            {
-                services.AddTransient<ICommand, MpStatPricesCommand>();
-            }
+                if (AdvertExist())
+                {
+                    services.AddTransient<ICommand, MarketplaceAnalytics.WB.Campaigns.CampaignCommand>();
+                }
 
-            if (SuppliersExist())
-            {
-                services.AddTransient<ICommand, NmCommand>();
+                if (MpStatExist())
+                {
+                    services.AddTransient<ICommand, MpStatPricesCommand>();
+                }
+
+                if (SuppliersExist())
+                {
+                    services.AddTransient<ICommand, NmCommand>();
+                }
             }
         }
     }

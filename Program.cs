@@ -89,6 +89,7 @@ class Program
         {
             services.AddLogging(opt => opt.AddConsole());
             services.AddSingleton(Configuration);
+            services.AddTransient<IAdditionalInfo, AdditionalInfo>(provider => new AdditionalInfo(Configuration["StoreId"]));
 
             services.AddDbContext<OzonContext>(opt =>
             {

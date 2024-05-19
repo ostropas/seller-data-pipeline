@@ -13,7 +13,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         public StockModel result { get; set; }
     }
 
-    public class StockItemModel
+    public class StockItemModel : IAdditionalModelInfo
     {
         public long sku { get; set; }
         public string warehouse_name { get;set; }
@@ -26,5 +26,6 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }
+        public string store_id { get; set; }
     }
 }

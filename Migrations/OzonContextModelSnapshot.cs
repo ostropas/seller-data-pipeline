@@ -142,6 +142,11 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("real")
                         .HasColumnName("session_view_search");
 
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
+
                     b.Property<DateTime>("update_time")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("update_time");
@@ -311,6 +316,11 @@ namespace MarketplaceAnalytics.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
+
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
 
                     b.Property<DateTime>("update_time")
                         .HasColumnType("timestamp with time zone")
@@ -510,6 +520,11 @@ namespace MarketplaceAnalytics.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
+
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
 
                     b.Property<DateTime>("update_time")
                         .HasColumnType("timestamp with time zone")
@@ -744,6 +759,11 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("text")
                         .HasColumnName("state");
 
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
+
                     b.Property<long>("supply_order_id")
                         .HasColumnType("bigint")
                         .HasColumnName("supply_order_id");
@@ -854,6 +874,11 @@ namespace MarketplaceAnalytics.Migrations
                     b.Property<long>("sku")
                         .HasColumnType("bigint")
                         .HasColumnName("sku");
+
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
 
                     b.Property<DateTime>("update_time")
                         .HasColumnType("timestamp with time zone")

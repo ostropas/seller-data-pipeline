@@ -5,7 +5,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 {
     public class DeliveryCommand : OzonBaseCommand, ICommand
     {
-        public DeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DeliveryCommand> logger) : base(ozonApiClient, ozonContext, logger)
+        public DeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DeliveryCommand> logger, IAdditionalInfo additionalInfo) : base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
         }
 
@@ -29,9 +29,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                 offset += 1000;
             }
 
-            foreach (var item in items) { 
-                item.update_time = DateTime.UtcNow;
-            }
+            _additionalInfo.AddAdditionalInfo(items);
 
             List<DeliveryItemModel> newItems = new List<DeliveryItemModel> ();
             foreach (DeliveryItemModel item in items) {

@@ -21,7 +21,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
         public int total_items_count { get; set; }
     }
 
-    public class OrderModel
+    public class OrderModel : IAdditionalModelInfo
     {
         public string created_at { get; set; }
         public string preferred_supply_date_from { get; set; }
@@ -42,6 +42,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
         public long id { get; set; }
 
         public DateTime update_status_time { get; set; }
+        public string store_id { get; set; }
     }
 
     [Table("ozon_order_supply_warehouse")]

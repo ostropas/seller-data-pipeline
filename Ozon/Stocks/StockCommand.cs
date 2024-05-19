@@ -13,7 +13,8 @@ namespace MarketplaceAnalytics.Ozon.Stocks
     internal class StockCommand : OzonBaseCommand, ICommand
     {
 
-        public StockCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<StockCommand> logger) : base(ozonApiClient, ozonContext, logger)
+        public StockCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<StockCommand> logger, IAdditionalInfo additionalInfo) :
+            base(ozonApiClient, ozonContext, logger, additionalInfo)
         { }
 
         public async Task Execute()
@@ -40,9 +41,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
                 return;
             }
 
-            foreach (var item in items) { 
-                item.update_time = DateTime.UtcNow;
-            }
+            _additionalInfo.AddAdditionalInfo(items.Cast<IAdditionalModelInfo>());
 
             await _ozonContext.AddRangeAsync(items);
             await _ozonContext.SaveChangesAsync();

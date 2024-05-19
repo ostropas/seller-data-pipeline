@@ -11,7 +11,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
 {
     internal class OrderCommand : OzonBaseCommand, ICommand
     {
-        public OrderCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<OrderCommand> logger) : base(ozonApiClient, ozonContext, logger)
+        public OrderCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<OrderCommand> logger, IAdditionalInfo additionalInfo) : base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
         }
 
@@ -59,7 +59,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
             List<OrderModel> ordersToDb = new List<OrderModel> ();
             foreach (OrderModel order in orders)
             {
-                order.update_time = DateTime.UtcNow;
+                _additionalInfo.AddAdditionalInfo(order);
                 order.update_status_time = order.update_time;
                 OrderModel foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
                 if (foundItem != null )

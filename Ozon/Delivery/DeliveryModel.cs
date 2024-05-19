@@ -118,7 +118,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
     public class DailyFinancialData : BaseFinancialData<DailyDeliveryItemModel, DailyFinancialProduct> { }
 
 
-    public class BaseDeliveryItemModel<TProduct, TAnalytics, TFinancial>
+    public class BaseDeliveryItemModel<TProduct, TAnalytics, TFinancial> : IAdditionalModelInfo
     {
         public ulong order_id { get; set; }
         public string order_number { get; set; }
@@ -135,6 +135,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
+        public string store_id { get; set; }
     }
 
     public class DeliveryItemModel : BaseDeliveryItemModel<Product, AnalyticsData, FinancialData>{}

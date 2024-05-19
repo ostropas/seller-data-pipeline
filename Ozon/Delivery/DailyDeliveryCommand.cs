@@ -1,4 +1,5 @@
 ﻿using MarketplaceAnalytics.ApiClients.Ozon;
+using MarketplaceAnalytics.Ozon.Analytics;
 using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
 
@@ -6,7 +7,8 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 {
     internal class DailyDeliveryCommand : OzonBaseCommand, ICommand
     {
-        public DailyDeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DailyDeliveryCommand> logger) : base(ozonApiClient, ozonContext, logger)
+        public DailyDeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DailyDeliveryCommand> logger, IAdditionalInfo additionalInfo) :
+            base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
         }
 
@@ -28,9 +30,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                 offset += 1000;
             }
 
-            foreach (var item in items) { 
-                item.update_time = DateTime.UtcNow;
-            }
+            _additionalInfo.AddAdditionalInfo(items);
 
             await _ozonContext.OzonDailyDeliveryItems.AddRangeAsync(items);
             await _ozonContext.SaveChangesAsync();

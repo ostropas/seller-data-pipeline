@@ -11,4 +11,5 @@
         "ApiKey": "<ozon-api-key>",
         "ConnectionString": "Host=localhost;Port=5432;Database=marketplace;Username=marketplace;Password=<password>"
     }
+  "StoreId": "my-store"
 }

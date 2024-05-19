@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.Ozon.Analytics
 {
-    public class AnalyticsModel
+    public class AnalyticsModel : IAdditionalModelInfo
     {
         public DateTime update_time { get; set; }
         [Key]
@@ -44,6 +44,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
         public float adv_sum_all { get; set; } = -1;
         public float postings { get; set; } = -1;
         public float postings_premium { get; set; } = -1;
+        public string store_id { get; set; }
     }
 
 

@@ -7,7 +7,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 {
     internal class AnalyticsCommand : OzonBaseCommand, ICommand
     {
-        public AnalyticsCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<AnalyticsCommand> logger) : base(ozonApiClient, ozonContext, logger)
+        public AnalyticsCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<AnalyticsCommand> logger, IAdditionalInfo additionalInfo) :
+            base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
         }
 
@@ -63,7 +64,6 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                     newModel.ozon_id = item.dimensions[0].id;
                     newModel.ozon_name = item.dimensions[0].name;
                     newModel.ozon_date = item.dimensions[1].id;
-                    newModel.update_time = DateTime.UtcNow;
 
                     Type type = newModel.GetType();
                     for (int i = 0; i < requestModel.metrics.Count; i++)
@@ -131,6 +131,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
                 requestModel.offset += 1000;
             }
+
+            _additionalInfo.AddAdditionalInfo(results);
 
             await _ozonContext.OzonAnalytics.AddRangeAsync(results);
             await _ozonContext.SaveChangesAsync();

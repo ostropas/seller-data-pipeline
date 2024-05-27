@@ -1,5 +1,4 @@
 ﻿using MarketplaceAnalytics.ApiClients.Wb;
-using Microsoft.EntityFrameworkCore;
 
 namespace MarketplaceAnalytics.WB.Sales
 {
@@ -32,9 +31,13 @@ namespace MarketplaceAnalytics.WB.Sales
                 toAdd.Add(item);
             }
 
-            _context.WbSales.RemoveRange(toRemove);
-            await _context.WbSales.AddRangeAsync(toAdd);
-            await _context.SaveChangesAsync();
+            using (var transaction = await _context.Database.BeginTransactionAsync())
+            {
+                _context.WbSales.RemoveRange(toRemove);
+                await _context.WbSales.AddRangeAsync(toAdd);
+                await _context.SaveChangesAsync();
+                transaction.Commit();
+            }
         }
 
         public string GetGroup() => "WbSale";

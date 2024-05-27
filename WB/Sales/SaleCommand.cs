@@ -1,4 +1,5 @@
 ﻿using MarketplaceAnalytics.ApiClients.Wb;
+using Microsoft.EntityFrameworkCore;
 
 namespace MarketplaceAnalytics.WB.Sales
 {
@@ -15,10 +16,24 @@ namespace MarketplaceAnalytics.WB.Sales
 
         public async Task Execute()
         {
-            List<SaleModel> res = await _apiClient.GetSales(1);
+            List<SaleModel> res = await _apiClient.GetSales(14);
+            res = res.DistinctBy(x => x.srid).ToList();
             if (res.Count == 0) return;
 
-            await _context.WbSales.AddRangeAsync(res);
+            List<SaleModel> toAdd = new();
+            List<SaleModel> toRemove = new();
+            Dictionary<string, SaleModel> dict = _context.WbSales.ToList().DistinctBy(x => x.srid).ToDictionary(x => x.srid, x => x);
+            foreach (SaleModel item in res)
+            {
+                if (dict.TryGetValue(item.srid, out SaleModel? model))
+                {
+                    toRemove.Add(model);
+                }
+                toAdd.Add(item);
+            }
+
+            _context.WbSales.RemoveRange(toRemove);
+            await _context.WbSales.AddRangeAsync(toAdd);
             await _context.SaveChangesAsync();
         }
 

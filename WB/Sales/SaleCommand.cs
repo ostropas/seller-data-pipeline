@@ -28,16 +28,13 @@ namespace MarketplaceAnalytics.WB.Sales
                 {
                     toRemove.Add(model);
                 }
+                item.update_time = DateTime.UtcNow;
                 toAdd.Add(item);
             }
 
-            using (var transaction = await _context.Database.BeginTransactionAsync())
-            {
-                _context.WbSales.RemoveRange(toRemove);
-                await _context.WbSales.AddRangeAsync(toAdd);
-                await _context.SaveChangesAsync();
-                transaction.Commit();
-            }
+            _context.WbSales.RemoveRange(toRemove);
+            await _context.WbSales.AddRangeAsync(toAdd);
+            await _context.SaveChangesAsync();
         }
 
         public string GetGroup() => "WbSale";

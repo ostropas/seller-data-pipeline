@@ -21,7 +21,7 @@ namespace MarketplaceAnalytics.WB.Sales
 
             List<SaleModel> toAdd = new();
             List<SaleModel> toRemove = new();
-            Dictionary<string, SaleModel> dict = _context.WbSales.ToList().DistinctBy(x => x.srid).ToDictionary(x => x.srid, x => x);
+            Dictionary<string, SaleModel> dict = _context.WbSales.Where(x => x.srid != null).ToList().DistinctBy(x => x.srid).ToDictionary(x => x.srid, x => x);
             foreach (SaleModel item in res)
             {
                 if (dict.TryGetValue(item.srid, out SaleModel? model))

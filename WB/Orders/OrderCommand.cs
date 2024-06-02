@@ -15,14 +15,31 @@ namespace MarketplaceAnalytics.WB.Orders
 
         public async Task Execute()
         {
-            List<OrderModel> res = await _apiClient.GetOrders(1);
+            List<OrderModel> res = await _apiClient.GetOrders(14);
             if (res.Count == 0) return;
-            foreach (var item in res)
+
+
+            List<OrderModel> toAdd = new();
+            List<OrderModel> toRemove = new();
+            Dictionary<string, OrderModel> dict = _context.WbOrders.Where(x => !string.IsNullOrEmpty(x.srid))
+                .ToList().DistinctBy(x => x.srid).ToDictionary(x => x.srid, x => x);
+
+
+            foreach (OrderModel item in res)
             {
-               item.update_time = DateTime.UtcNow;
+                if (!string.IsNullOrEmpty(item.srid))
+                {
+                    if (dict.TryGetValue(item.srid, out OrderModel? model))
+                    {
+                        toRemove.Add(model);
+                    }
+                }
+                item.update_time = DateTime.UtcNow;
+                toAdd.Add(item);
             }
 
-            await _context.WbOrders.AddRangeAsync(res);
+            _context.WbOrders.RemoveRange(toRemove);
+            await _context.WbOrders.AddRangeAsync(toAdd);
             await _context.SaveChangesAsync();
         }
         public string GetGroup() => "WbOrder";

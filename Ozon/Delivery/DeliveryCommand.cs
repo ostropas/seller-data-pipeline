@@ -19,7 +19,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
-                List<DeliveryItemModel>? res = await _apiClient.GetDeliveryItems<DeliveryItemModel>(offset, 1);
+                List<DeliveryItemModel>? res = await _apiClient.GetDeliveryItems<DeliveryItemModel>(offset, 60);
                 if (res.Count == 0)
                 {
                     break;

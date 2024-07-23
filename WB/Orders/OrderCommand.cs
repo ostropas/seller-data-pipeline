@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.Orders
 
         public async Task Execute()
         {
-            List<OrderModel> res = await _apiClient.GetOrders(14);
+            List<OrderModel> res = await _apiClient.GetOrders(60);
             if (res.Count == 0) return;
 
 

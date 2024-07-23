@@ -14,7 +14,7 @@ namespace MarketplaceAnalytics.ApiClients.Wb
 
         public async Task<List<ReportModel>> GetReports(long rrid, int daysRange)
         {
-            List<ReportModel> res = await GetRequest<List<ReportModel>>("api/v1/supplier/reportDetailByPeriod", opt =>
+            List<ReportModel> res = await GetRequest<List<ReportModel>>("api/v5/supplier/reportDetailByPeriod", opt =>
             {
 
                 DateTime date = DateTime.UtcNow.Date;

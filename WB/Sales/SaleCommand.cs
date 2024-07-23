@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.Sales
 
         public async Task Execute()
         {
-            List<SaleModel> res = await _apiClient.GetSales(14);
+            List<SaleModel> res = await _apiClient.GetSales(60);
             res = res.DistinctBy(x => x.srid).ToList();
             if (res.Count == 0) return;
 

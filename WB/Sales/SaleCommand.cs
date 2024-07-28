@@ -6,11 +6,13 @@ namespace MarketplaceAnalytics.WB.Sales
     {
         private WbContext _context;
         private WbApiClient _apiClient;
+        private IAdditionalInfo _additionalInfo;
 
-        public SaleCommand (WbContext context, WbApiClient apiClient)
+        public SaleCommand (WbContext context, WbApiClient apiClient, IAdditionalInfo additionalInfo)
         {
             _context = context;
             _apiClient = apiClient;
+            _additionalInfo = additionalInfo;
         }
 
         public async Task Execute()
@@ -29,11 +31,11 @@ namespace MarketplaceAnalytics.WB.Sales
                 {
                     toRemove.Add(model);
                 }
-                item.update_time = DateTime.UtcNow;
                 toAdd.Add(item);
             }
 
             _context.WbSales.RemoveRange(toRemove);
+            _additionalInfo.AddAdditionalInfo(toAdd);
             await _context.WbSales.AddRangeAsync(toAdd);
             await _context.SaveChangesAsync();
         }

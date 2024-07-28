@@ -669,6 +669,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("text")
                         .HasColumnName("store_id");
 
+                    b.Property<DateTime>("update_time")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("update_time");
+
                     b.Property<string>("vendorCode")
                         .IsRequired()
                         .HasColumnType("text")

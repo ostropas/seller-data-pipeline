@@ -11,11 +11,13 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
     {
         private readonly WbContext _context;
         private readonly WbMPStatApiClient _client;
+        private readonly IAdditionalInfo _additionalInfo;
 
-        public MpStatPricesCommand(WbContext context, WbMPStatApiClient client)
+        public MpStatPricesCommand(WbContext context, WbMPStatApiClient client, IAdditionalInfo additionalInfo)
         {
             _context = context;
             _client = client;
+            _additionalInfo = additionalInfo;
         }
 
         public async Task Execute()
@@ -32,11 +34,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
             {
                 if (item.Result.Count == 0) continue;
 
-                foreach (MpStatPricesModel price in item.Result)
-                {
-                    price.update_time = DateTime.UtcNow;
-                }
-
+                _additionalInfo.AddAdditionalInfo(item.Result);
                 await _context.WbMpStatPrices.AddRangeAsync(item.Result);
                 await _context.SaveChangesAsync();
             }

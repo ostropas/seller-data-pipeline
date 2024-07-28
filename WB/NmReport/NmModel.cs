@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.NmReport
     }
 
     [Table("wb_nm_cards")]
-    public class CardModel
+    public class CardModel : IAdditionalModelInfo
     {
         public int nmID { get; set; }
         public string vendorCode { get; set; }
@@ -28,6 +28,7 @@ namespace MarketplaceAnalytics.WB.NmReport
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
         public string store_id { get; set; }
+        public DateTime update_time { get; set; }
     }
 
     [Table("wb_nm_conversions")]

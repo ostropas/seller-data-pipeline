@@ -14,7 +14,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         public bool error { get; set; }    
     }
 
-    public class MpStatPricesModel
+    public class MpStatPricesModel : IAdditionalModelInfo
     {
         public int id { get; set; }
         public string name { get; set; }

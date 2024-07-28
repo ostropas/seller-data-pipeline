@@ -8,12 +8,14 @@ namespace MarketplaceAnalytics.WB.ReportDetail
         private WbApiClient _apiClient;
         private WbContext _context;
         private ILogger _logger;
+        private readonly IAdditionalInfo _additionalInfo;
 
-        public ReportDetailCommand(WbApiClient apiClient, WbContext context, ILogger<ReportDetailCommand> logger)
+        public ReportDetailCommand(WbApiClient apiClient, WbContext context, ILogger<ReportDetailCommand> logger, IAdditionalInfo additionalInfo)
         {
             _apiClient = apiClient;
             _context = context;
             _logger = logger;
+            _additionalInfo = additionalInfo;
         }
 
         public async Task Execute()
@@ -32,9 +34,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
                     break;
                 }
 
-                foreach (var item in res) { 
-                    item.update_time = DateTime.UtcNow;
-                }
+                _additionalInfo.AddAdditionalInfo(res);
 
                 rrid = res.Last().rrd_id;
 

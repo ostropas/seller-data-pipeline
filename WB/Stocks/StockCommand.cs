@@ -7,11 +7,13 @@ namespace MarketplaceAnalytics.WB.Stocks
     {
         private WbContext _context;
         private WbApiClient _apiClient;
+        private IAdditionalInfo _additionalInfo;
 
-        public StockCommand(WbContext context, WbApiClient apiClient)
+        public StockCommand(WbContext context, WbApiClient apiClient, IAdditionalInfo additionalInfo)
         {
             _context = context;
             _apiClient = apiClient;
+            _additionalInfo = additionalInfo;
         }
 
         public async Task Execute()
@@ -19,11 +21,7 @@ namespace MarketplaceAnalytics.WB.Stocks
             List<StockModel> res = await _apiClient.GetStocks(1);
             if (res.Count == 0) return;
 
-            foreach (StockModel stock in res)
-            {
-                stock.update_time = DateTime.Now;
-            }
-
+            _additionalInfo.AddAdditionalInfo(res);
             await _context.WbStocks.AddRangeAsync(res);
             await _context.SaveChangesAsync();
         }

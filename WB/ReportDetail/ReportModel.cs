@@ -3,7 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MarketplaceAnalytics.WB.ReportDetail
 {
-    public class ReportModel {
+    public class ReportModel : IAdditionalModelInfo
+    {
         public int realizationreport_id { get; set; }
         public DateTime date_from { get; set; }
         public DateTime date_to { get; set; }

@@ -116,7 +116,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
     }
 
     [Table("wb_campaigns")]
-    public class CampaignInfoModel
+    public class CampaignInfoModel : IAdditionalModelInfo
     {
         public DateTime begin { get; set; }
         public DateTime end { get; set; }

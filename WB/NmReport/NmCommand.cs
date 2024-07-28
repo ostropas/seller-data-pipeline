@@ -6,11 +6,13 @@ namespace MarketplaceAnalytics.WB.NmReport
     {
         private readonly WbContext _context;
         private readonly WbSuppliersApiClient _client;
+        private readonly IAdditionalInfo _additionalInfo;
 
-        public NmCommand(WbContext context, WbSuppliersApiClient client)
+        public NmCommand(WbContext context, WbSuppliersApiClient client, IAdditionalInfo additionalInfo)
         {
             _context = context;
             _client = client;
+            _additionalInfo = additionalInfo;
         }
 
         public async Task Execute()
@@ -32,6 +34,7 @@ namespace MarketplaceAnalytics.WB.NmReport
 
             if (cards.Count == 0) return;
 
+            _additionalInfo.AddAdditionalInfo(cards);
             await _context.WbNmCards.AddRangeAsync(cards);
             await _context.SaveChangesAsync();
         }

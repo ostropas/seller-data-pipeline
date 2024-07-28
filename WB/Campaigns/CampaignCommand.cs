@@ -6,11 +6,13 @@ namespace MarketplaceAnalytics.WB.Campaigns
     {
         private readonly WbContext _context;
         private readonly WbAdvertApiClient _client;
+        private readonly IAdditionalInfo _additionalInfo;
 
-        public CampaignCommand(WbContext context, WbAdvertApiClient client)
+        public CampaignCommand(WbContext context, WbAdvertApiClient client, IAdditionalInfo additionalInfo)
         {
             _context = context;
             _client = client;
+            _additionalInfo = additionalInfo;
         }
 
         public async Task Execute()
@@ -34,11 +36,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
                 infos.Add(info);
             }
 
-            foreach (CampaignInfoModel item in infos)
-            {
-                item.update_time = DateTime.UtcNow;
-            }
-
+            _additionalInfo.AddAdditionalInfo(infos);
             await _context.WbCampaigns.AddRangeAsync(infos);
             await _context.SaveChangesAsync();
         }

@@ -27,6 +27,7 @@ namespace MarketplaceAnalytics.WB.NmReport
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
+        public string store_id { get; set; }
     }
 
     [Table("wb_nm_conversions")]

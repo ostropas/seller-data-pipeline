@@ -31,5 +31,6 @@ namespace MarketplaceAnalytics.WB.Stocks
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }
+        public string store_id { get; set; }
     }
 }

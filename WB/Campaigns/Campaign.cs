@@ -150,6 +150,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public int dailyBudget { get; set; }
         public int status { get; set; }
         public int type { get; set; }
+        public string store_id { get; set; }
     }
 
 }

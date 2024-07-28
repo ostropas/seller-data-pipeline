@@ -224,6 +224,11 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
+
                     b.Property<double>("sum")
                         .HasColumnType("double precision")
                         .HasColumnName("sum");
@@ -613,6 +618,11 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("integer")
                         .HasColumnName("start_price");
 
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
+
                     b.Property<string>("subject")
                         .IsRequired()
                         .HasColumnType("text")
@@ -653,6 +663,11 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.Property<int>("nmID")
                         .HasColumnType("integer")
                         .HasColumnName("nm_id");
+
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
 
                     b.Property<string>("vendorCode")
                         .IsRequired()
@@ -1141,6 +1156,11 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("text")
                         .HasColumnName("sticker");
 
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
+
                     b.Property<string>("subject")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1405,6 +1425,11 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("text")
                         .HasColumnName("sticker_id");
 
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
+
                     b.Property<string>("subject_name")
                         .HasColumnType("text")
                         .HasColumnName("subject_name");
@@ -1550,6 +1575,11 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("text")
                         .HasColumnName("sticker");
 
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
+
                     b.Property<string>("subject")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1648,6 +1678,11 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.Property<int>("quantityFull")
                         .HasColumnType("integer")
                         .HasColumnName("quantity_full");
+
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
 
                     b.Property<string>("subject")
                         .IsRequired()

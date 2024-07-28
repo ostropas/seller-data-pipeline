@@ -69,5 +69,6 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int internal_id { get; set; }
+        public string store_id { get; set; }
     }
 }

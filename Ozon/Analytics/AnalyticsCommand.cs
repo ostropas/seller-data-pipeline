@@ -49,6 +49,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
             List<AnalyticsModel> results = new List<AnalyticsModel>();
 
+            string currentDate = DateTime.UtcNow.Date.ToString("yyyy-MM-dd");
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
@@ -60,10 +61,13 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
                 foreach (var item in res)
                 {
+                    string itemDate = item.dimensions[1].id;
+                    if (currentDate.Equals(itemDate)) continue;
+                    
                     AnalyticsModel newModel = new AnalyticsModel();
                     newModel.ozon_id = item.dimensions[0].id;
                     newModel.ozon_name = item.dimensions[0].name;
-                    newModel.ozon_date = item.dimensions[1].id;
+                    newModel.ozon_date = itemDate;
 
                     Type type = newModel.GetType();
                     for (int i = 0; i < requestModel.metrics.Count; i++)

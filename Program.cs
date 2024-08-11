@@ -11,6 +11,7 @@ using MarketplaceAnalytics.Ozon.Analytics;
 using MarketplaceAnalytics.Ozon.Orders;
 using System.Reflection;
 using MarketplaceAnalytics.ApiClients.Wb;
+using MarketplaceAnalytics.Ozon.Postings;
 using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.MpStatPrices;
 using MarketplaceAnalytics.Ozon.Stocks;
@@ -179,6 +180,7 @@ class Program
                 services.AddTransient<ICommand, DailyDeliveryCommand>();
                 services.AddTransient<ICommand, AnalyticsCommand>();
                 services.AddTransient<ICommand, OrderCommand>();
+                services.AddTransient<ICommand, PostingCommand>();
             }
 
             if (WbExist())

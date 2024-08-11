@@ -10,6 +10,7 @@ using System.Reflection.Metadata;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using MarketplaceAnalytics.Ozon.Postings;
 
 namespace MarketplaceAnalytics.Ozon
 {
@@ -22,5 +23,6 @@ namespace MarketplaceAnalytics.Ozon
         public DbSet<DailyDeliveryItemModel> OzonDailyDeliveryItems { get; set; }
         public DbSet<AnalyticsModel> OzonAnalytics { get; set; }
         public DbSet<OrderModel> OzonSupplyOrders { get; set; }
+        public DbSet<PostingModel> OzonPostings { get; set; }
     }
 }

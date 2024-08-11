@@ -1,6 +1,8 @@
 ﻿using MarketplaceAnalytics.Ozon.Analytics;
 using MarketplaceAnalytics.Ozon.Delivery;
 using MarketplaceAnalytics.Ozon.Orders;
+using MarketplaceAnalytics.Ozon.Postings;
+using MarketplaceAnalytics.Ozon.Reports;
 using MarketplaceAnalytics.Ozon.Stocks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -50,8 +52,8 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
                 offset,
                 filter = new
                 {
-                    to = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", dateTime),
-                    since = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", dateTime.AddDays(-daysOffset))
+                    to = RequestHelpers.ConvertDateToCorretOzonFormat(dateTime),
+                    since = RequestHelpers.ConvertDateToCorretOzonFormat(dateTime.AddDays(-daysOffset))
                 },
                 with = new
                 {
@@ -80,6 +82,72 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
         {
             OrderSupplyItemResponseModel response = await PostRequest<OrderSupplyItemResponseModel>("v1/supply-order/items", request);
             return response;
+        }
+
+        public async Task<string> CreatePostingReport(DateTime start, DateTime end)
+        {
+            PostingCreateResponseModel response = await PostRequest<PostingCreateResponseModel>("v1/report/postings/create", 
+                PostingCreateRequestModel.CreateRequestModel(start, end));
+            if (response.code != -1)
+            {
+                return null;
+            }
+            return response.result.code;
+        }
+
+        public async Task<string> LoadReport(string code)
+        {
+            string file = ""; 
+
+            int count = 0;
+            while (count++ < 10)
+            {
+                ReportResponseModel response = await PostRequest<ReportResponseModel>("/v1/report/info",
+                    new ReportRequestModel()
+                    {
+                        code = code
+                    });
+                
+                
+                if (response.result.error != "")
+                {
+                    if (!string.IsNullOrEmpty(response.result.error))
+                    {
+                       _logger.Log(LogLevel.Error, $"LoadReport error: {response.result.error}"); 
+                    }
+
+                    return "";
+                }
+
+                if (response.result.file == "")
+                {
+                    await Task.Delay(TimeSpan.FromMinutes(1));
+                    continue;
+                }
+
+                file = response.result.file;
+                break;
+            }
+
+            string fileContent = "";
+
+            count = 0;
+            HttpClient httpClient = new HttpClient();
+            Uri uri = new Uri(file);
+            while (count++ < 10)
+            {
+                HttpResponseMessage fileResponse = await httpClient.GetAsync(uri);
+                if (!fileResponse.IsSuccessStatusCode)
+                {
+                    await Task.Delay(TimeSpan.FromMinutes(1));
+                    continue;
+                }
+                fileContent = await fileResponse.Content.ReadAsStringAsync();
+                break;
+            }
+            httpClient.Dispose();
+
+            return fileContent;
         }
     }
 }

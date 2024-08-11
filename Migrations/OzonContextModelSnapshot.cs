@@ -840,6 +840,143 @@ namespace MarketplaceAnalytics.Migrations
                     b.ToTable("ozon_order_supply_warehouse", (string)null);
                 });
 
+            modelBuilder.Entity("MarketplaceAnalytics.Ozon.Postings.PostingModel", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("id"));
+
+                    b.Property<string>("article")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("article");
+
+                    b.Property<int>("count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.Property<string>("customer_currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("customer_currency");
+
+                    b.Property<float>("customer_price")
+                        .HasColumnType("real")
+                        .HasColumnName("customer_price");
+
+                    b.Property<DateTime>("delivery_date")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivery_date");
+
+                    b.Property<string>("delivery_price")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("delivery_price");
+
+                    b.Property<DateTime>("delivery_start_date")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivery_start_date");
+
+                    b.Property<float>("final_sum")
+                        .HasColumnType("real")
+                        .HasColumnName("final_sum");
+
+                    b.Property<string>("item_currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("item_currency");
+
+                    b.Property<string>("name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("order_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("order_id");
+
+                    b.Property<long>("ozon_id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("ozon_id");
+
+                    b.Property<string>("posting_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("posting_id");
+
+                    b.Property<float>("price_before_sales")
+                        .HasColumnType("real")
+                        .HasColumnName("price_before_sales");
+
+                    b.Property<string>("related_deliveries")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("related_deliveries");
+
+                    b.Property<string>("repurchase")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("repurchase");
+
+                    b.Property<float>("sale_in_currency")
+                        .HasColumnType("real")
+                        .HasColumnName("sale_in_currency");
+
+                    b.Property<string>("sale_name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sale_name");
+
+                    b.Property<string>("sale_percent")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sale_percent");
+
+                    b.Property<string>("send_currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("send_currency");
+
+                    b.Property<DateTime>("shipment_date")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("shipment_date");
+
+                    b.Property<DateTime>("start_processing_date")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("start_processing_date");
+
+                    b.Property<string>("status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("store_id")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_id");
+
+                    b.Property<float>("sum")
+                        .HasColumnType("real")
+                        .HasColumnName("sum");
+
+                    b.Property<DateTime>("update_time")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("update_time");
+
+                    b.Property<float>("weight")
+                        .HasColumnType("real")
+                        .HasColumnName("weight");
+
+                    b.HasKey("id")
+                        .HasName("pk_ozon_posting_main");
+
+                    b.ToTable("ozon_posting_main", (string)null);
+                });
+
             modelBuilder.Entity("MarketplaceAnalytics.Ozon.Stocks.StockItemModel", b =>
                 {
                     b.Property<int>("id")

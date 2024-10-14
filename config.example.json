@@ -6,10 +6,10 @@
     "AdvertApiKey": "<wb-advert-token>",
     "SuppliersApiKey": "<wb-analytics-token>"
   },
-    "OzonSettings": {
-        "ClientId": "<ozon-client-id>",
-        "ApiKey": "<ozon-api-key>",
-        "ConnectionString": "Host=localhost;Port=5432;Database=marketplace;Username=marketplace;Password=<password>"
-    },
+  "OzonSettings": {
+    "ClientId": "<ozon-client-id>",
+    "ApiKey": "<ozon-api-key>",
+    "ConnectionString": "Host=localhost;Port=5432;Database=marketplace;Username=marketplace;Password=<password>"
+  },
   "StoreId": "my-store"
 }

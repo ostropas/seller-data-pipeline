@@ -16,8 +16,9 @@ using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.MpStatPrices;
 using MarketplaceAnalytics.Ozon.Stocks;
 using MarketplaceAnalytics.WB.NmReport;
+using MarketplaceAnalytics.Configurable;
 
-class Program
+partial class Program
 {
     static public async Task Main(String[] args)
     {
@@ -40,7 +41,7 @@ class Program
         startup.ConfigureServices(services);
         IServiceProvider serviceProvider = services.BuildServiceProvider();
 
-        var service = serviceProvider.GetService<CommandsExecutor>();
+        var service = serviceProvider.GetService<ICommandsExecutor>();
         await service.ExecuteCommands(filter);
     }
 
@@ -86,11 +87,35 @@ class Program
             return val != null;
         }
 
+        private bool Configurable()
+        {
+            string? val = Configuration["Configurable:ConnectionString"];
+            return val != null;
+        }
+
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddLogging(opt => opt.AddConsole());
             services.AddSingleton(Configuration);
             services.AddTransient<IAdditionalInfo, AdditionalInfo>(provider => new AdditionalInfo(Configuration["StoreId"]));
+
+
+            if (Configurable())
+            {
+                services.AddSingleton<ICommandsExecutor, ConfigurableExecutor>();
+                services.AddSingleton<WbApiClient.WbApiClientFactory>();
+                services.AddSingleton<OzonApiClient.OzonApiClientFactory>();
+
+            services.AddDbContext<ConfigurableContext>(opt =>
+            {
+#if DEBUG
+                opt.UseInMemoryDatabase("ConfigurableDB");
+#else
+                opt.UseNpgsql(Configuration["Configurable:ConnectionString"]).UseSnakeCaseNamingConvention();
+#endif
+            }, contextLifetime: ServiceLifetime.Transient);
+                return;
+            }
 
             services.AddDbContext<OzonContext>(opt =>
             {
@@ -163,7 +188,7 @@ class Program
             }
 
 
-            services.AddSingleton<CommandsExecutor>();
+            services.AddSingleton<ICommandsExecutor, CommandsExecutor>();
 
             // Ozon
             if (OzonExist())
@@ -209,7 +234,12 @@ class Program
         }
     }
 
-    public class CommandsExecutor
+    public interface ICommandsExecutor
+    {
+        Task ExecuteCommands(List<string> filter);
+    }
+
+    public class CommandsExecutor : ICommandsExecutor
     {
         private readonly IEnumerable<ICommand> _commands;
         private readonly ILogger _logger;

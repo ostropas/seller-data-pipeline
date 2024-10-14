@@ -149,5 +149,20 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
             return fileContent;
         }
+
+        public class OzonApiClientFactory
+        {
+            private ILogger<OzonApiClient> _logger;
+
+            public OzonApiClientFactory(ILogger<OzonApiClient> logger)
+            {
+                _logger = logger;
+            }
+
+            public OzonApiClient Create(HttpClient client)
+            {
+                return new OzonApiClient(client, _logger);
+            }
+        }
     }
 }

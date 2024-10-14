@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MarketplaceAnalytics.Ozon.Stocks
 {
-    internal class StockModel
+    public class StockModel
     {
         public List<StockItemModel> rows { get; set; }
     }

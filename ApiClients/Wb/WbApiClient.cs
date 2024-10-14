@@ -89,5 +89,20 @@ namespace MarketplaceAnalytics.ApiClients.Wb
             }
             return new();
         }
+
+        public class WbApiClientFactory
+        {
+            private ILogger<WbApiClient> _logger;
+
+            public WbApiClientFactory(ILogger<WbApiClient> logger)
+            {
+                _logger = logger;
+            }
+
+            public WbApiClient Create(HttpClient client)
+            {
+                return new WbApiClient(client, _logger);
+            }
+        }
     }
 }

@@ -27,6 +27,7 @@ partial class Program
         {
             await StocksOzon(configurableContext.OzonTokens);
             await StocksWb(configurableContext.WbTokens);
+            await configurableContext.SaveChangesAsync();
         }
 
         private async Task StocksOzon(IEnumerable<OzonTokensModel> ozonTokensModel)
@@ -55,7 +56,6 @@ partial class Program
                     }
                     additionalInfo.AddAdditionalInfo(items.Cast<IAdditionalModelInfo>());
                     await configurableContext.OzonStocks.AddRangeAsync(items);
-                    await configurableContext.SaveChangesAsync();
                 }
                 catch (Exception e)
                 {
@@ -75,7 +75,6 @@ partial class Program
                     List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1);
                     additionalInfo.AddAdditionalInfo(res);
                     await configurableContext.WbStocks.AddRangeAsync(res);
-                    await configurableContext.SaveChangesAsync();
                 }
                 catch (Exception e)
                 {

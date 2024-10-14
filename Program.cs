@@ -108,11 +108,7 @@ partial class Program
 
             services.AddDbContext<ConfigurableContext>(opt =>
             {
-#if DEBUG
-                opt.UseInMemoryDatabase("ConfigurableDB");
-#else
                 opt.UseNpgsql(Configuration["Configurable:ConnectionString"]).UseSnakeCaseNamingConvention();
-#endif
             }, contextLifetime: ServiceLifetime.Transient);
                 return;
             }

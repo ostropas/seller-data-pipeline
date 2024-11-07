@@ -28,4 +28,9 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         public int id { get; set; }
         public string store_id { get; set; }
     }
+
+    public class ConfigurableStockItemModel : StockItemModel, IAdditionalModelGroupInfo
+    {
+        public string store_group { get; set; }
+    }
 }

@@ -33,4 +33,9 @@ namespace MarketplaceAnalytics.WB.Stocks
         public int id { get; set; }
         public string store_id { get; set; }
     }
+
+    public class ConfigurableStockItemModel : StockModel, IAdditionalModelGroupInfo
+    {
+        public string store_group { get; set; }
+    }
 }

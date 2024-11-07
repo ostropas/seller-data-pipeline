@@ -15,5 +15,6 @@ namespace MarketplaceAnalytics.Configurable.Tokens
         public long id { get; set; }
         public string AuthKey { get; set; }
         public string Name { get; set; }
+        public string GroupName { get; set; }
     }
 }

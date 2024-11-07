@@ -10,7 +10,7 @@ namespace MarketplaceAnalytics.Configurable
 
         public DbSet<OzonTokensModel> OzonTokens { get; set; }
         public DbSet<WbTokensModel> WbTokens { get; set; }
-        public DbSet<StockItemModel> OzonStocks { get; set; }
+        public DbSet<ConfigurableStockItemModel> OzonStocks { get; set; }
         public DbSet<WB.Stocks.StockModel> WbStocks { get; set; }
     }
 }

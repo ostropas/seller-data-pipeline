@@ -41,6 +41,11 @@ namespace MarketplaceAnalytics.Migrations.Configurable
                         .HasColumnType("text")
                         .HasColumnName("client_id");
 
+                    b.Property<string>("GroupName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("group_name");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -66,6 +71,11 @@ namespace MarketplaceAnalytics.Migrations.Configurable
                         .HasColumnType("text")
                         .HasColumnName("auth_key");
 
+                    b.Property<string>("GroupName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("group_name");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -77,7 +87,7 @@ namespace MarketplaceAnalytics.Migrations.Configurable
                     b.ToTable("wb_tokens", (string)null);
                 });
 
-            modelBuilder.Entity("MarketplaceAnalytics.Ozon.Stocks.StockItemModel", b =>
+            modelBuilder.Entity("MarketplaceAnalytics.Ozon.Stocks.ConfigurableStockItemModel", b =>
                 {
                     b.Property<int>("id")
                         .ValueGeneratedOnAdd()
@@ -111,6 +121,11 @@ namespace MarketplaceAnalytics.Migrations.Configurable
                     b.Property<long>("sku")
                         .HasColumnType("bigint")
                         .HasColumnName("sku");
+
+                    b.Property<string>("store_group")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("store_group");
 
                     b.Property<string>("store_id")
                         .IsRequired()

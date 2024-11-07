@@ -11,4 +11,8 @@ namespace MarketplaceAnalytics
         public DateTime update_time { get; set; }
         public string store_id { get; set; }
     }
+    
+    public interface IAdditionalModelGroupInfo { 
+        public string store_group { get; set; }
+    }
 }

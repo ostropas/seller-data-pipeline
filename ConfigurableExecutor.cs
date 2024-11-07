@@ -36,16 +36,17 @@ partial class Program
             {
                 try
                 {
-                    AdditionalInfo additionalInfo = new AdditionalInfo(token.Name);
+                    AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
                     OzonApiClient apiClient = _ozonApiClientFactory.Create(CreateClientOzonHttpClient(token));
 
                     int offset = 0;
-                    List<StockItemModel> items = new List<StockItemModel>();
+                    List<ConfigurableStockItemModel> items = new List<ConfigurableStockItemModel>();
 
                     int maxCount = 100;
                     while (true && maxCount-- > 0)
                     {
-                        List<StockItemModel> res = await apiClient.GetStocks(offset);
+                        List<ConfigurableStockItemModel> res = (await apiClient.GetStocks(offset)).
+                            Cast<ConfigurableStockItemModel>().ToList();
                         if (res.Count == 0)
                         {
                             break;
@@ -54,7 +55,8 @@ partial class Program
                         items.AddRange(res);
                         offset += 1000;
                     }
-                    additionalInfo.AddAdditionalInfo(items.Cast<IAdditionalModelInfo>());
+                    additionalInfo.AddAdditionalInfo(items);
+                    additionalInfo.AddAdditionalGroupInfo(items);
                     await configurableContext.OzonStocks.AddRangeAsync(items);
                 }
                 catch (Exception e)
@@ -70,10 +72,11 @@ partial class Program
             {
                 try
                 {
-                    AdditionalInfo additionalInfo = new AdditionalInfo(token.Name);
+                    AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
                     WbApiClient apiClient = _wbcApiClientFactory.Create(CreateClientWbHttpClient(token));
-                    List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1);
+                    var res = (await apiClient.GetStocks(1)).Cast<MarketplaceAnalytics.WB.Stocks.ConfigurableStockItemModel>();
                     additionalInfo.AddAdditionalInfo(res);
+                    additionalInfo.AddAdditionalGroupInfo(res);
                     await configurableContext.WbStocks.AddRangeAsync(res);
                 }
                 catch (Exception e)

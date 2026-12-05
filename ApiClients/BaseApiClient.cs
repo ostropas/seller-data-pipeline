@@ -27,20 +27,19 @@ namespace MarketplaceAnalytics.ApiClients
 
         private async Task<HttpResponseMessage> SendWithRetries(Func<Task<HttpResponseMessage>> send)
         {
-            HttpResponseMessage response;
-            int attempt = 0;
-            do
+            for (int attempt = 1; ; attempt++)
             {
-                response = await send();
-                if (!response.IsSuccessStatusCode)
+                HttpResponseMessage response = await send();
+                if (response.IsSuccessStatusCode || attempt >= _requestTries)
                 {
-                    string errorData = await response.Content.ReadAsStringAsync();
-                    _logger.LogWarning($"Request error: {errorData}");
-                    await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
+                    return response;
                 }
-            } while (!response.IsSuccessStatusCode && ++attempt < _requestTries);
 
-            return response;
+                string errorData = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning($"Request error: {errorData}");
+                response.Dispose();
+                await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
+            }
         }
 
         protected async Task<T?> GetRequest<T>(string url, Action<NameValueCollection>? opt = null)
@@ -56,7 +55,7 @@ namespace MarketplaceAnalytics.ApiClients
 
             string pathAndQuery = uriBuilder.Uri.PathAndQuery;
 
-            HttpResponseMessage response = await SendWithRetries(() => _httpClient.GetAsync(pathAndQuery));
+            using HttpResponseMessage response = await SendWithRetries(() => _httpClient.GetAsync(pathAndQuery));
 
             string data = await response.Content.ReadAsStringAsync();
 
@@ -84,14 +83,17 @@ namespace MarketplaceAnalytics.ApiClients
 
         protected async Task<TResponse?> PostRequest<TResponse>(string url, object? request)
         {
-            JsonContent? jsonContent = null;
             if (request != null)
             {
-                jsonContent = JsonContent.Create(request);
-                _logger.LogInformation("Json data {0}", jsonContent.Value);
+                _logger.LogInformation("Json data {0}", request);
             }
 
-            HttpResponseMessage response = await SendWithRetries(() => _httpClient.PostAsync(url, jsonContent));
+            // HttpClient disposes request content after sending, so each attempt needs a fresh instance.
+            using HttpResponseMessage response = await SendWithRetries(async () =>
+            {
+                using JsonContent? content = request != null ? JsonContent.Create(request) : null;
+                return await _httpClient.PostAsync(url, content);
+            });
 
             string data = await response.Content.ReadAsStringAsync();
 

@@ -33,14 +33,14 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
             List<DeliveryItemModel> newItems = new List<DeliveryItemModel> ();
             foreach (DeliveryItemModel item in items) {
-                DeliveryItemModel foundItem = _ozonContext.OzonDeliveryItems.FirstOrDefault(x => x.order_id == item.order_id);
+                DeliveryItemModel? foundItem = _ozonContext.OzonDeliveryItems.FirstOrDefault(x => x.order_id == item.order_id);
                 if (foundItem != null)
                 {
                     foundItem.update_time = item.update_time;
                     foundItem.status = item.status;
                     if (foundItem.financial_data == null || item.financial_data == null) continue;
                     foreach (FinancialProduct financialProduct in foundItem.financial_data.products) {
-                        FinancialProduct financialProductFromResponse = item.financial_data.products.FirstOrDefault(x => x.product_id == financialProduct.product_id);
+                        FinancialProduct? financialProductFromResponse = item.financial_data.products.FirstOrDefault(x => x.product_id == financialProduct.product_id);
                         if (financialProductFromResponse == null) continue;
 
                         financialProduct.commission_amount = financialProductFromResponse.commission_amount;

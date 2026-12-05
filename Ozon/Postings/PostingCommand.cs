@@ -18,7 +18,12 @@ public class PostingCommand: OzonBaseCommand, ICommand
         }
         else
         {
-            string reportCode = await _apiClient.CreatePostingReport(DateTime.Now.AddMonths(-3), DateTime.Now);
+            string? reportCode = await _apiClient.CreatePostingReport(DateTime.Now.AddMonths(-3), DateTime.Now);
+            if (reportCode is null)
+            {
+                _logger.LogWarning("Ozon did not create a postings report; skipping the postings import");
+                return;
+            }
             getReport = await _apiClient.LoadReport(reportCode);
         }
 

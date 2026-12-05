@@ -25,7 +25,25 @@ namespace MarketplaceAnalytics.ApiClients
             _logger = logger;
         }
 
-        protected async Task<T> GetRequest<T>(string url, Action<NameValueCollection> opt = null)
+        private async Task<HttpResponseMessage> SendWithRetries(Func<Task<HttpResponseMessage>> send)
+        {
+            HttpResponseMessage response;
+            int attempt = 0;
+            do
+            {
+                response = await send();
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errorData = await response.Content.ReadAsStringAsync();
+                    _logger.LogWarning($"Request error: {errorData}");
+                    await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
+                }
+            } while (!response.IsSuccessStatusCode && ++attempt < _requestTries);
+
+            return response;
+        }
+
+        protected async Task<T?> GetRequest<T>(string url, Action<NameValueCollection>? opt = null)
         {
             UriBuilder uriBuilder = new UriBuilder();
             uriBuilder.Path = url;
@@ -38,20 +56,7 @@ namespace MarketplaceAnalytics.ApiClients
 
             string pathAndQuery = uriBuilder.Uri.PathAndQuery;
 
-            int numberOfTry = 0;
-            HttpResponseMessage response = null;
-
-            while (response is not { IsSuccessStatusCode: true } && numberOfTry++ < _requestTries)
-            {
-                response = await _httpClient.GetAsync(pathAndQuery);
-                if (!response.IsSuccessStatusCode)
-                {
-                    string errorData = await response.Content.ReadAsStringAsync();
-                    _logger.LogWarning($"Request error: {errorData}");
-                    await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
-                }
-            }
-
+            HttpResponseMessage response = await SendWithRetries(() => _httpClient.GetAsync(pathAndQuery));
 
             string data = await response.Content.ReadAsStringAsync();
 
@@ -67,8 +72,7 @@ namespace MarketplaceAnalytics.ApiClients
 
             try
             {
-                T res = JsonConvert.DeserializeObject<T>(data);
-                return res;
+                return JsonConvert.DeserializeObject<T>(data);
             }
             catch (Exception e)
             {
@@ -78,27 +82,16 @@ namespace MarketplaceAnalytics.ApiClients
         }
 
 
-        protected async Task<TResponse> PostRequest<TResponse>(string url, object request)
+        protected async Task<TResponse?> PostRequest<TResponse>(string url, object? request)
         {
-            JsonContent jsonContent = null;
+            JsonContent? jsonContent = null;
             if (request != null)
             {
                 jsonContent = JsonContent.Create(request);
                 _logger.LogInformation("Json data {0}", jsonContent.Value);
             }
-            int numberOfTry = 0;
-            HttpResponseMessage response = null;
 
-            while (response is not { IsSuccessStatusCode: true } && numberOfTry++ < _requestTries)
-            {
-                response = await _httpClient.PostAsync(url, jsonContent);
-                if (!response.IsSuccessStatusCode)
-                {
-                    string errorData = await response.Content.ReadAsStringAsync();
-                    _logger.LogWarning($"Request error: {errorData}");
-                    await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
-                }
-            }
+            HttpResponseMessage response = await SendWithRetries(() => _httpClient.PostAsync(url, jsonContent));
 
             string data = await response.Content.ReadAsStringAsync();
 
@@ -114,8 +107,7 @@ namespace MarketplaceAnalytics.ApiClients
 
             try
             {
-                TResponse res = JsonConvert.DeserializeObject<TResponse>(data);
-                return res;
+                return JsonConvert.DeserializeObject<TResponse>(data);
             }
             catch (Exception e)
             {

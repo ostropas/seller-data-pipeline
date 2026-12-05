@@ -76,7 +76,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                         {
                             string metricName = requestModel.metrics[i];
                             float metricValue = item.metrics[i];
-                            PropertyInfo prop = type.GetProperty(metricName);
+                            PropertyInfo prop = type.GetProperty(metricName)
+                                ?? throw new InvalidOperationException($"{nameof(AnalyticsModel)} has no property for metric '{metricName}'");
                             prop.SetValue(newModel, metricValue, null);
                         } else
                         {
@@ -107,7 +108,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                 foreach (var item in res)
                 {
                     string id = item.dimensions[0].id;
-                    AnalyticsModel newModel = results.FirstOrDefault(x => x.ozon_id == id);
+                    AnalyticsModel? newModel = results.FirstOrDefault(x => x.ozon_id == id);
 
                     if (newModel == null)
                     {
@@ -121,7 +122,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                         {
                             string metricName = requestModel.metrics[i];
                             float metricValue = item.metrics[i];
-                            PropertyInfo prop = type.GetProperty(metricName);
+                            PropertyInfo prop = type.GetProperty(metricName)
+                                ?? throw new InvalidOperationException($"{nameof(AnalyticsModel)} has no property for metric '{metricName}'");
                             prop.SetValue(newModel, metricValue, null);
                         } else
                         {

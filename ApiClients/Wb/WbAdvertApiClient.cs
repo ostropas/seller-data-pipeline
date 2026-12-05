@@ -12,7 +12,7 @@ namespace MarketplaceAnalytics.ApiClients.Wb
         public async Task<List<CampaignResponse>> GetCampaingins()
         {
 
-            List<CampaignResponse> res = await GetRequest<List<CampaignResponse>>("adv/v1/adverts");
+            List<CampaignResponse>? res = await GetRequest<List<CampaignResponse>>("adv/v1/adverts");
 
             if (res != null)
             {
@@ -21,10 +21,10 @@ namespace MarketplaceAnalytics.ApiClients.Wb
             return new();
         }
 
-        public async Task<CampaignInfoModel> GetCampaingInfo(CampaignResponse campaign, int daysOffset)
+        public async Task<CampaignInfoModel?> GetCampaingInfo(CampaignResponse campaign, int daysOffset)
         {
 
-            CampaignInfoModel res = await GetRequest<CampaignInfoModel>("adv/v1/advert", query => {
+            CampaignInfoModel? res = await GetRequest<CampaignInfoModel>("adv/v1/advert", query => {
                 DateTime date = DateTime.UtcNow.Date;
                 date = date.AddDays(-daysOffset);
                 string dateStr = string.Format("{0:yyyy-MM-dd}", date);

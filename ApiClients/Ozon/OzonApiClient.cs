@@ -24,7 +24,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
                 warehouse_type = "ALL"
             };
 
-            StockResponse response = await PostRequest<StockResponse>("v2/analytics/stock_on_warehouses", request);
+            StockResponse? response = await PostRequest<StockResponse>("v2/analytics/stock_on_warehouses", request);
             if (response != null)
             {
                 return response.result.rows;
@@ -35,7 +35,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
         public async Task<List<AnalyticsResponseItemDataModel>> GetAnalytics(AnalyticsRequestModel request)
         {
-            AnalyticsResponseModel response = await PostRequest<AnalyticsResponseModel>("v1/analytics/data", request);
+            AnalyticsResponseModel? response = await PostRequest<AnalyticsResponseModel>("v1/analytics/data", request);
             if (response != null)
             {
                 return response.result.data;
@@ -64,7 +64,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             };
 
 
-            BaseDeliveryModel<T> response = await PostRequest<BaseDeliveryModel<T>>("v2/posting/fbo/list", requestModel);
+            BaseDeliveryModel<T>? response = await PostRequest<BaseDeliveryModel<T>>("v2/posting/fbo/list", requestModel);
             if (response != null)
             {
                 return response.result;
@@ -74,20 +74,24 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
         public async Task<OrderSupplyResponseModel> GetOrders(OrderSupplyRequestModel request)
         {
-            OrderSupplyResponseModel response = await PostRequest<OrderSupplyResponseModel>("v1/supply-order/list", request);
-            return response;
+            OrderSupplyResponseModel? response = await PostRequest<OrderSupplyResponseModel>("v1/supply-order/list", request);
+            return response ?? throw new InvalidOperationException("Ozon v1/supply-order/list request failed");
         }
 
         public async Task<OrderSupplyItemResponseModel> GetOrderItems(OrderSupplyItemRequestModel request)
         {
-            OrderSupplyItemResponseModel response = await PostRequest<OrderSupplyItemResponseModel>("v1/supply-order/items", request);
-            return response;
+            OrderSupplyItemResponseModel? response = await PostRequest<OrderSupplyItemResponseModel>("v1/supply-order/items", request);
+            return response ?? throw new InvalidOperationException("Ozon v1/supply-order/items request failed");
         }
 
-        public async Task<string> CreatePostingReport(DateTime start, DateTime end)
+        public async Task<string?> CreatePostingReport(DateTime start, DateTime end)
         {
-            PostingCreateResponseModel response = await PostRequest<PostingCreateResponseModel>("v1/report/postings/create", 
+            PostingCreateResponseModel? response = await PostRequest<PostingCreateResponseModel>("v1/report/postings/create", 
                 PostingCreateRequestModel.CreateRequestModel(start, end));
+            if (response is null)
+            {
+                throw new InvalidOperationException("Ozon v1/report/postings/create request failed");
+            }
             if (response.code != -1)
             {
                 return null;
@@ -102,13 +106,18 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             int count = 0;
             while (count++ < 10)
             {
-                ReportResponseModel response = await PostRequest<ReportResponseModel>("/v1/report/info",
+                ReportResponseModel? response = await PostRequest<ReportResponseModel>("/v1/report/info",
                     new ReportRequestModel()
                     {
                         code = code
                     });
                 
                 
+                if (response is null)
+                {
+                    throw new InvalidOperationException("Ozon v1/report/info request failed");
+                }
+
                 if (response.result.error != "")
                 {
                     if (!string.IsNullOrEmpty(response.result.error))

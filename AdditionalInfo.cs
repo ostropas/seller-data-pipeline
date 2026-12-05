@@ -12,7 +12,7 @@ namespace MarketplaceAnalytics
         private readonly string _id;
         private readonly string _groupId;
 
-        public AdditionalInfo(string id, string groupId)
+        public AdditionalInfo(string? id, string? groupId)
         {
             _id = id ?? "";
             _groupId = groupId ?? "";

@@ -41,7 +41,7 @@ partial class Program
         startup.ConfigureServices(services);
         IServiceProvider serviceProvider = services.BuildServiceProvider();
 
-        var service = serviceProvider.GetService<ICommandsExecutor>();
+        var service = serviceProvider.GetRequiredService<ICommandsExecutor>();
         await service.ExecuteCommands(filter);
     }
 

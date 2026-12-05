@@ -1,0 +1,266 @@
+#!/usr/bin/env bash
+# AI code review for a pull request, using the Gemini API.
+#
+# Posts one comment per PR with a summary, problems grouped by severity and a merge verdict.
+# The comment stores the reviewed commit and the open problems in a hidden marker. On the next
+# push the script reads that state back, sends the model only the changes since the last
+# review, and reports which earlier problems were fixed. The comment is updated in place.
+#
+# Required env: GEMINI_API_KEY, GH_TOKEN, REPO (owner/name), PR_NUMBER, BASE_REF, HEAD_SHA
+# Optional env: GEMINI_MODEL, AI_REVIEW_BLOCKING ("true" fails the check on "changes required"),
+#               MAX_DIFF_BYTES, WORK_DIR
+set -euo pipefail
+
+if [ -z "${GEMINI_API_KEY:-}" ]; then
+  echo "GEMINI_API_KEY is not set, skipping AI review."
+  exit 0
+fi
+
+: "${REPO:?REPO is required}" "${PR_NUMBER:?PR_NUMBER is required}"
+: "${BASE_REF:?BASE_REF is required}" "${HEAD_SHA:?HEAD_SHA is required}"
+GEMINI_MODEL="${GEMINI_MODEL:-gemini-4-hydrogen}"
+AI_REVIEW_BLOCKING="${AI_REVIEW_BLOCKING:-false}"
+MAX_DIFF_BYTES="${MAX_DIFF_BYTES:-60000}"
+WORK_DIR="${WORK_DIR:-$(mktemp -d)}"
+MARKER="<!-- ai-review -->"
+BOT_LOGIN="github-actions[bot]"
+
+DIFF_EXCLUDES=(-- . ':!**/bin/**' ':!**/obj/**' ':!*.Designer.cs' ':!*.lock' ':!package-lock.json')
+
+warn() { echo "::warning::$*"; }
+
+# Writes a diff to a file, truncated to a byte limit; prints "true" if it was truncated.
+write_diff() { # from to limit out
+  git diff "$1" "$2" "${DIFF_EXCLUDES[@]}" > "$4.full"
+  if [ "$(wc -c < "$4.full")" -gt "$3" ]; then
+    head -c "$3" "$4.full" > "$4"; echo true
+  else
+    mv "$4.full" "$4"; echo false
+  fi
+}
+
+# ---------------------------------------------------------------- 1. Diff of the whole PR
+MERGE_BASE=$(git merge-base "origin/${BASE_REF}" "$HEAD_SHA")
+FULL_TRUNCATED=$(write_diff "$MERGE_BASE" "$HEAD_SHA" "$MAX_DIFF_BYTES" "$WORK_DIR/full.diff")
+if [ ! -s "$WORK_DIR/full.diff" ]; then
+  echo "The pull request has no reviewable changes, skipping AI review."
+  exit 0
+fi
+
+# ---------------------------------------------------------------- 2. Previous review, if any
+gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --paginate > "$WORK_DIR/comments.json"
+jq -s --arg marker "$MARKER" --arg bot "$BOT_LOGIN" \
+  '[add // [] | .[] | select(.user.login == $bot and (.body | contains($marker)))] | last // empty' \
+  "$WORK_DIR/comments.json" > "$WORK_DIR/previous-comment.json"
+
+PREV_COMMENT_ID=""
+PREV_STATE='{"round":0,"head_sha":"","issues":[]}'
+if [ -s "$WORK_DIR/previous-comment.json" ]; then
+  PREV_COMMENT_ID=$(jq -r '.id' "$WORK_DIR/previous-comment.json")
+  ENCODED=$(jq -r '.body' "$WORK_DIR/previous-comment.json" \
+    | sed -n 's/.*<!-- ai-review-state:\([A-Za-z0-9+\/=]*\) -->.*/\1/p' | tail -n 1)
+  if [ -n "$ENCODED" ] && DECODED=$(printf '%s' "$ENCODED" | base64 -d 2>/dev/null) \
+     && jq -e '.round and (.issues | type == "array")' <<<"$DECODED" >/dev/null 2>&1; then
+    PREV_STATE="$DECODED"
+  else
+    warn "Found the previous AI review comment but could not read its state; doing a full review."
+  fi
+fi
+PREV_ROUND=$(jq -r '.round' <<<"$PREV_STATE")
+PREV_SHA=$(jq -r '.head_sha' <<<"$PREV_STATE")
+ROUND=$((PREV_ROUND + 1))
+
+# ---------------------------------------------------------------- 3. Changes since the last review
+: > "$WORK_DIR/incremental.diff"
+INCREMENTAL_NOTE="This is the first review of this pull request."
+if [ "$PREV_ROUND" -gt 0 ]; then
+  if [ "$PREV_SHA" = "$HEAD_SHA" ]; then
+    INCREMENTAL_NOTE="No new commits since the previous review (re-run)."
+  elif git cat-file -e "${PREV_SHA}^{commit}" 2>/dev/null; then
+    INC_TRUNCATED=$(write_diff "$PREV_SHA" "$HEAD_SHA" $((MAX_DIFF_BYTES / 2)) "$WORK_DIR/incremental.diff")
+    INCREMENTAL_NOTE="Changes since the previous review (commit ${PREV_SHA:0:7})."
+    [ "$INC_TRUNCATED" = true ] && INCREMENTAL_NOTE="$INCREMENTAL_NOTE The diff was truncated."
+  else
+    INCREMENTAL_NOTE="The previously reviewed commit ${PREV_SHA:0:7} is no longer in the history (force-push); judge earlier problems from the full diff."
+  fi
+fi
+
+# ---------------------------------------------------------------- 4. Request
+cat > "$WORK_DIR/instructions.txt" <<'EOF'
+You are a senior C# / .NET backend engineer reviewing a pull request.
+The project is a .NET console data pipeline that pulls data from marketplace HTTP APIs
+(Ozon, Wildberries, MPStats) and stores it in PostgreSQL with EF Core.
+
+Review the diff and report only real problems introduced or touched by this pull request:
+- Concurrency & thread safety (races, shared mutable state, CancellationToken propagation)
+- EF Core & DB (N+1 queries, missing AsNoTracking() on read paths, duplicate inserts, transactions, batching)
+- HTTP clients (HttpClient lifetime, retries, timeouts, rate limits, swallowed errors)
+- Security (hardcoded secrets or credentials, personal or client data, SQL injection)
+- Resource management (unclosed streams/connections, IDisposable)
+Ignore formatting and style nitpicks.
+
+Severity:
+- critical: data loss or corruption, security problem or leaked secret, crash on a main path, broken build
+- major: wrong behaviour in realistic cases, hidden failures, production-scale performance problems, resource leaks
+- minor: maintainability or small improvements that are clearly worth doing
+
+Fields:
+- "summary": 2-4 sentences in English describing what the pull request changes.
+- "issues": NEW problems only. Do not repeat a problem from the previous-review list; report its
+  status in "previous_issues" instead. Use file paths from the diff and a line number in the new file when known.
+- "previous_issues": one entry per problem from the previous-review list, with its id and status:
+  "resolved" (fixed by the new changes), "partially_resolved" or "not_resolved", plus a short comment.
+  Leave it empty when there is no previous review.
+EOF
+
+jq -n \
+  --rawfile instructions "$WORK_DIR/instructions.txt" \
+  --rawfile full "$WORK_DIR/full.diff" \
+  --rawfile incremental "$WORK_DIR/incremental.diff" \
+  --arg full_note "$([ "$FULL_TRUNCATED" = true ] && echo 'The diff was truncated; do not report problems in code you cannot see.' || echo '')" \
+  --arg inc_note "$INCREMENTAL_NOTE" \
+  --argjson previous "$(jq '.issues' <<<"$PREV_STATE")" \
+  '{
+    contents: [{ parts: [{ text: (
+      $instructions
+      + "\n\n## Previous review\n" + $inc_note + "\n"
+      + (if ($previous | length) > 0 then "Open problems from the previous review:\n```json\n" + ($previous | tojson) + "\n```\n" else "" end)
+      + (if $incremental != "" then "\n## Changes since the previous review\n```diff\n" + $incremental + "\n```\n" else "" end)
+      + "\n## Full pull request diff\n" + $full_note + "\n```diff\n" + $full + "\n```"
+    ) }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          summary: { type: "STRING" },
+          issues: { type: "ARRAY", items: { type: "OBJECT", properties: {
+            severity: { type: "STRING", enum: ["critical", "major", "minor"] },
+            file: { type: "STRING" }, line: { type: "INTEGER" },
+            title: { type: "STRING" }, details: { type: "STRING" }, suggestion: { type: "STRING" }
+          }, required: ["severity", "file", "title", "details"] } },
+          previous_issues: { type: "ARRAY", items: { type: "OBJECT", properties: {
+            id: { type: "STRING" },
+            status: { type: "STRING", enum: ["resolved", "partially_resolved", "not_resolved"] },
+            comment: { type: "STRING" }
+          }, required: ["id", "status"] } }
+        },
+        required: ["summary", "issues", "previous_issues"]
+      }
+    }
+  }' > "$WORK_DIR/payload.json"
+
+HTTP_STATUS=$(curl -sS -o "$WORK_DIR/response.json" -w '%{http_code}' -X POST \
+  "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" \
+  -H "x-goog-api-key: ${GEMINI_API_KEY}" \
+  -H "Content-Type: application/json" \
+  --data-binary "@$WORK_DIR/payload.json") || HTTP_STATUS="000"
+
+if [ "$HTTP_STATUS" != "200" ]; then
+  MESSAGE=$(jq -r '.error.message // empty' "$WORK_DIR/response.json" 2>/dev/null || true)
+  warn "Gemini API returned HTTP ${HTTP_STATUS} for model ${GEMINI_MODEL}: ${MESSAGE:-no error message}. Skipping AI review."
+  exit 0
+fi
+
+# Join all text parts, skipping "thought" parts, and strip a ```json fence if the model added one.
+jq -r '[.candidates[0].content.parts[]? | select(.thought != true) | .text // empty] | join("")' \
+  "$WORK_DIR/response.json" | sed -e '/^```/d' > "$WORK_DIR/review.json"
+if ! jq -e '(.summary | type == "string") and (.issues | type == "array")' "$WORK_DIR/review.json" >/dev/null 2>&1; then
+  REASON=$(jq -r '.candidates[0].finishReason // .promptFeedback.blockReason // "unknown"' "$WORK_DIR/response.json")
+  warn "Gemini returned no usable review (finish reason: ${REASON}). Skipping AI review."
+  jq '{finishReason: .candidates[0].finishReason, promptFeedback, usageMetadata}' "$WORK_DIR/response.json" || true
+  exit 0
+fi
+
+# ---------------------------------------------------------------- 5. New state and verdict
+jq -n \
+  --slurpfile review "$WORK_DIR/review.json" \
+  --argjson prev "$PREV_STATE" \
+  --argjson round "$ROUND" \
+  --arg sha "$HEAD_SHA" '
+  $review[0] as $r
+  | ($r.previous_issues // [] | map({key: .id, value: .}) | from_entries) as $status
+  | ($prev.issues | map(. + {
+        status: ($status[.id].status // "not_resolved"),
+        comment: ($status[.id].comment // "")
+      })) as $previous
+  | ($r.issues | to_entries | map(.value + {id: "R\($round)-\(.key + 1)", round: $round})) as $new
+  | ($previous | map(select(.status != "resolved") | del(.status, .comment))) as $carried
+  | ($carried + $new) as $open
+  | {
+      round: $round,
+      head_sha: $sha,
+      summary: $r.summary,
+      previous: $previous,
+      open: $open,
+      verdict: (if any($open[]; .severity == "critical" or .severity == "major") then "changes_required"
+                elif ($open | length) > 0 then "approve_with_suggestions"
+                else "approve" end)
+    }' > "$WORK_DIR/result.json"
+
+VERDICT=$(jq -r '.verdict' "$WORK_DIR/result.json")
+
+# ---------------------------------------------------------------- 6. Comment
+STATE=$(jq -c '{round, head_sha, issues: .open}' "$WORK_DIR/result.json" | base64 | tr -d '\n')
+jq -r \
+  --arg marker "$MARKER" --arg model "$GEMINI_MODEL" --arg prev_sha "$PREV_SHA" \
+  --argjson prev_round "$PREV_ROUND" --arg state "$STATE" '
+  def count(s): [.open[] | select(.severity == s)] | length;
+  def location: "`\(.file)\(if .line then ":\(.line)" else "" end)`";
+  def item: "- **\(.title)** \(location) <sub>\(.id)</sub>\n  \(.details | gsub("\n"; "\n  "))"
+            + (if (.suggestion // "") != "" then "\n  > Suggestion: \(.suggestion | gsub("\n"; "\n  > "))" else "" end);
+  def section(s; heading): [.open[] | select(.severity == s)] as $items
+    | if ($items | length) > 0 then "#### \(heading) (\($items | length))\n\n" + ($items | map(item) | join("\n")) + "\n" else empty end;
+  [
+    $marker,
+    "## AI Code Review (round \(.round))",
+    "",
+    "**Reviewed commit:** `\(.head_sha[0:7])` | **Model:** `\($model)`",
+    "",
+    "### Verdict: " + (
+      if .verdict == "changes_required" then "Changes required"
+      elif .verdict == "approve_with_suggestions" then "Can be merged, with minor suggestions"
+      else "Can be merged" end),
+    "",
+    "Open problems: \(count("critical")) critical, \(count("major")) major, \(count("minor")) minor.",
+    "",
+    "### Summary",
+    "",
+    .summary,
+    "",
+    (if $prev_round > 0 then
+      "### Since the previous review (round \($prev_round), `\($prev_sha[0:7])`)\n\n"
+      + "| Problem | Severity | Status | Comment |\n|---|---|---|---|\n"
+      + (.previous | map("| \(.title | gsub("\\|"; "\\|")) <sub>\(.id)</sub> | \(.severity) | "
+          + ({resolved: "Resolved", partially_resolved: "Partially resolved", not_resolved: "Not resolved"}[.status])
+          + " | \(.comment | gsub("\\|"; "\\|") | gsub("\n"; " ")) |") | join("\n"))
+      + (if (.previous | length) == 0 then "| No open problems in the previous review | | | |" else "" end)
+      + "\n"
+     else empty end),
+    "### Problems",
+    "",
+    (if (.open | length) == 0 then "No problems found." else empty end),
+    section("critical"; "Critical"),
+    section("major"; "Major"),
+    section("minor"; "Minor"),
+    "",
+    "<sub>Automated review by Gemini. It can be wrong: treat it as a second opinion, not a gate.</sub>",
+    "<!-- ai-review-state:\($state) -->"
+  ] | join("\n")' "$WORK_DIR/result.json" > "$WORK_DIR/comment.md"
+
+if [ -n "$PREV_COMMENT_ID" ]; then
+  gh api -X PATCH "repos/${REPO}/issues/comments/${PREV_COMMENT_ID}" -F "body=@$WORK_DIR/comment.md" > /dev/null
+  echo "Updated AI review comment ${PREV_COMMENT_ID} (round ${ROUND})."
+else
+  gh api -X POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F "body=@$WORK_DIR/comment.md" > /dev/null
+  echo "Posted AI review comment (round ${ROUND})."
+fi
+
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  cat "$WORK_DIR/comment.md" >> "$GITHUB_STEP_SUMMARY"
+fi
+
+if [ "$VERDICT" = "changes_required" ] && [ "$AI_REVIEW_BLOCKING" = "true" ]; then
+  echo "::error::AI review found critical or major problems."
+  exit 1
+fi

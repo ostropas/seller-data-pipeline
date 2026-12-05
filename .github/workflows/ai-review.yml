@@ -8,6 +8,12 @@ permissions:
   contents: read
   pull-requests: write
 
+# One review at a time per PR: a newer push cancels the older run,
+# so two runs never race to update the same comment.
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   ai-review:
     runs-on: ubuntu-latest
@@ -16,83 +22,20 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - name: Collect git diff
-        id: diff
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch origin "$BASE_REF" --depth=1 || true
-          DIFF=$(git diff "origin/${BASE_REF}...HEAD" -- . \
-            ':!**/bin/**' \
-            ':!**/obj/**' \
-            ':!*.Designer.cs' \
-            ':!*.lock' \
-            ':!package-lock.json' | head -c 60000)
-
-          if [ -z "$DIFF" ]; then
-            echo "empty=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          echo "empty=false" >> "$GITHUB_OUTPUT"
-          printf '%s' "$DIFF" > diff.txt
-
-      - name: Run AI Review (Gemini)
-        if: steps.diff.outputs.empty == 'false'
+      - name: Run AI review (Gemini)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          if [ -z "${GEMINI_API_KEY:-}" ]; then
-            echo "GEMINI_API_KEY is not set, skipping AI review."
-            exit 0
-          fi
-
-          PROMPT=$(cat <<'EOF'
-          You are a senior C# / .NET backend engineer reviewing a Pull Request.
-          Analyze the git diff below and give concise, actionable feedback in English.
-          Focus ONLY on real issues:
-          1. Concurrency & thread safety (races, Channel<T>, shared mutable state, CancellationToken propagation).
-          2. EF Core & DB (N+1 queries, missing AsNoTracking() on read paths, transaction boundaries, Outbox/Inbox safety, SQL batching).
-          3. ASP.NET Core & architecture (layer violations, missing validation, improper error handling / ProblemDetails).
-          4. Security (hardcoded secrets, missing authorization checks, SQL injection).
-          5. Resource management (unclosed streams/connections, IDisposable).
-
-          Ignore formatting and minor style nitpicks. If everything looks good, say so briefly.
-          Format your response in Markdown with file names and short code suggestions where needed.
-          EOF
-          )
-
-          jq -n \
-            --arg prompt "$PROMPT" \
-            --rawfile diff diff.txt \
-            '{
-              contents: [{
-                parts: [{
-                  text: ($prompt + "\n\n```diff\n" + $diff + "\n```")
-                }]
-              }]
-            }' > payload.json
-
-          curl -sS -f -X POST \
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${GEMINI_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d @payload.json \
-            | jq -r '.candidates[0].content.parts[0].text // "AI review returned no output."' > review.md
-
-      - name: Post PR comment
-        if: steps.diff.outputs.empty == 'false' && hashFiles('review.md') != ''
-        env:
+          # Override with a repository variable when Google retires a model.
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          # Set the repository variable to "true" to fail this check when the verdict is "changes required".
+          AI_REVIEW_BLOCKING: ${{ vars.AI_REVIEW_BLOCKING || 'false' }}
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          {
-            echo "## AI Code Review"
-            echo ""
-            cat review.md
-          } > comment.md
-
-          gh pr comment "$PR_NUMBER" --body-file comment.md
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/ai-review.sh

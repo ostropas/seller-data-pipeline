@@ -69,6 +69,15 @@ partial class Program
             return mpStat != null;
         }
 
+        private List<string> ReadMpStatSellers()
+        {
+            return Configuration.GetSection("WbSettings:MpStatSellers").GetChildren()
+                .Select(seller => seller.Value)
+                .OfType<string>()
+                .Where(seller => !string.IsNullOrWhiteSpace(seller))
+                .ToList();
+        }
+
         private bool SuppliersExist()
         {
             string? val = Configuration["WbSettings:SuppliersApiKey"];
@@ -219,6 +228,7 @@ partial class Program
 
                 if (MpStatExist())
                 {
+                    services.AddSingleton(new MpStatSettings(ReadMpStatSellers()));
                     services.AddTransient<ICommand, MpStatPricesCommand>();
                 }
 

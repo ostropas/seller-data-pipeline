@@ -20,7 +20,7 @@ It was built and run in production in 2023–2024 to give marketplace sellers on
 | Wildberries | `WbReport` | Detailed weekly sales report (realization report) | `wb_reports` |
 | Wildberries | `WbCampaign` | Advertising campaigns with daily statistics | `wb_campaigns*` |
 | Wildberries | `WbNmReport` | Product card statistics (views, cart, orders, conversions) | `wb_nm_*` |
-| MPStats | `WbPrices` | Seller price data | `wb_mp_stat_prices` |
+| MPStats | `WbPrices` | Price data for the sellers listed in `WbSettings:MpStatSellers` | `wb_mp_stat_prices` |
 
 ## Architecture
 
@@ -75,10 +75,13 @@ cp config.example.json config.json
     "SuppliersApiKey": "<wb-analytics-token, optional>",
     "AdvertApiKey": "<wb-advert-token, optional>",
     "MpStatApiKey": "<mpstats-token, optional>",
+    "MpStatSellers": [ "<seller name as shown on Wildberries>" ],
     "ConnectionString": "Host=localhost;Port=5432;Database=marketplace;Username=marketplace;Password=<password>"
   }
 }
 ```
+
+`MpStatSellers` lists the sellers whose prices the `WbPrices` command collects from MPStats; it is used only when `MpStatApiKey` is set.
 
 For multi-store mode, `config.example.json` shows the single `Configurable:ConnectionString` setting.
 

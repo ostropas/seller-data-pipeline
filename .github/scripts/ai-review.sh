@@ -10,11 +10,17 @@
 # Optional env: GEMINI_MODEL, GEMINI_FALLBACK_MODELS, GEMINI_RETRY_DELAYS, GEMINI_TIMEOUT,
 #               AI_REVIEW_BLOCKING ("true" fails the check on "changes required"),
 #               MAX_DIFF_BYTES, WORK_DIR
-set -euo pipefail
+#
+# Exit code: 0 when the review was posted (or there was nothing to review), 1 when it could not
+# be produced or posted, so the check shows as failed instead of silently passing.
+set -Eeuo pipefail
+
+fail() { echo "::error::$*"; exit 1; }
+# Any unexpected failing command (git, gh, jq) also fails the check, with a readable annotation.
+trap 'echo "::error::AI review failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
 
 if [ -z "${GEMINI_API_KEY:-}" ]; then
-  echo "GEMINI_API_KEY is not set, skipping AI review."
-  exit 0
+  fail "GEMINI_API_KEY secret is not set; add it in Settings > Secrets and variables > Actions."
 fi
 
 : "${REPO:?REPO is required}" "${PR_NUMBER:?PR_NUMBER is required}"
@@ -202,8 +208,7 @@ for model in "${MODELS[@]}"; do
 done
 
 if [ -z "$USED_MODEL" ]; then
-  warn "No Gemini model answered (tried: ${MODELS[*]}). Skipping AI review; re-run the job later."
-  exit 0
+  fail "No Gemini model answered (tried: ${MODELS[*]}, last HTTP ${HTTP_STATUS}). See the warnings above."
 fi
 GEMINI_MODEL="$USED_MODEL"
 
@@ -211,10 +216,9 @@ GEMINI_MODEL="$USED_MODEL"
 jq -r '[.candidates[0].content.parts[]? | select(.thought != true) | .text // empty] | join("")' \
   "$WORK_DIR/response.json" | sed -e '/^```/d' > "$WORK_DIR/review.json"
 if ! jq -e '(.summary | type == "string") and (.issues | type == "array")' "$WORK_DIR/review.json" >/dev/null 2>&1; then
-  REASON=$(jq -r '.candidates[0].finishReason // .promptFeedback.blockReason // "unknown"' "$WORK_DIR/response.json")
-  warn "Gemini returned no usable review (finish reason: ${REASON}). Skipping AI review."
+  REASON=$(jq -r '.candidates[0].finishReason // .promptFeedback.blockReason // "unknown"' "$WORK_DIR/response.json" 2>/dev/null || echo unknown)
   jq '{finishReason: .candidates[0].finishReason, promptFeedback, usageMetadata}' "$WORK_DIR/response.json" || true
-  exit 0
+  fail "Gemini returned no usable review (finish reason: ${REASON})."
 fi
 
 # ---------------------------------------------------------------- 5. New state and verdict

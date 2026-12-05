@@ -11,26 +11,26 @@ namespace MarketplaceAnalytics.Ozon.Orders
     public class OrderSupplyResponseModel
     {
         public bool has_next { get;set; }
-        public List<OrderModel> supply_orders { get; set; }
+        public List<OrderModel> supply_orders { get; set; } = new();
         public int total_supply_orders_count { get; set; }
     }
     public class OrderSupplyItemResponseModel
     {
         public bool has_next { get;set; }
-        public List<OrderItem> items { get; set; }
+        public List<OrderItem> items { get; set; } = new();
         public int total_items_count { get; set; }
     }
 
     public class OrderModel : IAdditionalModelInfo
     {
-        public string created_at { get; set; }
-        public string preferred_supply_date_from { get; set; }
-        public string preferred_supply_date_to { get; set; }
-        public string state { get; set; }
+        public string created_at { get; set; } = string.Empty;
+        public string preferred_supply_date_from { get; set; } = string.Empty;
+        public string preferred_supply_date_to { get; set; } = string.Empty;
+        public string state { get; set; } = string.Empty;
         public long supply_order_id { get; set; }
-        public string supply_order_number { get; set; }
-        public SupplyWarehouse supply_warehouse { get; set; }
-        public List<OrderItem> items { get; set; }
+        public string supply_order_number { get; set; } = string.Empty;
+        public SupplyWarehouse supply_warehouse { get; set; } = null!;
+        public List<OrderItem> items { get; set; } = new();
         public long time_left_to_prepare_supply { get; set; }
         public long time_left_to_select_supply_variant { get; set; }
         public int total_items_count { get; set; }
@@ -42,14 +42,14 @@ namespace MarketplaceAnalytics.Ozon.Orders
         public long id { get; set; }
 
         public DateTime update_status_time { get; set; }
-        public string store_id { get; set; }
+        public string store_id { get; set; } = string.Empty;
     }
 
     [Table("ozon_order_supply_warehouse")]
     public class SupplyWarehouse
     {
-        public string address { get; set; }
-        public string name { get; set; }
+        public string address { get; set; } = string.Empty;
+        public string name { get; set; } = string.Empty;
         public long warehouse_id { get; set; }
 
         [Key]
@@ -58,15 +58,15 @@ namespace MarketplaceAnalytics.Ozon.Orders
 
         [ForeignKey("Order")]
         public long order_id { get; set; }
-        public virtual OrderModel Order { get; set; }
+        public virtual OrderModel Order { get; set; } = null!;
     }
 
     [Table("ozon_order_supply_items")]
     public class OrderItem
     {
-        public string icon_path { get; set; }
-        public string name { get; set; }
-        public string offer_id { get; set; }
+        public string icon_path { get; set; } = string.Empty;
+        public string name { get; set; } = string.Empty;
+        public string offer_id { get; set; } = string.Empty;
         public long quantity { get; set; }
         public long sku { get; set; }
 
@@ -76,6 +76,6 @@ namespace MarketplaceAnalytics.Ozon.Orders
 
         [ForeignKey("Order")]
         public long order_id { get; set; }
-        public virtual OrderModel Order { get; set; }
+        public virtual OrderModel Order { get; set; } = null!;
     }
 }

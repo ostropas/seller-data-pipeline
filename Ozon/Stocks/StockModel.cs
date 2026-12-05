@@ -5,20 +5,20 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 {
     public class StockModel
     {
-        public List<StockItemModel> rows { get; set; }
+        public List<StockItemModel> rows { get; set; } = new();
     }
 
     internal class StockResponse
     {
-        public StockModel result { get; set; }
+        public StockModel result { get; set; } = null!;
     }
 
     public class StockItemModel : IAdditionalModelInfo
     {
         public long sku { get; set; }
-        public string warehouse_name { get;set; }
-        public string item_code { get; set; }
-        public string item_name { get; set; }
+        public string warehouse_name { get;set; } = string.Empty;
+        public string item_code { get; set; } = string.Empty;
+        public string item_name { get; set; } = string.Empty;
         public int promised_amount { get; set; }
         public int free_to_sell_amount { get; set; }
         public int reserved_amount { get; set; }
@@ -26,11 +26,11 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }
-        public string store_id { get; set; }
+        public string store_id { get; set; } = string.Empty;
     }
 
     public class ConfigurableStockItemModel : StockItemModel, IAdditionalModelGroupInfo
     {
-        public string store_group { get; set; }
+        public string store_group { get; set; } = string.Empty;
     }
 }

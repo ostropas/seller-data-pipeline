@@ -10,24 +10,24 @@ namespace MarketplaceAnalytics.WB.NmReport
 {
     public class AdditionalError
     {
-        public string field { get; set; }
-        public string description { get; set; }
+        public string field { get; set; } = string.Empty;
+        public string description { get; set; } = string.Empty;
     }
 
     [Table("wb_nm_cards")]
     public class CardModel : IAdditionalModelInfo
     {
         public int nmID { get; set; }
-        public string vendorCode { get; set; }
-        public string brandName { get; set; }
-        public List<Tag> tags { get; set; }
-        public Object @object { get; set; }
-        public Statistics statistics { get; set; }
-        public Stocks stocks { get; set; }
+        public string vendorCode { get; set; } = string.Empty;
+        public string brandName { get; set; } = string.Empty;
+        public List<Tag> tags { get; set; } = new();
+        public Object @object { get; set; } = null!;
+        public Statistics statistics { get; set; } = null!;
+        public Stocks stocks { get; set; } = null!;
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
-        public string store_id { get; set; }
+        public string store_id { get; set; } = string.Empty;
         public DateTime update_time { get; set; }
     }
 
@@ -56,14 +56,14 @@ namespace MarketplaceAnalytics.WB.NmReport
     {
         public int page { get; set; }
         public bool isNextPage { get; set; }
-        public List<CardModel> cards { get; set; }
+        public List<CardModel> cards { get; set; } = new();
     }
 
     [Table("wb_nm_objects")]
     public class Object
     {
         public int id { get; set; }
-        public string name { get; set; }
+        public string name { get; set; } = string.Empty;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -71,7 +71,7 @@ namespace MarketplaceAnalytics.WB.NmReport
 
         [ForeignKey("Card")]
         public long card_id { get; set; }
-        public virtual CardModel Card { get; set; }
+        public virtual CardModel Card { get; set; } = null!;
     }
 
     [Table("wb_nm_period_comparison")]
@@ -87,7 +87,7 @@ namespace MarketplaceAnalytics.WB.NmReport
         public int cancelSumRubDynamics { get; set; }
         public int avgOrdersCountPerDayDynamics { get; set; }
         public int avgPriceRubDynamics { get; set; }
-        public Conversions conversions { get; set; }
+        public Conversions conversions { get; set; } = null!;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -95,14 +95,14 @@ namespace MarketplaceAnalytics.WB.NmReport
 
         [ForeignKey("Statistics")]
         public long statistics_id { get; set; }
-        public virtual Statistics Statistics { get; set; }
+        public virtual Statistics Statistics { get; set; } = null!;
     }
 
     [Table("wb_nm_previous_period")]
     public class PreviousPeriod
     {
-        public string begin { get; set; }
-        public string end { get; set; }
+        public string begin { get; set; } = string.Empty;
+        public string end { get; set; } = string.Empty;
         public int openCardCount { get; set; }
         public int addToCartCount { get; set; }
         public int ordersCount { get; set; }
@@ -113,7 +113,7 @@ namespace MarketplaceAnalytics.WB.NmReport
         public int cancelSumRub { get; set; }
         public int avgPriceRub { get; set; }
         public double avgOrdersCountPerDay { get; set; }
-        public Conversions conversions { get; set; }
+        public Conversions conversions { get; set; } = null!;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -121,22 +121,22 @@ namespace MarketplaceAnalytics.WB.NmReport
 
         [ForeignKey("Statistics")]
         public long statistics_id { get; set; }
-        public virtual Statistics Statistics { get; set; }
+        public virtual Statistics Statistics { get; set; } = null!;
     }
 
     public class NmModel
     {
-        public Data data { get; set; }
+        public Data data { get; set; } = null!;
         public bool error { get; set; }
-        public string errorText { get; set; }
-        public List<AdditionalError> additionalErrors { get; set; }
+        public string errorText { get; set; } = string.Empty;
+        public List<AdditionalError> additionalErrors { get; set; } = new();
     }
 
     [Table("wb_nm_selected_period")]
     public class SelectedPeriod
     {
-        public string begin { get; set; }
-        public string  end { get; set; }
+        public string begin { get; set; } = string.Empty;
+        public string  end { get; set; } = string.Empty;
         public int openCardCount { get; set; }
         public int addToCartCount { get; set; }
         public int ordersCount { get; set; }
@@ -147,7 +147,7 @@ namespace MarketplaceAnalytics.WB.NmReport
         public int cancelSumRub { get; set; }
         public int avgPriceRub { get; set; }
         public int avgOrdersCountPerDay { get; set; }
-        public Conversions conversions { get; set; }
+        public Conversions conversions { get; set; } = null!;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -155,15 +155,15 @@ namespace MarketplaceAnalytics.WB.NmReport
 
         [ForeignKey("Statistics")]
         public long statistics_id { get; set; }
-        public virtual Statistics Statistics { get; set; }
+        public virtual Statistics Statistics { get; set; } = null!;
     }
 
     [Table("wb_nm_statistics")]
     public class Statistics
     {
-        public SelectedPeriod selectedPeriod { get; set; }
-        public PreviousPeriod previousPeriod { get; set; }
-        public PeriodComparison periodComparison { get; set; }
+        public SelectedPeriod selectedPeriod { get; set; } = null!;
+        public PreviousPeriod previousPeriod { get; set; } = null!;
+        public PeriodComparison periodComparison { get; set; } = null!;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -171,7 +171,7 @@ namespace MarketplaceAnalytics.WB.NmReport
 
         [ForeignKey("Card")]
         public long card_id { get; set; }
-        public virtual CardModel Card { get; set; }
+        public virtual CardModel Card { get; set; } = null!;
     }
 
     [Table("wb_nm_stocks")]
@@ -186,14 +186,14 @@ namespace MarketplaceAnalytics.WB.NmReport
 
         [ForeignKey("Card")]
         public long card_id { get; set; }
-        public virtual CardModel Card { get; set; }
+        public virtual CardModel Card { get; set; } = null!;
     }
 
     [Table("wb_nm_tags")]
     public class Tag
     {
         public int id { get; set; }
-        public string name { get; set; }
+        public string name { get; set; } = string.Empty;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -201,6 +201,6 @@ namespace MarketplaceAnalytics.WB.NmReport
 
         [ForeignKey("Card")]
         public long card_id { get; set; }
-        public virtual CardModel Card { get; set; }
+        public virtual CardModel Card { get; set; } = null!;
     }
 }

@@ -2,15 +2,15 @@
 
 public class Result
 {
-    public string code { get; set; }
-    public string status { get; set; }
-    public string error { get; set; }
-    public string file { get; set; }
-    public string report_type { get; set; }
+    public string code { get; set; } = string.Empty;
+    public string status { get; set; } = string.Empty;
+    public string error { get; set; } = string.Empty;
+    public string file { get; set; } = string.Empty;
+    public string report_type { get; set; } = string.Empty;
     public DateTime created_at { get; set; }
 }
 
 public class ReportResponseModel
 {
-    public Result result { get; set; }
+    public Result result { get; set; } = null!;
 }

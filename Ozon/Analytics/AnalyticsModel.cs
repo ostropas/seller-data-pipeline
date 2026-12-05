@@ -15,9 +15,9 @@ namespace MarketplaceAnalytics.Ozon.Analytics
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
 
         public long id { get; set; }
-        public string ozon_id { get; set; }
-        public string ozon_name { get; set; }
-        public string ozon_date { get; set; }
+        public string ozon_id { get; set; } = string.Empty;
+        public string ozon_name { get; set; } = string.Empty;
+        public string ozon_date { get; set; } = string.Empty;
 
         public float hits_view_search { get; set; }
         public float hits_view_pdp { get; set; }
@@ -44,15 +44,15 @@ namespace MarketplaceAnalytics.Ozon.Analytics
         public float adv_sum_all { get; set; } = -1;
         public float postings { get; set; } = -1;
         public float postings_premium { get; set; } = -1;
-        public string store_id { get; set; }
+        public string store_id { get; set; } = string.Empty;
     }
 
 
     public class AnalyticsRequestModel
     {
-        public string date_from { get; set; }
-        public string date_to { get; set; }
-        public List<string> metrics { get; set; }
+        public string date_from { get; set; } = string.Empty;
+        public string date_to { get; set; } = string.Empty;
+        public List<string> metrics { get; set; } = new();
         public List<string> dimension { get; set; } = new List<string> { "sku", "day" };
         public int limit { get; set; }
         public int offset { get; set; }
@@ -61,23 +61,23 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
     internal class AnalyticsResponseModel
     {
-        public AnalyticsResponseItemModel result { get; set; }
+        public AnalyticsResponseItemModel result { get; set; } = null!;
     }
 
     internal class AnalyticsResponseItemModel
     {
-        public List<AnalyticsResponseItemDataModel> data { get; set; }
+        public List<AnalyticsResponseItemDataModel> data { get; set; } = new();
     }
 
     public class AnalyticsResponseItemDataModel
     {
-        public List<AnalyticsResponseItemDimensionModel> dimensions { get; set; }
-        public List<float> metrics { get; set; }
+        public List<AnalyticsResponseItemDimensionModel> dimensions { get; set; } = new();
+        public List<float> metrics { get; set; } = new();
     }
 
     public class AnalyticsResponseItemDimensionModel
     {
-        public string id { get; set; }
-        public string name { get; set; }
+        public string id { get; set; } = string.Empty;
+        public string name { get; set; } = string.Empty;
     }
 }

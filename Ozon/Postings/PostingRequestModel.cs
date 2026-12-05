@@ -3,7 +3,7 @@
 [Serializable]
 public class PostingCreateRequestModel
 {
-    public Filter filter { get; set; }
+    public Filter filter { get; set; } = null!;
 
     public static PostingCreateRequestModel CreateRequestModel(DateTime start, DateTime end)
     {
@@ -23,7 +23,7 @@ public class PostingCreateRequestModel
 [Serializable]
 public class Filter
 {
-    public string processed_at_from { get; set; }
-    public string processed_at_to { get; set; }
-    public List<string> delivery_schema { get; set; }
+    public string processed_at_from { get; set; } = string.Empty;
+    public string processed_at_to { get; set; } = string.Empty;
+    public List<string> delivery_schema { get; set; } = new();
 }

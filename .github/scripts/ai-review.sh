@@ -7,7 +7,8 @@
 # review, and reports which earlier problems were fixed. The comment is updated in place.
 #
 # Required env: GEMINI_API_KEY, GH_TOKEN, REPO (owner/name), PR_NUMBER, BASE_REF, HEAD_SHA
-# Optional env: GEMINI_MODEL, AI_REVIEW_BLOCKING ("true" fails the check on "changes required"),
+# Optional env: GEMINI_MODEL, GEMINI_FALLBACK_MODELS, GEMINI_RETRY_DELAYS, GEMINI_TIMEOUT,
+#               AI_REVIEW_BLOCKING ("true" fails the check on "changes required"),
 #               MAX_DIFF_BYTES, WORK_DIR
 set -euo pipefail
 
@@ -21,6 +22,11 @@ fi
 GEMINI_MODEL="${GEMINI_MODEL:-gemini-4-hydrogen}"
 AI_REVIEW_BLOCKING="${AI_REVIEW_BLOCKING:-false}"
 MAX_DIFF_BYTES="${MAX_DIFF_BYTES:-60000}"
+# Space- or comma-separated models to try, in order, when the main model keeps failing.
+GEMINI_FALLBACK_MODELS="${GEMINI_FALLBACK_MODELS:-}"
+# Pauses in seconds between retries of one model (about 3.5 minutes in all by default).
+GEMINI_RETRY_DELAYS="${GEMINI_RETRY_DELAYS:-10 20 40 80 60}"
+GEMINI_TIMEOUT="${GEMINI_TIMEOUT:-180}"
 WORK_DIR="${WORK_DIR:-$(mktemp -d)}"
 MARKER="<!-- ai-review -->"
 BOT_LOGIN="github-actions[bot]"
@@ -150,17 +156,56 @@ jq -n \
     }
   }' > "$WORK_DIR/payload.json"
 
-HTTP_STATUS=$(curl -sS -o "$WORK_DIR/response.json" -w '%{http_code}' -X POST \
-  "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" \
-  -H "x-goog-api-key: ${GEMINI_API_KEY}" \
-  -H "Content-Type: application/json" \
-  --data-binary "@$WORK_DIR/payload.json") || HTTP_STATUS="000"
+call_gemini() { # model -> prints HTTP status, body in response.json
+  local status
+  : > "$WORK_DIR/response.json"
+  status=$(curl -sS --max-time "$GEMINI_TIMEOUT" -o "$WORK_DIR/response.json" -w '%{http_code}' -X POST \
+    "https://generativelanguage.googleapis.com/v1beta/models/$1:generateContent" \
+    -H "x-goog-api-key: ${GEMINI_API_KEY}" \
+    -H "Content-Type: application/json" \
+    --data-binary "@$WORK_DIR/payload.json") || status="000"
+  printf '%s' "$status"
+}
 
-if [ "$HTTP_STATUS" != "200" ]; then
-  MESSAGE=$(jq -r '.error.message // empty' "$WORK_DIR/response.json" 2>/dev/null || true)
-  warn "Gemini API returned HTTP ${HTTP_STATUS} for model ${GEMINI_MODEL}: ${MESSAGE:-no error message}. Skipping AI review."
+error_message() { jq -r '.error.message // empty' "$WORK_DIR/response.json" 2>/dev/null || true; }
+
+# Seconds the API asks us to wait (429 responses carry RetryInfo, e.g. "27s"), or empty.
+server_retry_delay() {
+  jq -r '[.error.details[]? | select((."@type" // "") | endswith("RetryInfo")) | .retryDelay][0] // empty' \
+    "$WORK_DIR/response.json" 2>/dev/null | grep -oE '^[0-9]+' || true
+}
+
+# 429 (rate limit / quota), 5xx (overloaded, "high demand") and 000 (network error, timeout)
+# are usually temporary: retry with growing pauses. Other errors (400, 403, 404) are not.
+is_transient() { case "$1" in 000|429|500|502|503|504) return 0;; *) return 1;; esac; }
+
+read -r -a RETRY_DELAYS <<< "$GEMINI_RETRY_DELAYS"
+IFS=', ' read -r -a MODELS <<< "${GEMINI_MODEL} ${GEMINI_FALLBACK_MODELS}"
+HTTP_STATUS="000"
+USED_MODEL=""
+for model in "${MODELS[@]}"; do
+  [ -n "$model" ] || continue
+  attempt=0
+  while :; do
+    HTTP_STATUS=$(call_gemini "$model")
+    [ "$HTTP_STATUS" = "200" ] && { USED_MODEL="$model"; break 2; }
+    is_transient "$HTTP_STATUS" || break
+    [ "$attempt" -lt "${#RETRY_DELAYS[@]}" ] || break
+    delay="${RETRY_DELAYS[$attempt]}"
+    hinted=$(server_retry_delay)
+    if [ -n "$hinted" ] && [ "$hinted" -gt "$delay" ]; then delay=$(( hinted < 300 ? hinted : 300 )); fi
+    attempt=$((attempt + 1))
+    echo "Gemini ${model} returned HTTP ${HTTP_STATUS} ($(error_message)). Retry ${attempt}/${#RETRY_DELAYS[@]} in ${delay}s."
+    sleep "$delay"
+  done
+  warn "Gemini API returned HTTP ${HTTP_STATUS} for model ${model}: $(error_message || true)"
+done
+
+if [ -z "$USED_MODEL" ]; then
+  warn "No Gemini model answered (tried: ${MODELS[*]}). Skipping AI review; re-run the job later."
   exit 0
 fi
+GEMINI_MODEL="$USED_MODEL"
 
 # Join all text parts, skipping "thought" parts, and strip a ```json fence if the model added one.
 jq -r '[.candidates[0].content.parts[]? | select(.thought != true) | .text // empty] | join("")' \

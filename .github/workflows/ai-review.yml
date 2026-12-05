@@ -17,6 +17,7 @@ concurrency:
 jobs:
   ai-review:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Skip PRs from forks where repository secrets are unavailable
     if: github.event.pull_request.head.repo.full_name == github.repository
 
@@ -31,6 +32,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           # Override with a repository variable when Google retires a model.
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          # Optional comma-separated models to try when the main one stays overloaded.
+          GEMINI_FALLBACK_MODELS: ${{ vars.GEMINI_FALLBACK_MODELS || '' }}
           # Set the repository variable to "true" to fail this check when the verdict is "changes required".
           AI_REVIEW_BLOCKING: ${{ vars.AI_REVIEW_BLOCKING || 'false' }}
           GH_TOKEN: ${{ github.token }}

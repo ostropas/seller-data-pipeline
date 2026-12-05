@@ -40,7 +40,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
 
             foreach (OrderModel order in orders)
             {
-                OrderModel foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
+                OrderModel? foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
                 if (foundItem == null)
                 {
                     newOrders.Add(order);
@@ -61,7 +61,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
             {
                 _additionalInfo.AddAdditionalInfo(order);
                 order.update_status_time = order.update_time;
-                OrderModel foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
+                OrderModel? foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
                 if (foundItem != null )
                 {
                     if (foundItem.state != order.state)

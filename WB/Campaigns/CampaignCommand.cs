@@ -23,7 +23,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
 
             foreach (CampaignResponse campaign in campaigns)
             {
-                CampaignInfoModel info = await _client.GetCampaingInfo(campaign, 1);
+                CampaignInfoModel? info = await _client.GetCampaingInfo(campaign, 1);
                 if (info == null) continue;
                 info.endTime = campaign.endTime;
                 info.createTime = campaign.createTime;

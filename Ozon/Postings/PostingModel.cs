@@ -39,5 +39,5 @@ public class PostingModel : IAdditionalModelInfo
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int id { get; set; }
     [CsvNoRead]
-    public string store_id { get; set; }
+    public string store_id { get; set; } = string.Empty;
 }

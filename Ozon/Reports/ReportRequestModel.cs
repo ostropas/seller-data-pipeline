@@ -2,5 +2,5 @@
 
 public class ReportRequestModel
 {
-    public string code { get; set; }
+    public string code { get; set; } = string.Empty;
 }

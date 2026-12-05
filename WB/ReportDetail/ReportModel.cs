@@ -34,7 +34,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
         public int? delivery_amount { get; set; }
         public int? return_amount { get; set; }
         public double? delivery_rub { get; set; }
-        public string gi_box_type_name { get; set; }
+        public string gi_box_type_name { get; set; } = string.Empty;
         public double? product_discount_for_report { get; set; }
         public double? supplier_promo { get; set; }
         public long? rid { get; set; }
@@ -70,6 +70,6 @@ namespace MarketplaceAnalytics.WB.ReportDetail
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }
-        public string store_id { get; set; }
+        public string store_id { get; set; } = string.Empty;
     }
 }

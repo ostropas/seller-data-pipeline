@@ -1,4 +1,5 @@
 ﻿using MarketplaceAnalytics.ApiClients.Wb;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,21 +13,30 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         private readonly WbContext _context;
         private readonly WbMPStatApiClient _client;
         private readonly IAdditionalInfo _additionalInfo;
+        private readonly MpStatSettings _settings;
+        private readonly ILogger<MpStatPricesCommand> _logger;
 
-        public MpStatPricesCommand(WbContext context, WbMPStatApiClient client, IAdditionalInfo additionalInfo)
+        public MpStatPricesCommand(WbContext context, WbMPStatApiClient client, IAdditionalInfo additionalInfo,
+            MpStatSettings settings, ILogger<MpStatPricesCommand> logger)
         {
             _context = context;
             _client = client;
             _additionalInfo = additionalInfo;
+            _settings = settings;
+            _logger = logger;
         }
 
         public async Task Execute()
         {
-            List<Task<List<MpStatPricesModel>>> tasks = new List<Task<List<MpStatPricesModel>>>
+            if (_settings.Sellers.Count == 0)
             {
-                _client.GetPrices("<seller-1>", 1),
-                _client.GetPrices("<seller-2>", 1)
-            };
+                _logger.LogWarning("WbSettings:MpStatSellers is empty; skipping MPStats prices");
+                return;
+            }
+
+            List<Task<List<MpStatPricesModel>>> tasks = _settings.Sellers
+                .Select(seller => _client.GetPrices(seller, 1))
+                .ToList();
 
             await Task.WhenAll(tasks);
 

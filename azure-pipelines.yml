@@ -22,7 +22,7 @@ steps:
 - task: CopyFilesOverSSH@0
   inputs:
     sshEndpoint: 'deploy-ssh'
-    sourceFolder: '$(workingDirectory)/bin/Release/net7.0'
+    sourceFolder: '$(workingDirectory)/bin/Release/net10.0'
     contents: '**'
     targetFolder: '/opt/marketplace-ingest/'
     cleanTargetFolder: true

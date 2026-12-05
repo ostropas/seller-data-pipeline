@@ -46,7 +46,7 @@ namespace MarketplaceAnalytics
             _logFileWriter = logFileWriter;
         }
 
-        public IDisposable BeginScope<TState>(TState state)
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull
         {
             return null;
         }
@@ -61,8 +61,8 @@ namespace MarketplaceAnalytics
             LogLevel logLevel,
             EventId eventId,
             TState state,
-            Exception exception,
-            Func<TState, Exception, string> formatter)
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
         {
             // Ensure that only information level and higher logs are recorded
             if (!IsEnabled(logLevel))

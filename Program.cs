@@ -41,7 +41,7 @@ partial class Program
         startup.ConfigureServices(services);
         IServiceProvider serviceProvider = services.BuildServiceProvider();
 
-        var service = serviceProvider.GetService<ICommandsExecutor>();
+        var service = serviceProvider.GetRequiredService<ICommandsExecutor>();
         await service.ExecuteCommands(filter);
     }
 
@@ -67,6 +67,15 @@ partial class Program
         {
             string? mpStat = Configuration["WbSettings:MpStatApiKey"];
             return mpStat != null;
+        }
+
+        private List<string> ReadMpStatSellers()
+        {
+            return Configuration.GetSection("WbSettings:MpStatSellers").GetChildren()
+                .Select(seller => seller.Value)
+                .OfType<string>()
+                .Where(seller => !string.IsNullOrWhiteSpace(seller))
+                .ToList();
         }
 
         private bool SuppliersExist()
@@ -219,6 +228,7 @@ partial class Program
 
                 if (MpStatExist())
                 {
+                    services.AddSingleton(new MpStatSettings(ReadMpStatSellers()));
                     services.AddTransient<ICommand, MpStatPricesCommand>();
                 }
 

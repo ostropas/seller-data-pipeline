@@ -11,7 +11,7 @@ namespace MarketplaceAnalytics.ApiClients.Wb
 
         public async Task<List<MpStatPricesModel>> GetPrices(string path, int daysOffset)
         {
-            MpStatPricesResponse res = await GetRequest<MpStatPricesResponse>("api/wb/get/seller", query =>
+            MpStatPricesResponse? res = await GetRequest<MpStatPricesResponse>("api/wb/get/seller", query =>
             {
                 DateTime date = DateTime.UtcNow.Date;
                 date = date.AddDays(-daysOffset);

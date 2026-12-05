@@ -13,17 +13,17 @@ namespace MarketplaceAnalytics.Ozon.Delivery
     public class BaseProduct<TDelivery>
     {
         public int sku { get; set; }
-        public string name { get; set; }
+        public string name { get; set; } = string.Empty;
         public int quantity { get; set; }
-        public string offer_id { get; set; }
-        public string price { get; set; }
-        public string currency_code { get; set; }
+        public string offer_id { get; set; } = string.Empty;
+        public string price { get; set; } = string.Empty;
+        public string currency_code { get; set; } = string.Empty;
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
         [ForeignKey("Delivery")]
         public long delivery_id { get; set; }
-        public virtual TDelivery Delivery { get; set; }
+        public virtual TDelivery Delivery { get; set; } = default!;
     }
 
     [Table("ozon_products")]
@@ -34,7 +34,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
     public class BaseDeliveryModel<T>
     {
-        public List<T> result { get; set; }
+        public List<T> result { get; set; } = new();
     }
 
     public class DeliveryModel : BaseDeliveryModel<DeliveryItemModel> {}
@@ -43,18 +43,18 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
     public class BaseAnalyticsData<TDelivery>
     {
-        public string region { get; set; }
-        public string city { get; set; }
-        public string delivery_type { get; set; }
+        public string region { get; set; } = string.Empty;
+        public string city { get; set; } = string.Empty;
+        public string delivery_type { get; set; } = string.Empty;
         public bool is_premium { get; set; }
-        public string payment_type_group_name { get; set; }
+        public string payment_type_group_name { get; set; } = string.Empty;
         public long warehouse_id { get; set; }
-        public string warehouse_name { get; set; }
+        public string warehouse_name { get; set; } = string.Empty;
         public bool is_legal { get; set; }
 
         [ForeignKey("Delivery")]
         public long delivery_id { get; set; }
-        public virtual TDelivery Delivery { get; set; }
+        public virtual TDelivery Delivery { get; set; } = default!;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -63,14 +63,14 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
     public class BaseFinancialData<TDelivery, TFinacialProduct>
     {
-        public List<TFinacialProduct> products { get; set; }
+        public List<TFinacialProduct> products { get; set; } = new();
 
         public string? cluster_from { get; set; }
         public string? cluster_to { get; set; }
 
         [ForeignKey("Delivery")]
         public long delivery_id { get; set; }
-        public virtual TDelivery Delivery { get; set; }
+        public virtual TDelivery Delivery { get; set; } = default!;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -83,18 +83,18 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         public long commission_percent { get; set; }
         public double payout { get; set; }
         public long  product_id { get; set; }
-        public string currency_code { get; set; }
+        public string currency_code { get; set; } = string.Empty;
         public double old_price { get; set; }
         public double price { get; set; }
         public double total_discount_value { get; set; }
         public double total_discount_percent { get; set; }
         public long quantity { get; set; }
-        public string client_price { get; set; }
+        public string client_price { get; set; } = string.Empty;
 
 
         [ForeignKey("FinancialData")]
         public long financialData_id { get; set; }
-        public virtual TFinancialData FinancialData { get; set; }
+        public virtual TFinancialData FinancialData { get; set; } = default!;
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -121,21 +121,21 @@ namespace MarketplaceAnalytics.Ozon.Delivery
     public class BaseDeliveryItemModel<TProduct, TAnalytics, TFinancial> : IAdditionalModelInfo
     {
         public ulong order_id { get; set; }
-        public string order_number { get; set; }
-        public string posting_number { get; set; }
-        public string status { get; set; }
+        public string order_number { get; set; } = string.Empty;
+        public string posting_number { get; set; } = string.Empty;
+        public string status { get; set; } = string.Empty;
         public int cancel_reason_id { get; set; }
         public DateTime created_at { get; set; }
         public DateTime in_process_at { get; set; }
-        public List<TProduct> products { get; set; }
-        public TAnalytics analytics_data { get; set; }
-        public TFinancial financial_data { get; set; }
+        public List<TProduct> products { get; set; } = new();
+        public TAnalytics analytics_data { get; set; } = default!;
+        public TFinancial financial_data { get; set; } = default!;
 
         public DateTime update_time { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
-        public string store_id { get; set; }
+        public string store_id { get; set; } = string.Empty;
     }
 
     public class DeliveryItemModel : BaseDeliveryItemModel<Product, AnalyticsData, FinancialData>{}

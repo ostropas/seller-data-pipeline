@@ -14,7 +14,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public DateTime createTime { get; set; }
         public DateTime changeTime { get; set; }
         public DateTime startTime { get; set; }
-        public string name { get; set; }
+        public string name { get; set; } = string.Empty;
         public int dailyBudget { get; set; }
         public long advertId { get; set; }
         public int status { get; set; }
@@ -36,7 +36,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public double cr { get; set; }
         public int shks { get; set; }
         public int sum_price { get; set; }
-        public List<Nm> nm { get; set; }
+        public List<Nm> nm { get; set; } = new();
         public int appType { get; set; }
         public DateTime update_time { get; set; }
         [Key]
@@ -44,7 +44,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public long id { get; set; }
         [ForeignKey("Day")]
         public long day_id { get; set; }
-        public virtual Day Day { get; set; }
+        public virtual Day Day { get; set; } = null!;
     }
 
     [Table("wb_campaigns_booster_stat")]
@@ -59,7 +59,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public long id { get; set; }
         [ForeignKey("Campaign")]
         public long campaign_id { get; set; }
-        public virtual CampaignInfoModel Campaign { get; set; }
+        public virtual CampaignInfoModel Campaign { get; set; } = null!;
     }
 
     [Table("wb_campaigns_day")]
@@ -78,14 +78,14 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public double cr { get; set; }
         public int shks { get; set; }
         public int sum_price { get; set; }
-        public List<App> apps { get; set; }
+        public List<App> apps { get; set; } = new();
         public DateTime update_time { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
         [ForeignKey("Campaign")]
         public long campaign_id { get; set; }
-        public virtual CampaignInfoModel Campaign { get; set; }
+        public virtual CampaignInfoModel Campaign { get; set; } = null!;
     }
 
     [Table("wb_campaigns_nm")]
@@ -103,7 +103,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public double cr { get; set; }
         public int shks { get; set; }
         public int sum_price { get; set; }
-        public string name { get; set; }
+        public string name { get; set; } = string.Empty;
         public int nmId { get; set; }
         public DateTime update_time { get; set; }
         [Key]
@@ -112,7 +112,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
 
         [ForeignKey("App")]
         public long app_id { get; set; }
-        public virtual App App { get; set; }
+        public virtual App App { get; set; } = null!;
     }
 
     [Table("wb_campaigns")]
@@ -132,8 +132,8 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public double cr { get; set; }
         public int shks { get; set; }
         public int sum_price { get; set; }
-        public List<Day> days { get; set; }
-        public List<BoosterStat> boosterStats { get; set; }
+        public List<Day> days { get; set; } = new();
+        public List<BoosterStat> boosterStats { get; set; } = new();
         public int advertId { get; set; }
         public bool detailed { get; set; }
         public DateTime update_time { get; set; }
@@ -146,11 +146,11 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public DateTime createTime { get; set; }
         public DateTime changeTime { get; set; }
         public DateTime startTime { get; set; }
-        public string name { get; set; }
+        public string name { get; set; } = string.Empty;
         public int dailyBudget { get; set; }
         public int status { get; set; }
         public int type { get; set; }
-        public string store_id { get; set; }
+        public string store_id { get; set; } = string.Empty;
     }
 
 }

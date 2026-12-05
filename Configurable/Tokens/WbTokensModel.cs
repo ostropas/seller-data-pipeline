@@ -13,8 +13,8 @@ namespace MarketplaceAnalytics.Configurable.Tokens
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }
-        public string AuthKey { get; set; }
-        public string Name { get; set; }
-        public string GroupName { get; set; }
+        public string AuthKey { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string GroupName { get; set; } = string.Empty;
     }
 }

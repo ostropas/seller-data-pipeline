@@ -25,7 +25,24 @@ namespace MarketplaceAnalytics.ApiClients
             _logger = logger;
         }
 
-        protected async Task<T> GetRequest<T>(string url, Action<NameValueCollection> opt = null)
+        private async Task<HttpResponseMessage> SendWithRetries(Func<Task<HttpResponseMessage>> send)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                HttpResponseMessage response = await send();
+                if (response.IsSuccessStatusCode || attempt >= _requestTries)
+                {
+                    return response;
+                }
+
+                string errorData = await response.Content.ReadAsStringAsync();
+                _logger.LogWarning($"Request error: {errorData}");
+                response.Dispose();
+                await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
+            }
+        }
+
+        protected async Task<T?> GetRequest<T>(string url, Action<NameValueCollection>? opt = null)
         {
             UriBuilder uriBuilder = new UriBuilder();
             uriBuilder.Path = url;
@@ -38,20 +55,7 @@ namespace MarketplaceAnalytics.ApiClients
 
             string pathAndQuery = uriBuilder.Uri.PathAndQuery;
 
-            int numberOfTry = 0;
-            HttpResponseMessage response = null;
-
-            while (response is not { IsSuccessStatusCode: true } && numberOfTry++ < _requestTries)
-            {
-                response = await _httpClient.GetAsync(pathAndQuery);
-                if (!response.IsSuccessStatusCode)
-                {
-                    string errorData = await response.Content.ReadAsStringAsync();
-                    _logger.LogWarning($"Request error: {errorData}");
-                    await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
-                }
-            }
-
+            using HttpResponseMessage response = await SendWithRetries(() => _httpClient.GetAsync(pathAndQuery));
 
             string data = await response.Content.ReadAsStringAsync();
 
@@ -67,8 +71,7 @@ namespace MarketplaceAnalytics.ApiClients
 
             try
             {
-                T res = JsonConvert.DeserializeObject<T>(data);
-                return res;
+                return JsonConvert.DeserializeObject<T>(data);
             }
             catch (Exception e)
             {
@@ -78,27 +81,19 @@ namespace MarketplaceAnalytics.ApiClients
         }
 
 
-        protected async Task<TResponse> PostRequest<TResponse>(string url, object request)
+        protected async Task<TResponse?> PostRequest<TResponse>(string url, object? request)
         {
-            JsonContent jsonContent = null;
             if (request != null)
             {
-                jsonContent = JsonContent.Create(request);
-                _logger.LogInformation("Json data {0}", jsonContent.Value);
+                _logger.LogInformation("Json data {0}", request);
             }
-            int numberOfTry = 0;
-            HttpResponseMessage response = null;
 
-            while (response is not { IsSuccessStatusCode: true } && numberOfTry++ < _requestTries)
+            // HttpClient disposes request content after sending, so each attempt needs a fresh instance.
+            using HttpResponseMessage response = await SendWithRetries(async () =>
             {
-                response = await _httpClient.PostAsync(url, jsonContent);
-                if (!response.IsSuccessStatusCode)
-                {
-                    string errorData = await response.Content.ReadAsStringAsync();
-                    _logger.LogWarning($"Request error: {errorData}");
-                    await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
-                }
-            }
+                using JsonContent? content = request != null ? JsonContent.Create(request) : null;
+                return await _httpClient.PostAsync(url, content);
+            });
 
             string data = await response.Content.ReadAsStringAsync();
 
@@ -114,8 +109,7 @@ namespace MarketplaceAnalytics.ApiClients
 
             try
             {
-                TResponse res = JsonConvert.DeserializeObject<TResponse>(data);
-                return res;
+                return JsonConvert.DeserializeObject<TResponse>(data);
             }
             catch (Exception e)
             {

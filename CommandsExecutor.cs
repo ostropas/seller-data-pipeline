@@ -1,10 +1,17 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics;
 
+internal enum RunResult
+{
+    Succeeded,
+    CommandsFailed,
+}
+
 internal interface ICommandsExecutor
 {
-    Task ExecuteCommands(IReadOnlyCollection<string> groups);
+    Task<RunResult> ExecuteCommands(IReadOnlyCollection<string> groups, CancellationToken cancellationToken);
 }
 
 internal sealed class CommandsExecutor : ICommandsExecutor
@@ -18,27 +25,65 @@ internal sealed class CommandsExecutor : ICommandsExecutor
         _commands = commands;
     }
 
-    public async Task ExecuteCommands(IReadOnlyCollection<string> groups)
+    public async Task<RunResult> ExecuteCommands(IReadOnlyCollection<string> groups, CancellationToken cancellationToken)
     {
         List<ICommand> commands = SelectCommands(groups);
 
-        _logger.LogInformation("Start execute");
-
-        List<Task> tasks = commands
+        // Task.Run: several commands do synchronous database work before their first await,
+        // which would otherwise run the groups one after another.
+        GroupResult[] results = await Task.WhenAll(commands
             .GroupBy(command => command.GetGroup())
-            .Select(group => Task.Run(async () =>
-            {
-                foreach (ICommand command in group)
-                {
-                    _logger.LogInformation("{Command} start", command.GetType().Name);
-                    await command.Execute();
-                    _logger.LogInformation("{Command} completed", command.GetType().Name);
-                }
-            }))
-            .ToList();
+            .Select(group => Task.Run(() => RunGroup(group.ToList(), cancellationToken), cancellationToken)));
 
-        await Task.WhenAll(tasks);
-        _logger.LogInformation("Complete execute");
+        List<string> succeeded = results.SelectMany(result => result.Succeeded).ToList();
+        List<string> failed = results.SelectMany(result => result.Failed).ToList();
+        List<string> skipped = results.SelectMany(result => result.Skipped).ToList();
+
+        if (failed.Count == 0)
+        {
+            _logger.LogInformation("Run finished: {SucceededCount} commands succeeded", succeeded.Count);
+            return RunResult.Succeeded;
+        }
+
+        _logger.LogError(
+            "Run finished with failures: {SucceededCount} succeeded, failed: {Failed}, skipped: {Skipped}",
+            succeeded.Count, string.Join(", ", failed), skipped.Count == 0 ? "none" : string.Join(", ", skipped));
+        return RunResult.CommandsFailed;
+    }
+
+    private async Task<GroupResult> RunGroup(List<ICommand> commands, CancellationToken cancellationToken)
+    {
+        GroupResult result = new();
+        foreach (ICommand command in commands)
+        {
+            string name = command.GetType().Name;
+            if (result.Failed.Count > 0)
+            {
+                result.Skipped.Add(name);
+                continue;
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            _logger.LogInformation("{Command} started", name);
+            long started = Stopwatch.GetTimestamp();
+            try
+            {
+                await command.Execute(cancellationToken);
+                result.Succeeded.Add(name);
+                _logger.LogInformation("{Command} completed in {Elapsed}", name, Stopwatch.GetElapsedTime(started));
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                result.Failed.Add(name);
+                _logger.LogError(e, "{Command} failed after {Elapsed}", name, Stopwatch.GetElapsedTime(started));
+            }
+        }
+
+        return result;
     }
 
     private List<ICommand> SelectCommands(IReadOnlyCollection<string> groups)
@@ -59,5 +104,12 @@ internal sealed class CommandsExecutor : ICommandsExecutor
         }
 
         return commands.Where(command => groups.Contains(command.GetGroup())).ToList();
+    }
+
+    private sealed class GroupResult
+    {
+        public List<string> Succeeded { get; } = [];
+        public List<string> Failed { get; } = [];
+        public List<string> Skipped { get; } = [];
     }
 }

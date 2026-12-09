@@ -9,12 +9,12 @@ public class PostingCommand: OzonBaseCommand, ICommand
     {
     }
 
-    public async Task Execute()
+    public async Task Execute(CancellationToken cancellationToken)
     {
         string getReport = "";
         if (File.Exists("report.csv"))
         {
-            getReport = await File.ReadAllTextAsync("report.csv");
+            getReport = await File.ReadAllTextAsync("report.csv", cancellationToken);
         }
         else
         {
@@ -46,8 +46,8 @@ public class PostingCommand: OzonBaseCommand, ICommand
         } 
         
         _additionalInfo.AddAdditionalInfo(res);
-        await _ozonContext.OzonPostings.AddRangeAsync(res);
-        await _ozonContext.SaveChangesAsync();
+        await _ozonContext.OzonPostings.AddRangeAsync(res, cancellationToken);
+        await _ozonContext.SaveChangesAsync(cancellationToken);
         
     }
     

@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.Orders
             _additionalInfo = additionalInfo;
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             List<OrderModel> res = await _apiClient.GetOrders(60);
             if (res.Count == 0) return;
@@ -41,8 +41,8 @@ namespace MarketplaceAnalytics.WB.Orders
 
             _context.WbOrders.RemoveRange(toRemove);
             _additionalInfo.AddAdditionalInfo(toAdd);
-            await _context.WbOrders.AddRangeAsync(toAdd);
-            await _context.SaveChangesAsync();
+            await _context.WbOrders.AddRangeAsync(toAdd, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
         }
         public string GetGroup() => "WbOrder";
     }

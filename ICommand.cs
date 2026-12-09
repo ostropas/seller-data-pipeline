@@ -2,7 +2,7 @@
 {
     internal interface ICommand
     {
-        Task Execute();
+        Task Execute(CancellationToken cancellationToken);
         string GetGroup();
     }
 }

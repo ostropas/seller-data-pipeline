@@ -11,11 +11,13 @@ namespace MarketplaceAnalytics.Ozon.Orders
 {
     internal class OrderCommand : OzonBaseCommand, ICommand
     {
+        private const int MaxParallelItemRequests = 4;
+
         public OrderCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<OrderCommand> logger, IAdditionalInfo additionalInfo) : base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             OrderSupplyRequestModel orderRequestModel = new OrderSupplyRequestModel();
             orderRequestModel.page_size = 100;
@@ -25,6 +27,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
 
             int maxCount = 100;
             while (true && maxCount-- > 0) {
+                cancellationToken.ThrowIfCancellationRequested();
                 OrderSupplyResponseModel res = await _apiClient.GetOrders(orderRequestModel);
                 orders.AddRange(res.supply_orders);
                 if (res.total_supply_orders_count == orders.Count) break;
@@ -35,7 +38,6 @@ namespace MarketplaceAnalytics.Ozon.Orders
                 orderRequestModel.page++;
             }
 
-            List<Task> tasks = new List<Task>();
             List<OrderModel> newOrders = new List<OrderModel>();
 
             foreach (OrderModel order in orders)
@@ -47,14 +49,10 @@ namespace MarketplaceAnalytics.Ozon.Orders
                 }
             }
 
-            foreach (OrderModel order in newOrders)
-            {
-                tasks.Add(Task.Run(() => UpdateOrderItems(order)));
-                await Task.Delay(100);
-            }
-
-            await Task.WhenAll(tasks);
-
+            await Parallel.ForEachAsync(
+                newOrders,
+                new ParallelOptions { MaxDegreeOfParallelism = MaxParallelItemRequests, CancellationToken = cancellationToken },
+                async (order, token) => await UpdateOrderItems(order, token));
 
             List<OrderModel> ordersToDb = new List<OrderModel> ();
             foreach (OrderModel order in orders)
@@ -78,13 +76,13 @@ namespace MarketplaceAnalytics.Ozon.Orders
             }
             if (ordersToDb.Count > 0)
             {
-                await _ozonContext.OzonSupplyOrders.AddRangeAsync(ordersToDb);
+                await _ozonContext.OzonSupplyOrders.AddRangeAsync(ordersToDb, cancellationToken);
             }
-            await _ozonContext.SaveChangesAsync();
+            await _ozonContext.SaveChangesAsync(cancellationToken);
 
         }
 
-        async Task UpdateOrderItems(OrderModel order)
+        async Task UpdateOrderItems(OrderModel order, CancellationToken cancellationToken)
         {
             OrderSupplyItemRequestModel itemRequestModel = new OrderSupplyItemRequestModel();
             itemRequestModel.page_size = 100;
@@ -94,6 +92,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
             itemRequestModel.supply_order_id = order.supply_order_id;
             int maxCount = 100;
             while (true && maxCount-- > 0) {
+                cancellationToken.ThrowIfCancellationRequested();
                 OrderSupplyItemResponseModel res = await _apiClient.GetOrderItems(itemRequestModel);
                 order.items.AddRange(res.items);
 

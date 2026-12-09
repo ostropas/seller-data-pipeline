@@ -23,22 +23,33 @@ partial class Program
             _logger = logger;
         }
 
-        public async Task ExecuteCommands(IReadOnlyCollection<string> groups)
+        public async Task<RunResult> ExecuteCommands(IReadOnlyCollection<string> groups, CancellationToken cancellationToken)
         {
             if (groups.Count > 0)
             {
                 _logger.LogWarning("Multi-store mode collects stocks only; --groups is ignored");
             }
 
-            await StocksOzon(configurableContext.OzonTokens);
-            await StocksWb(configurableContext.WbTokens);
-            await configurableContext.SaveChangesAsync();
+            List<string> failedStores = [];
+            await StocksOzon(configurableContext.OzonTokens, failedStores, cancellationToken);
+            await StocksWb(configurableContext.WbTokens, failedStores, cancellationToken);
+            await configurableContext.SaveChangesAsync(cancellationToken);
+
+            if (failedStores.Count == 0)
+            {
+                _logger.LogInformation("Run finished: stocks collected for every store");
+                return RunResult.Succeeded;
+            }
+
+            _logger.LogError("Run finished with failures: stocks failed for {FailedStores}", string.Join(", ", failedStores));
+            return RunResult.CommandsFailed;
         }
 
-        private async Task StocksOzon(IEnumerable<OzonTokensModel> ozonTokensModel)
+        private async Task StocksOzon(IEnumerable<OzonTokensModel> ozonTokensModel, List<string> failedStores, CancellationToken cancellationToken)
         {
             foreach (OzonTokensModel token in ozonTokensModel)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
@@ -50,6 +61,7 @@ partial class Program
                     int maxCount = 100;
                     while (true && maxCount-- > 0)
                     {
+                        cancellationToken.ThrowIfCancellationRequested();
                         List<ConfigurableStockItemModel> res = (await apiClient.GetStocks(offset)).
                             Cast<ConfigurableStockItemModel>().ToList();
                         if (res.Count == 0)
@@ -62,19 +74,21 @@ partial class Program
                     }
                     additionalInfo.AddAdditionalInfo(items);
                     additionalInfo.AddAdditionalGroupInfo(items);
-                    await configurableContext.OzonStocks.AddRangeAsync(items);
+                    await configurableContext.OzonStocks.AddRangeAsync(items, cancellationToken);
                 }
-                catch (Exception e)
+                catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
                 {
-                    _logger.LogError(e.Message);    
+                    failedStores.Add($"Ozon {token.Name}");
+                    _logger.LogError(e, "Stocks failed for Ozon store {Store}", token.Name);
                 }
             }
         }
 
-        private async Task StocksWb(IEnumerable<WbTokensModel> wbTokensModels)
+        private async Task StocksWb(IEnumerable<WbTokensModel> wbTokensModels, List<string> failedStores, CancellationToken cancellationToken)
         {
             foreach (WbTokensModel token in wbTokensModels)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
@@ -82,11 +96,12 @@ partial class Program
                     var res = (await apiClient.GetStocks(1)).Cast<MarketplaceAnalytics.WB.Stocks.ConfigurableStockItemModel>();
                     additionalInfo.AddAdditionalInfo(res);
                     additionalInfo.AddAdditionalGroupInfo(res);
-                    await configurableContext.WbStocks.AddRangeAsync(res);
+                    await configurableContext.WbStocks.AddRangeAsync(res, cancellationToken);
                 }
-                catch (Exception e)
+                catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
                 {
-                    _logger.LogError(e.Message);    
+                    failedStores.Add($"Wildberries {token.Name}");
+                    _logger.LogError(e, "Stocks failed for Wildberries store {Store}", token.Name);
                 }
             }
         }

@@ -18,7 +18,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
             _additionalInfo = additionalInfo;
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             DateTime date = DateTime.UtcNow.Date;
             if (date.DayOfWeek != DayOfWeek.Tuesday) return;
@@ -28,6 +28,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
             long rrid = 0;
             while (true && maxCount-- > 0)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 List<ReportModel> res = await _apiClient.GetReports(rrid, 8);
                 if (res.Count == 0)
                 {
@@ -40,11 +41,11 @@ namespace MarketplaceAnalytics.WB.ReportDetail
 
                 reportModels.AddRange(res);
 
-                await Task.Delay(TimeSpan.FromSeconds(10));
+                await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
             }
 
-            await _context.WbReports.AddRangeAsync(reportModels);
-            await _context.SaveChangesAsync();
+            await _context.WbReports.AddRangeAsync(reportModels, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
         }
 
         public string GetGroup() => "WbReport";

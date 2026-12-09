@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
             base(ozonApiClient, ozonContext, logger, additionalInfo)
         { }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             int offset = 0;
             List<StockItemModel> items = new List<StockItemModel>();
@@ -25,6 +25,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 List<StockItemModel> res = await _apiClient.GetStocks(offset);
                 if (res.Count == 0)
                 {
@@ -43,8 +44,8 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 
             _additionalInfo.AddAdditionalInfo(items.Cast<IAdditionalModelInfo>());
 
-            await _ozonContext.AddRangeAsync(items);
-            await _ozonContext.SaveChangesAsync();
+            await _ozonContext.AddRangeAsync(items, cancellationToken);
+            await _ozonContext.SaveChangesAsync(cancellationToken);
         }
 
         public string GetGroup() => "OzonStock";

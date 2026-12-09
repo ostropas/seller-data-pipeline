@@ -16,14 +16,14 @@ namespace MarketplaceAnalytics.WB.Stocks
             _additionalInfo = additionalInfo;
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             List<StockModel> res = await _apiClient.GetStocks(1);
             if (res.Count == 0) return;
 
             _additionalInfo.AddAdditionalInfo(res);
-            await _context.WbStocks.AddRangeAsync(res);
-            await _context.SaveChangesAsync();
+            await _context.WbStocks.AddRangeAsync(res, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
         }
 
         public string GetGroup() => "WbStock";

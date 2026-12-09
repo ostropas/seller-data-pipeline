@@ -12,7 +12,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         {
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             int offset = 0;
             List<DailyDeliveryItemModel> items = new ();
@@ -20,6 +20,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var res = await _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(offset, 1);
                 if (res.Count == 0)
                 {
@@ -32,8 +33,8 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
             _additionalInfo.AddAdditionalInfo(items);
 
-            await _ozonContext.OzonDailyDeliveryItems.AddRangeAsync(items);
-            await _ozonContext.SaveChangesAsync();
+            await _ozonContext.OzonDailyDeliveryItems.AddRangeAsync(items, cancellationToken);
+            await _ozonContext.SaveChangesAsync(cancellationToken);
         }
 
         public string GetGroup() => "OzonDailyDelivery";

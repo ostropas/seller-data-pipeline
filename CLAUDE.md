@@ -7,7 +7,7 @@
 ## Commands
 
 - Build: `dotnet build` (solution `MarketplaceAnalytics.sln`; warnings are errors).
-- Test: there is no test project yet. When one exists, add or update a test with every behaviour change.
+- Test: `dotnet test` (xUnit v3 on Microsoft.Testing.Platform, set in `global.json`). Add or update a test with every behaviour change. Test names read as sentences: `Rejects_unknown_groups_before_running_anything`.
 - Local database: `docker compose up -d db` (PostgreSQL 17 on `localhost:5432`, user and password `marketplace`, databases `marketplace` and `configuration`).
 - Schema: `MARKETPLACE_DB_CONNECTION="Host=localhost;Database=marketplace;Username=marketplace;Password=marketplace" dotnet ef database update --context OzonContext` (likewise `WbContext`; `ConfigurableContext` against the `configuration` database).
 - Run: `dotnet run -- --config config.json --groups OzonStock,WbStock`. `--help` lists the options. In Docker: `docker compose run --rm app --groups OzonStock`.
@@ -26,7 +26,8 @@ Configuration comes from the file given with `--config` and environment variable
 | `Ozon/`, `WB/` | One folder per dataset: command, models; `OzonContext`, `WbContext` |
 | `Configurable/` | Multi-store mode: token tables and `ConfigurableContext` |
 | `Migrations/` | EF Core migrations, one folder per context |
-| `.github/` | `ai-review.yml`: Gemini review comment on pull requests |
+| `tests/MarketplaceAnalytics.Tests` | xUnit tests; excluded from the main project, which globs every `.cs` file below the root |
+| `.github/` | `ci.yml` (build, tests, Docker image) and `ai-review.yml` (Gemini review comment) |
 | `azure-pipelines.yml` | Legacy deploy: copies the build over SSH |
 
 ## Invariants
@@ -78,5 +79,5 @@ Never commit `config.json`, real tokens or connection strings with real password
 ## CI/CD
 
 - `ai-review.yml`, on pull requests: one AI review comment, updated per push; non-blocking unless `AI_REVIEW_BLOCKING` is set. Needs the `GEMINI_API_KEY` secret.
-- There is no build-and-test workflow yet.
+- `ci.yml`, on pull requests and pushes to `main`: restore, build and test in Release; build the Docker image and start it with `--help`; check `compose.yaml`.
 - `azure-pipelines.yml` builds and copies `bin/Release/net10.0` to the server over SSH. It triggers on `master`, while the default branch is `main`.

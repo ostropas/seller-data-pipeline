@@ -3,12 +3,16 @@ obj/
 .idea/
 .vs/
 logs/
+tests/
 
 # Contains secrets; mounted at run time instead
 config.json
 **/*.local.json
 .env
 *.csv
+
+# The image builds with the SDK of its base image
+global.json
 
 .git/
 .github/

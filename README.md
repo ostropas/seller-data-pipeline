@@ -39,7 +39,7 @@ flowchart LR
     WB --> DB
 ```
 
-- **Commands** (`ICommand`): one per dataset. Each command has a group name; groups run in parallel, commands inside a group run one after another.
+- **Commands** (`ICommand`): one per dataset. Each command has a group name; groups run in parallel, commands inside a group run one after another. A failed command is logged with its exception and skips the rest of its group; the other groups finish, and the run ends with a summary of what succeeded, failed and was skipped.
 - **API clients** wrap the marketplace HTTP APIs with typed `HttpClient`s, paging and retries.
 - **Persistence**: EF Core with Npgsql and snake_case naming; three contexts (`OzonContext`, `WbContext`, `ConfigurableContext`), each with its own migrations.
 
@@ -126,6 +126,17 @@ The old positional form `MarketplaceAnalytics config.json "OzonStock;WbStock"` s
 
 The app runs once and exits, so in production it is started by a scheduler (cron or a CI/CD agent). Every build writes to PostgreSQL.
 
+Exit codes, for the scheduler:
+
+| Code | Meaning |
+|---|---|
+| 0 | Every command succeeded |
+| 1 | At least one command failed (or, in multi-store mode, at least one store) |
+| 2 | Invalid command line or configuration; nothing ran |
+| 130 | Cancelled with Ctrl+C or SIGTERM |
+
+On Ctrl+C or SIGTERM the commands get 5 seconds to stop at the next page or database call; after that the process exits anyway. This is shorter than the 10 seconds `docker stop` waits before it kills the container, so a stopped container still exits with 130. Data already saved stays; a command interrupted before `SaveChanges` writes nothing.
+
 ### Run in Docker
 
 ```bash
@@ -163,6 +174,7 @@ This is the original production code, being improved step by step:
 - [x] Upgrade to .NET 10 LTS, warning-free build with nullable reference types enforced
 - [x] Generic Host, typed options (`IOptions<T>`) validated on start, named command-line options
 - [x] One database for every build (no in-memory database in Debug), Dockerfile and Docker Compose setup
+- [x] Exit codes for the scheduler, failures isolated per command group, cancellation on Ctrl+C and SIGTERM
 - [ ] HTTP resilience with `Microsoft.Extensions.Http.Resilience` (backoff, rate limits) instead of the hand-written retry loop
 - [ ] Exceptions instead of `null` for failed API calls, and structured logging
 - [ ] Idempotent loads (upserts) and removal of the per-row lookups in some commands

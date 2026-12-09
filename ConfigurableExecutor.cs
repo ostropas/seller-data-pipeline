@@ -23,8 +23,13 @@ partial class Program
             _logger = logger;
         }
 
-        public async Task ExecuteCommands(List<string> filter)
+        public async Task ExecuteCommands(IReadOnlyCollection<string> groups)
         {
+            if (groups.Count > 0)
+            {
+                _logger.LogWarning("Multi-store mode collects stocks only; --groups is ignored");
+            }
+
             await StocksOzon(configurableContext.OzonTokens);
             await StocksWb(configurableContext.WbTokens);
             await configurableContext.SaveChangesAsync();

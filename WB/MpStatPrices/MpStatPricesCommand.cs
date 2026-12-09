@@ -27,7 +27,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
             _logger = logger;
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             List<string> sellers = _options.Sellers
                 .Where(seller => !string.IsNullOrWhiteSpace(seller))
@@ -50,8 +50,8 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
                 if (item.Result.Count == 0) continue;
 
                 _additionalInfo.AddAdditionalInfo(item.Result);
-                await _context.WbMpStatPrices.AddRangeAsync(item.Result);
-                await _context.SaveChangesAsync();
+                await _context.WbMpStatPrices.AddRangeAsync(item.Result, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
             }
         }
 

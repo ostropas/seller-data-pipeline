@@ -20,7 +20,7 @@ Configuration comes from the file given with `--config` and environment variable
 |---|---|
 | `Program.cs` | Entry point: command line, host, options validation |
 | `ServiceRegistration.cs` | Registers commands, API clients and `DbContext`s for the sections present in the configuration |
-| `CommandsExecutor.cs` | Runs the selected command groups: groups in parallel, commands inside a group in order |
+| `CommandsExecutor.cs` | Runs the selected command groups: groups in parallel, commands inside a group in order; isolates failures and logs the summary |
 | `ConfigurableExecutor.cs` | Multi-store mode: stocks for every store from the token tables |
 | `ApiClients/` | Typed `HttpClient` wrappers for Ozon, Wildberries and MPStats |
 | `Ozon/`, `WB/` | One folder per dataset: command, models; `OzonContext`, `WbContext` |

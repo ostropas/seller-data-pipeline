@@ -7,7 +7,13 @@ using Microsoft.Extensions.Options;
 
 partial class Program
 {
-    private const int ExitUsageError = 2;
+    internal const int ExitSucceeded = 0;
+    internal const int ExitFailed = 1;
+    internal const int ExitUsageError = 2;
+    internal const int ExitCancelled = 130;
+
+    // Shorter than the 10 seconds docker stop waits before SIGKILL, so a stopped container still exits with 130.
+    private static readonly TimeSpan StopGracePeriod = TimeSpan.FromSeconds(5);
 
     public static async Task<int> Main(string[] args)
     {
@@ -22,7 +28,7 @@ partial class Program
             if (commandLine.ShowHelp)
             {
                 Console.WriteLine(CommandLineOptions.Usage);
-                return 0;
+                return ExitSucceeded;
             }
 
             configPath = commandLine.ResolveConfigPath();
@@ -41,31 +47,62 @@ partial class Program
         {
             if (commandLine.IsLegacyForm)
             {
-                host.Services.GetRequiredService<ILogger<Program>>().LogWarning(
-                    "Positional arguments are deprecated; run with {Arguments} instead",
-                    commandLine.ToNamedForm());
+                host.Services.GetRequiredService<ILogger<Program>>().LogWarning("Positional arguments are deprecated; run with {Arguments} instead", commandLine.ToNamedForm());
             }
 
-            // The host is not started: commands do not observe cancellation yet, and the console
-            // lifetime would swallow Ctrl+C until they finish. Options are validated here instead.
             if (!TryValidateOptions(host.Services, configPath))
             {
                 return ExitUsageError;
             }
 
-            await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
-            ICommandsExecutor executor = scope.ServiceProvider.GetRequiredService<ICommandsExecutor>();
-            try
-            {
-                await executor.ExecuteCommands(commandLine.Groups);
-            }
-            catch (UsageException e)
-            {
-                return ReportUsageError(e.Message);
-            }
+            return await RunAsync(host, commandLine.Groups, StopGracePeriod);
         }
+    }
 
-        return 0;
+    internal static async Task<int> RunAsync(IHost host, IReadOnlyCollection<string> groups, TimeSpan gracePeriod)
+    {
+        ILogger logger = host.Services.GetRequiredService<ILogger<Program>>();
+        CancellationToken stopping = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
+        AsyncServiceScope scope = host.Services.CreateAsyncScope();
+        Task<RunResult>? run = null;
+        try
+        {
+            // Ctrl+C and SIGTERM stop the host, which cancels ApplicationStopping.
+            await host.StartAsync();
+            ICommandsExecutor executor = scope.ServiceProvider.GetRequiredService<ICommandsExecutor>();
+            // On the thread pool: an executor may block on synchronous database work before its first await.
+            run = Task.Run(() => executor.ExecuteCommands(groups, stopping), CancellationToken.None);
+            RunResult result = await run.WaitAsync(stopping);
+            return result == RunResult.Succeeded ? ExitSucceeded : ExitFailed;
+        }
+        catch (UsageException e)
+        {
+            return ReportUsageError(e.Message);
+        }
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+        {
+            // Code that ignores the token (a retry pause in an API client) must not hold the process.
+            logger.LogWarning("Run cancelled; waiting up to {GracePeriod} for commands to stop", gracePeriod);
+            if (run != null)
+            {
+                await Task.WhenAny(run, Task.Delay(gracePeriod, CancellationToken.None));
+            }
+            return ExitCancelled;
+        }
+        catch (Exception e)
+        {
+            logger.LogCritical(e, "Run failed");
+            return ExitFailed;
+        }
+        finally
+        {
+            // Work abandoned after the grace period still uses the scope's DbContexts.
+            if (run is null || run.IsCompleted)
+            {
+                await scope.DisposeAsync();
+            }
+            await host.StopAsync(CancellationToken.None);
+        }
     }
 
     private static IHost BuildHost(string configPath)
@@ -79,6 +116,8 @@ partial class Program
         builder.Configuration
             .AddJsonFile(configPath, optional: false, reloadOnChange: false)
             .AddEnvironmentVariables();
+
+        builder.Services.Configure<ConsoleLifetimeOptions>(options => options.SuppressStatusMessages = true);
 
         builder.Logging.ClearProviders();
         builder.Logging.AddSimpleConsole(options =>

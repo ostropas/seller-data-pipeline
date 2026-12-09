@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
             _additionalInfo = additionalInfo;
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             List<CampaignResponse> campaigns = await _client.GetCampaingins();
 
@@ -23,6 +23,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
 
             foreach (CampaignResponse campaign in campaigns)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 CampaignInfoModel? info = await _client.GetCampaingInfo(campaign, 1);
                 if (info == null) continue;
                 info.endTime = campaign.endTime;
@@ -37,8 +38,8 @@ namespace MarketplaceAnalytics.WB.Campaigns
             }
 
             _additionalInfo.AddAdditionalInfo(infos);
-            await _context.WbCampaigns.AddRangeAsync(infos);
-            await _context.SaveChangesAsync();
+            await _context.WbCampaigns.AddRangeAsync(infos, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
         }
 
         public string GetGroup() => "WbCampaign";

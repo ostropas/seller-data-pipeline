@@ -12,7 +12,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
         {
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             AnalyticsRequestModel requestModel = new AnalyticsRequestModel ();
             requestModel.offset = 0;
@@ -53,6 +53,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var res = await _apiClient.GetAnalytics(requestModel);
                 if (res.Count == 0)
                 {
@@ -81,8 +82,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                             prop.SetValue(newModel, metricValue, null);
                         } else
                         {
-                            Console.WriteLine("Incorrect analytics data: invalid metric index");
-                            return;
+                            throw new InvalidOperationException(
+                                $"Ozon analytics returned {item.metrics.Count} metrics for {requestModel.metrics.Count} requested");
                         }
                     }
 
@@ -99,6 +100,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             maxCount = 100;
             while (true && maxCount-- > 0)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var res = await _apiClient.GetAnalytics(requestModel);
                 if (res.Count == 0)
                 {
@@ -127,8 +129,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                             prop.SetValue(newModel, metricValue, null);
                         } else
                         {
-                            Console.WriteLine("Incorrect analytics data: invalid metric index");
-                            return;
+                            throw new InvalidOperationException(
+                                $"Ozon analytics returned {item.metrics.Count} metrics for {requestModel.metrics.Count} requested");
                         }
                     }
 
@@ -140,8 +142,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
             _additionalInfo.AddAdditionalInfo(results);
 
-            await _ozonContext.OzonAnalytics.AddRangeAsync(results);
-            await _ozonContext.SaveChangesAsync();
+            await _ozonContext.OzonAnalytics.AddRangeAsync(results, cancellationToken);
+            await _ozonContext.SaveChangesAsync(cancellationToken);
         }
 
         public string GetGroup() => "OzonAnalytics";

@@ -15,13 +15,14 @@ namespace MarketplaceAnalytics.WB.NmReport
             _additionalInfo = additionalInfo;
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             int page = 1;
             int maxIterations = 200;
             List<CardModel> cards = new List<CardModel>();
             while (true && maxIterations-- > 0)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 Data? res = await _client.GetNmReport(1, page);
                 if (res == null)
                 {
@@ -35,8 +36,8 @@ namespace MarketplaceAnalytics.WB.NmReport
             if (cards.Count == 0) return;
 
             _additionalInfo.AddAdditionalInfo(cards);
-            await _context.WbNmCards.AddRangeAsync(cards);
-            await _context.SaveChangesAsync();
+            await _context.WbNmCards.AddRangeAsync(cards, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
         }
 
         public string GetGroup() => "WbNmReport";

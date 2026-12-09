@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.Sales
             _additionalInfo = additionalInfo;
         }
 
-        public async Task Execute()
+        public async Task Execute(CancellationToken cancellationToken)
         {
             List<SaleModel> res = await _apiClient.GetSales(60);
             res = res.DistinctBy(x => x.srid).ToList();
@@ -36,8 +36,8 @@ namespace MarketplaceAnalytics.WB.Sales
 
             _context.WbSales.RemoveRange(toRemove);
             _additionalInfo.AddAdditionalInfo(toAdd);
-            await _context.WbSales.AddRangeAsync(toAdd);
-            await _context.SaveChangesAsync();
+            await _context.WbSales.AddRangeAsync(toAdd, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
         }
 
         public string GetGroup() => "WbSale";

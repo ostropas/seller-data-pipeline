@@ -1,5 +1,7 @@
 # Seller Data Pipeline
 
+[![CI](https://github.com/ostropas/seller-data-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ostropas/seller-data-pipeline/actions/workflows/ci.yml)
+
 A .NET data pipeline that collects seller data from the **Ozon** and **Wildberries** marketplace APIs (plus **MPStats** price data) and stores it in **PostgreSQL** for analytics and reporting.
 
 It was built and run in production in 2023–2024 to give marketplace sellers one place to analyse orders, sales, stocks, deliveries, financial reports and advertising campaigns across both marketplaces. The repository was republished in 2026 with a cleaned history (credentials and client data removed).
@@ -50,7 +52,7 @@ flowchart LR
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) 10.0.302 or later (pinned in `global.json`)
 - PostgreSQL 14+, or Docker to run it with `compose.yaml`
 - API keys for the marketplaces you want to collect (Ozon Seller API, Wildberries statistics / analytics / advert APIs, MPStats)
 
@@ -132,6 +134,14 @@ docker compose run --rm app --groups OzonStock
 
 The `app` service mounts `./config.json` at `/app/config.json`, where the default `--config` finds it. Inside compose the database host is `db`, so the connection strings in that file need `Host=db` instead of `Host=localhost`. The configuration is never copied into the image.
 
+### Tests
+
+```bash
+dotnet test
+```
+
+The tests need no database or network. CI runs them on every pull request, together with a Docker image build.
+
 ## Project structure
 
 ```
@@ -140,6 +150,7 @@ Ozon/                     Ozon commands, models and OzonContext
 WB/                       Wildberries commands, models and WbContext
 Configurable/             Multi-store mode: token tables and ConfigurableContext
 Migrations/               EF Core migrations, one folder per context
+tests/                    xUnit tests for the command line, service registration and group selection
 Program.cs                Entry point: command line, host, options validation
 ServiceRegistration.cs    Registers commands, API clients and databases for the configured sections
 CommandsExecutor.cs       Runs the selected command groups
@@ -155,7 +166,8 @@ This is the original production code, being improved step by step:
 - [ ] HTTP resilience with `Microsoft.Extensions.Http.Resilience` (backoff, rate limits) instead of the hand-written retry loop
 - [ ] Exceptions instead of `null` for failed API calls, and structured logging
 - [ ] Idempotent loads (upserts) and removal of the per-row lookups in some commands
-- [ ] Unit and integration tests, GitHub Actions CI
+- [x] GitHub Actions CI: build, unit tests and the Docker image on every pull request
+- [ ] Integration tests against PostgreSQL and faked marketplace APIs
 
 Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them.
 

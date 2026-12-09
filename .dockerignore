@@ -1,0 +1,16 @@
+bin/
+obj/
+.idea/
+.vs/
+logs/
+
+# Contains secrets; mounted at run time instead
+config.json
+**/*.local.json
+.env
+*.csv
+
+.git/
+.github/
+.claude/
+*.md

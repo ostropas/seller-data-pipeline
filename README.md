@@ -44,14 +44,14 @@ flowchart LR
 ### Two run modes
 
 - **Single store**: API keys come from `config.json`. Every command whose keys are present is registered.
-- **Multi-store ("configurable")**: if `Configurable:ConnectionString` is set, store credentials are read from the `ozon_tokens` and `wb_tokens` tables and stock data is collected for every store and store group in one run.
+- **Multi-store ("configurable")**: if the `Configurable` section is present, store credentials are read from the `ozon_tokens` and `wb_tokens` tables and stock data is collected for every store and store group in one run. This mode collects stocks only and ignores `--groups`.
 
 ## Getting started
 
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- PostgreSQL 14+
+- PostgreSQL 14+, or Docker to run it with `compose.yaml`
 - API keys for the marketplaces you want to collect (Ozon Seller API, Wildberries statistics / analytics / advert APIs, MPStats)
 
 ### 1. Configure
@@ -60,7 +60,7 @@ flowchart LR
 cp config.example.json config.json
 ```
 
-`config.json` is git-ignored. Single-store mode uses these keys (optional sections can be left out, and the matching commands are then skipped):
+`config.json` is git-ignored. Single-store mode uses these keys. Leave out the `OzonSettings` or `WbSettings` section to skip that marketplace; the analytics, advert and MPStats tokens are optional and enable their own command groups:
 
 ```json
 {
@@ -85,7 +85,15 @@ cp config.example.json config.json
 
 For multi-store mode, `config.example.json` shows the single `Configurable:ConnectionString` setting.
 
+The settings are validated on start: a present section with a missing required key stops the run with exit code 2 and a list of what is missing, before any API call. Environment variables override the file, using `__` between section and key (for example `WbSettings__AuthKey`).
+
 ### 2. Create the database schema
+
+To run PostgreSQL locally in Docker (user and password `marketplace`, databases `marketplace` and `configuration`):
+
+```bash
+docker compose up -d db
+```
 
 The EF Core design-time factories read the connection string from an environment variable:
 
@@ -101,26 +109,40 @@ For multi-store mode, run the same command with `--context ConfigurableContext` 
 ### 3. Run
 
 ```bash
-dotnet run -c Release -- config.json
+dotnet run -c Release -- --config config.json
 ```
 
-Run only some command groups by passing them as a second argument, separated by `;`:
+Run only some command groups with `--groups`, separated by commas (or semicolons):
 
 ```bash
-dotnet run -c Release -- config.json "OzonStock;WbStock"
+dotnet run -c Release -- --config config.json --groups OzonStock,WbStock
 ```
 
-The app runs once and exits, so in production it is started by a scheduler (cron or a CI/CD agent). Debug builds use an in-memory database, so data is written to PostgreSQL only from Release builds.
+`--config` defaults to `config.json`; a relative path is looked up in the current folder, then next to the program. An unknown or not configured group, or a `--groups` value with no group names, stops the run with exit code 2 and the list of available groups. `--help` shows all options.
+
+The old positional form `MarketplaceAnalytics config.json "OzonStock;WbStock"` still works and logs a deprecation warning with the equivalent named options. As before, its relative config path is looked up next to the program first.
+
+The app runs once and exits, so in production it is started by a scheduler (cron or a CI/CD agent). Every build writes to PostgreSQL.
+
+### Run in Docker
+
+```bash
+docker compose run --rm app --groups OzonStock
+```
+
+The `app` service mounts `./config.json` at `/app/config.json`, where the default `--config` finds it. Inside compose the database host is `db`, so the connection strings in that file need `Host=db` instead of `Host=localhost`. The configuration is never copied into the image.
 
 ## Project structure
 
 ```
-ApiClients/        HTTP clients for Ozon, Wildberries and MPStats
-Ozon/              Ozon commands, models and OzonContext
-WB/                Wildberries commands, models and WbContext
-Configurable/      Multi-store mode: token tables and ConfigurableContext
-Migrations/        EF Core migrations, one folder per context
-Program.cs         Composition root and commands executor
+ApiClients/               HTTP clients for Ozon, Wildberries and MPStats
+Ozon/                     Ozon commands, models and OzonContext
+WB/                       Wildberries commands, models and WbContext
+Configurable/             Multi-store mode: token tables and ConfigurableContext
+Migrations/               EF Core migrations, one folder per context
+Program.cs                Entry point: command line, host, options validation
+ServiceRegistration.cs    Registers commands, API clients and databases for the configured sections
+CommandsExecutor.cs       Runs the selected command groups
 ```
 
 ## Known limitations and roadmap
@@ -128,11 +150,12 @@ Program.cs         Composition root and commands executor
 This is the original production code, being improved step by step:
 
 - [x] Upgrade to .NET 10 LTS, warning-free build with nullable reference types enforced
-- [ ] Typed options (`IOptions<T>`) with validation instead of string configuration keys
+- [x] Generic Host, typed options (`IOptions<T>`) validated on start, named command-line options
+- [x] One database for every build (no in-memory database in Debug), Dockerfile and Docker Compose setup
 - [ ] HTTP resilience with `Microsoft.Extensions.Http.Resilience` (backoff, rate limits) instead of the hand-written retry loop
 - [ ] Exceptions instead of `null` for failed API calls, and structured logging
 - [ ] Idempotent loads (upserts) and removal of the per-row lookups in some commands
-- [ ] Unit and integration tests, GitHub Actions CI and a Docker Compose setup
+- [ ] Unit and integration tests, GitHub Actions CI
 
 Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them.
 

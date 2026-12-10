@@ -70,7 +70,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
         internal static Task<List<OrderModel>> LoadOrders(OzonApiClient apiClient, CancellationToken cancellationToken) =>
             ReadAllPages("v1/supply-order/list", async (page, pageSize) =>
             {
-                OrderSupplyResponseModel response = await apiClient.GetOrders(new OrderSupplyRequestModel { page = page, page_size = pageSize });
+                OrderSupplyResponseModel response = await apiClient.GetOrders(new OrderSupplyRequestModel { page = page, page_size = pageSize }, cancellationToken);
                 return (response.supply_orders ?? [], response.total_supply_orders_count);
             }, cancellationToken);
 
@@ -78,7 +78,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
             ReadAllPages($"v1/supply-order/items for supply order {supplyOrderId}", async (page, pageSize) =>
             {
                 OrderSupplyItemResponseModel response = await apiClient.GetOrderItems(
-                    new OrderSupplyItemRequestModel { page = page, page_size = pageSize, supply_order_id = supplyOrderId });
+                    new OrderSupplyItemRequestModel { page = page, page_size = pageSize, supply_order_id = supplyOrderId }, cancellationToken);
                 return (response.items ?? [], response.total_items_count);
             }, cancellationToken);
 

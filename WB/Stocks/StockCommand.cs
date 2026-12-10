@@ -18,7 +18,7 @@ namespace MarketplaceAnalytics.WB.Stocks
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            List<StockModel> res = await _apiClient.GetStocks(1);
+            List<StockModel> res = await _apiClient.GetStocks(1, cancellationToken);
             if (res.Count == 0) return;
 
             _additionalInfo.AddAdditionalInfo(res);

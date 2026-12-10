@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.Ozon.Delivery;
+﻿using Newtonsoft.Json;
+using MarketplaceAnalytics.Ozon.Delivery;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -34,6 +35,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
     public class BaseDeliveryModel<T>
     {
+        [JsonProperty(Required = Required.Always)]
         public List<T> result { get; set; } = new();
     }
 

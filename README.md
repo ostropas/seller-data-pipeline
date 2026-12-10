@@ -40,7 +40,18 @@ flowchart LR
 ```
 
 - **Commands** (`ICommand`): one per dataset. Each command has a group name; groups run in parallel, commands inside a group run one after another. A failed command is logged with its exception and skips the rest of its group; the other groups finish, and the run ends with a summary of what succeeded, failed and was skipped.
-- **API clients** wrap the marketplace HTTP APIs with typed `HttpClient`s, paging and retries.
+- **API clients** wrap the marketplace HTTP APIs with typed `HttpClient`s and paging. Every client, the multi-store ones and the Ozon report download included, sends its requests through one resilience pipeline (`ApiClients/ApiResilience.cs`):
+  - 429, 408, 5xx, network errors and attempts that hang are retried up to 5 times with exponential backoff and jitter, starting at 10 seconds; a `Retry-After` header sets the wait instead;
+  - 400, 401, 403 and 404 fail at once, so a bad token costs one request, not twenty minutes;
+  - an attempt times out after 2 minutes, a call with all its retries after 15; reading a response body is bounded by the client timeout of 17 minutes;
+  - POST requests are retried too, so a lost answer to `v1/report/postings/create` makes Ozon build a second, unused report;
+  - every call takes the run's cancellation token, so Ctrl+C or SIGTERM stops a request, its pending retries and the wait for an Ozon report at once.
+
+  A call that still fails, a body that is not valid JSON, is empty or is `null`, and an answer that lacks its wrapper (`result`, `rows`, `data`, `cards`) throw an exception that names the endpoint and status, never the query string or the body. An answer that carries an error flag (Ozon report `code` or `error`, Wildberries `nm-report` `error`, MPStats `error`) throws too; its error text is the only clue to the cause, so it is kept, cut to one line of at most 200 characters. The command fails instead of saving an empty or partial list.
+
+  Exceptions, where "no data" really is an empty answer: Wildberries `reportDetailByPeriod` past its last row and `adv/v1/adverts` for a seller without campaigns may answer 204, an empty body or `null`, which read as an empty list; `adv/v1/advert` answering 204 skips that campaign. `WbCampaign` and `WbPrices` save the campaigns and sellers that were read, then fail the command naming the ones that were not.
+
+  The Ozon postings report is polled once a minute, at most 10 times, until its file is ready; an error from Ozon or no file after 10 checks fails the command. The file itself is downloaded without Ozon credentials, and a 403 or 404 on its link fails at once instead of being retried.
 - **Persistence**: EF Core with Npgsql and snake_case naming; three contexts (`OzonContext`, `WbContext`, `ConfigurableContext`), each with its own migrations.
 
 ### Two run modes
@@ -135,7 +146,7 @@ Exit codes, for the scheduler:
 | 2 | Invalid command line or configuration; nothing ran |
 | 130 | Cancelled with Ctrl+C or SIGTERM |
 
-On Ctrl+C or SIGTERM the commands get 5 seconds to stop at the next page or database call; after that the process exits anyway. This is shorter than the 10 seconds `docker stop` waits before it kills the container, so a stopped container still exits with 130. Data already saved stays; a command interrupted before `SaveChanges` writes nothing.
+On Ctrl+C or SIGTERM the commands get 5 seconds to stop: an API request in flight, its retries and the wait for an Ozon report stop at once, other work at the next page or database call; after that the process exits anyway. This is shorter than the 10 seconds `docker stop` waits before it kills the container, so a stopped container still exits with 130. Data already saved stays; a command interrupted before `SaveChanges` writes nothing.
 
 ### Run in Docker
 
@@ -175,8 +186,8 @@ This is the original production code, being improved step by step:
 - [x] Generic Host, typed options (`IOptions<T>`) validated on start, named command-line options
 - [x] One database for every build (no in-memory database in Debug), Dockerfile and Docker Compose setup
 - [x] Exit codes for the scheduler, failures isolated per command group, cancellation on Ctrl+C and SIGTERM
-- [ ] HTTP resilience with `Microsoft.Extensions.Http.Resilience` (backoff, rate limits) instead of the hand-written retry loop
-- [ ] Exceptions instead of `null` for failed API calls, and structured logging
+- [x] HTTP resilience with `Microsoft.Extensions.Http.Resilience` (backoff, rate limits) instead of the hand-written retry loop
+- [x] Exceptions instead of `null` for failed API calls, and structured logging
 - [ ] Idempotent loads (upserts) and removal of the per-row lookups in some commands
 - [x] GitHub Actions CI: build, unit tests and the Docker image on every pull request
 - [ ] Integration tests against PostgreSQL and faked marketplace APIs

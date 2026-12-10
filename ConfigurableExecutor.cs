@@ -53,7 +53,7 @@ partial class Program
                 try
                 {
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
-                    OzonApiClient apiClient = _ozonApiClientFactory.Create(CreateClientOzonHttpClient(token));
+                    OzonApiClient apiClient = _ozonApiClientFactory.Create(token);
 
                     int offset = 0;
                     List<ConfigurableStockItemModel> items = new List<ConfigurableStockItemModel>();
@@ -62,7 +62,7 @@ partial class Program
                     while (true && maxCount-- > 0)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        List<ConfigurableStockItemModel> res = await apiClient.GetStocks<ConfigurableStockItemModel>(offset);
+                        List<ConfigurableStockItemModel> res = await apiClient.GetStocks<ConfigurableStockItemModel>(offset, cancellationToken);
                         if (res.Count == 0)
                         {
                             break;
@@ -75,7 +75,7 @@ partial class Program
                     additionalInfo.AddAdditionalGroupInfo(items);
                     await configurableContext.OzonStocks.AddRangeAsync(items, cancellationToken);
                 }
-                catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                catch (Exception e) when (!cancellationToken.IsCancellationRequested)
                 {
                     failedStores.Add($"Ozon {token.Name}");
                     _logger.LogError(e, "Stocks failed for Ozon store {Store}", token.Name);
@@ -91,35 +91,18 @@ partial class Program
                 try
                 {
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
-                    WbApiClient apiClient = _wbcApiClientFactory.Create(CreateClientWbHttpClient(token));
+                    WbApiClient apiClient = _wbcApiClientFactory.Create(token);
                     // wb_stocks in the configuration database has no store_group column, unlike ozon_stocks.
-                    List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1);
+                    List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1, cancellationToken);
                     additionalInfo.AddAdditionalInfo(res);
                     await configurableContext.WbStocks.AddRangeAsync(res, cancellationToken);
                 }
-                catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                catch (Exception e) when (!cancellationToken.IsCancellationRequested)
                 {
                     failedStores.Add($"Wildberries {token.Name}");
                     _logger.LogError(e, "Stocks failed for Wildberries store {Store}", token.Name);
                 }
             }
-        }
-
-        private HttpClient CreateClientOzonHttpClient(OzonTokensModel tokensModel)
-        {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Client-Id", tokensModel.ClientId);
-            httpClient.DefaultRequestHeaders.Add("Api-Key", tokensModel.ApiKey);
-            httpClient.BaseAddress = new Uri("https://api-seller.ozon.ru/");
-            return httpClient;
-        }
-
-        private HttpClient CreateClientWbHttpClient(WbTokensModel tokensModel)
-        {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Authorization", tokensModel.AuthKey);
-            httpClient.BaseAddress = new Uri("https://statistics-api.wildberries.ru/");
-            return httpClient;
         }
     }
 }

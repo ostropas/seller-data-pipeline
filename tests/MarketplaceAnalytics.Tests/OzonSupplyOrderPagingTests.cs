@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using MarketplaceAnalytics.ApiClients.Ozon;
 using MarketplaceAnalytics.Ozon.Orders;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MarketplaceAnalytics.Tests;
 
@@ -38,7 +37,7 @@ public sealed class OzonSupplyOrderPagingTests
             JsonArray items = new(Slice(130, page, pageSize).Select(sku => (JsonNode)new JsonObject { ["sku"] = sku }).ToArray());
             return new JsonObject { ["items"] = items, ["total_items_count"] = 130 }.ToJsonString();
         });
-        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"), NullLogger<OzonApiClient>.Instance);
+        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"));
 
         List<OrderItem> items = await OrderCommand.LoadOrderItems(client, supplyOrderId: 7, TestContext.Current.CancellationToken);
 
@@ -49,7 +48,7 @@ public sealed class OzonSupplyOrderPagingTests
     public async Task Fails_when_ozon_returns_an_empty_page_before_the_total_is_reached()
     {
         StubHttpMessageHandler handler = new("""{"supply_orders":[],"total_supply_orders_count":10}""");
-        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"), NullLogger<OzonApiClient>.Instance);
+        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"));
 
         InvalidOperationException e = await Assert.ThrowsAsync<InvalidOperationException>(
             () => OrderCommand.LoadOrders(client, TestContext.Current.CancellationToken));
@@ -61,7 +60,7 @@ public sealed class OzonSupplyOrderPagingTests
     public async Task Fails_when_ozon_returns_rows_without_a_total_count()
     {
         StubHttpMessageHandler handler = new("""{"supply_orders":[{"supply_order_id":1}]}""");
-        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"), NullLogger<OzonApiClient>.Instance);
+        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"));
 
         InvalidOperationException e = await Assert.ThrowsAsync<InvalidOperationException>(
             () => OrderCommand.LoadOrders(client, TestContext.Current.CancellationToken));
@@ -73,7 +72,7 @@ public sealed class OzonSupplyOrderPagingTests
     public async Task Treats_a_null_item_list_as_an_empty_page_and_names_the_supply_order()
     {
         StubHttpMessageHandler handler = new("""{"items":null,"total_items_count":5}""");
-        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"), NullLogger<OzonApiClient>.Instance);
+        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"));
 
         InvalidOperationException e = await Assert.ThrowsAsync<InvalidOperationException>(
             () => OrderCommand.LoadOrderItems(client, supplyOrderId: 7, TestContext.Current.CancellationToken));
@@ -102,7 +101,7 @@ public sealed class OzonSupplyOrderPagingTests
             JsonArray orders = new(Slice(totalOrders, page, pageSize).Select(id => (JsonNode)new JsonObject { ["supply_order_id"] = id }).ToArray());
             return new JsonObject { ["supply_orders"] = orders, ["total_supply_orders_count"] = totalOrders }.ToJsonString();
         });
-        return new OzonApiClient(handler.CreateClient("https://api-seller.ozon.ru/"), NullLogger<OzonApiClient>.Instance);
+        return new OzonApiClient(handler.CreateClient("https://api-seller.ozon.ru/"));
     }
 
     // Page-based paging as Ozon does it: page N of size S starts after (N - 1) * S rows.

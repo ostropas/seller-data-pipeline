@@ -1,4 +1,5 @@
-﻿namespace MarketplaceAnalytics.Ozon.Reports;
+﻿using Newtonsoft.Json;
+namespace MarketplaceAnalytics.Ozon.Reports;
 
 public class Result
 {
@@ -12,5 +13,6 @@ public class Result
 
 public class ReportResponseModel
 {
+    [JsonProperty(Required = Required.Always)]
     public Result result { get; set; } = null!;
 }

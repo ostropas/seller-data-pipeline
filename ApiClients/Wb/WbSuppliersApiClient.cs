@@ -1,15 +1,14 @@
 ﻿using MarketplaceAnalytics.WB.NmReport;
-using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.ApiClients.Wb
 {
     public class WbSuppliersApiClient : BaseApiClient
     {
-        public WbSuppliersApiClient(HttpClient httpClient, ILogger<WbSuppliersApiClient> logger) : base(httpClient, logger)
+        public WbSuppliersApiClient(HttpClient httpClient) : base(httpClient)
         {
         }
 
-        public async Task<Data?> GetNmReport(int daysOffset, int page)
+        public async Task<Data> GetNmReport(int daysOffset, int page, CancellationToken cancellationToken)
         {
             DateTime currentDate = DateTime.UtcNow.Date;
             string end = string.Format("{0:yyyy-MM-dd} {0:HH:mm:ss}", currentDate);
@@ -25,19 +24,13 @@ namespace MarketplaceAnalytics.ApiClients.Wb
                 page
             };
 
-            NmModel? response = await PostRequest<NmModel>("api/v2/nm-report/detail", request);
-
-            if (response != null)
+            NmModel response = await PostRequest<NmModel>("api/v2/nm-report/detail", request, cancellationToken);
+            if (response.error)
             {
-                if (response.error)
-                {
-                    _logger.LogError(response.errorText);
-                    return null;
-                }
-                return response.data;
+                throw new InvalidOperationException($"Wildberries api/v2/nm-report/detail reported an error on page {page}: {ErrorText(response.errorText)}");
             }
 
-            return null;
+            return response.data ?? throw new InvalidDataException($"Wildberries api/v2/nm-report/detail returned no data on page {page}");
         }
     }
 }

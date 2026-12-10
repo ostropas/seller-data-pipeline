@@ -29,7 +29,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
             while (true && maxCount-- > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                List<ReportModel> res = await _apiClient.GetReports(rrid, 8);
+                List<ReportModel> res = await _apiClient.GetReports(rrid, 8, cancellationToken);
                 if (res.Count == 0)
                 {
                     break;

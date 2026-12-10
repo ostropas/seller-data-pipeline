@@ -69,7 +69,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             while (true && maxCount-- > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var res = await apiClient.GetAnalytics(requestModel);
+                var res = await apiClient.GetAnalytics(requestModel, cancellationToken);
                 if (res.Count == 0)
                 {
                     break;
@@ -122,7 +122,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             while (true && maxCount-- > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var res = await apiClient.GetAnalytics(requestModel);
+                var res = await apiClient.GetAnalytics(requestModel, cancellationToken);
                 if (res.Count == 0)
                 {
                     break;

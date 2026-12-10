@@ -1,3 +1,4 @@
+﻿using MarketplaceAnalytics.ApiClients;
 using MarketplaceAnalytics.ApiClients.Ozon;
 using MarketplaceAnalytics.ApiClients.Wb;
 using MarketplaceAnalytics.Configurable;
@@ -23,6 +24,7 @@ internal static class ServiceRegistration
     public static IServiceCollection AddMarketplaceAnalytics(this IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(ApiResilienceSettings.Default);
         services.AddOptions<StoreOptions>().Bind(configuration);
         services.AddTransient<IAdditionalInfo>(provider =>
             new AdditionalInfo(provider.GetRequiredService<IOptions<StoreOptions>>().Value.StoreId, ""));
@@ -51,6 +53,10 @@ internal static class ServiceRegistration
         AddValidatedOptions<ConfigurableOptions>(services, configuration.GetSection(ConfigurableOptions.SectionName));
 
         services.AddScoped<ICommandsExecutor, Program.ConfigurableExecutor>();
+        services.AddHttpClient(OzonApiClient.OzonApiClientFactory.HttpClientName, httpClient => httpClient.BaseAddress = OzonApiClient.BaseAddress)
+            .AddApiResilience();
+        services.AddHttpClient(WbApiClient.WbApiClientFactory.HttpClientName, httpClient => httpClient.BaseAddress = WbApiClient.BaseAddress)
+            .AddApiResilience();
         services.AddSingleton<WbApiClient.WbApiClientFactory>();
         services.AddSingleton<OzonApiClient.OzonApiClientFactory>();
         services.AddDbContext<ConfigurableContext>((provider, options) =>
@@ -81,8 +87,9 @@ internal static class ServiceRegistration
             OzonOptions ozon = provider.GetRequiredService<IOptions<OzonOptions>>().Value;
             httpClient.DefaultRequestHeaders.Add("Client-Id", ozon.ClientId);
             httpClient.DefaultRequestHeaders.Add("Api-Key", ozon.ApiKey);
-            httpClient.BaseAddress = new Uri("https://api-seller.ozon.ru/");
-        });
+            httpClient.BaseAddress = OzonApiClient.BaseAddress;
+        }).AddApiResilience();
+        services.AddHttpClient<OzonReportFileClient>().AddApiResilience();
 
         services.AddTransient<ICommand, Ozon.Stocks.StockCommand>();
         services.AddTransient<ICommand, DeliveryCommand>();
@@ -115,8 +122,8 @@ internal static class ServiceRegistration
         services.AddHttpClient<WbApiClient>((provider, httpClient) =>
         {
             httpClient.DefaultRequestHeaders.Add("Authorization", provider.GetRequiredService<IOptions<WbOptions>>().Value.AuthKey);
-            httpClient.BaseAddress = new Uri("https://statistics-api.wildberries.ru/");
-        });
+            httpClient.BaseAddress = WbApiClient.BaseAddress;
+        }).AddApiResilience();
 
         services.AddTransient<ICommand, ReportDetailCommand>();
         services.AddTransient<ICommand, WB.Stocks.StockCommand>();
@@ -129,7 +136,7 @@ internal static class ServiceRegistration
             {
                 httpClient.DefaultRequestHeaders.Add("Authorization", provider.GetRequiredService<IOptions<WbOptions>>().Value.SuppliersApiKey);
                 httpClient.BaseAddress = new Uri("https://seller-analytics-api.wildberries.ru/");
-            });
+            }).AddApiResilience();
             services.AddTransient<ICommand, NmCommand>();
         }
 
@@ -139,7 +146,7 @@ internal static class ServiceRegistration
             {
                 httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {provider.GetRequiredService<IOptions<WbOptions>>().Value.AdvertApiKey}");
                 httpClient.BaseAddress = new Uri("https://advert-media-api.wb.ru/");
-            });
+            }).AddApiResilience();
             services.AddTransient<ICommand, WB.Campaigns.CampaignCommand>();
         }
 
@@ -150,7 +157,7 @@ internal static class ServiceRegistration
             {
                 httpClient.DefaultRequestHeaders.Add("X-Mpstats-TOKEN", provider.GetRequiredService<IOptions<MpStatsOptions>>().Value.ApiKey);
                 httpClient.BaseAddress = new Uri("https://mpstats.io/");
-            });
+            }).AddApiResilience();
             services.AddTransient<ICommand, MpStatPricesCommand>();
         }
 

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -56,6 +57,7 @@ namespace MarketplaceAnalytics.WB.NmReport
     {
         public int page { get; set; }
         public bool isNextPage { get; set; }
+        [JsonProperty(Required = Required.Always)]
         public List<CardModel> cards { get; set; } = new();
     }
 
@@ -126,7 +128,9 @@ namespace MarketplaceAnalytics.WB.NmReport
 
     public class NmModel
     {
-        public Data data { get; set; } = null!;
+        // An error answer comes with "data": null; the error flag is checked first.
+        [JsonProperty(Required = Required.AllowNull)]
+        public Data? data { get; set; }
         public bool error { get; set; }
         public string errorText { get; set; } = string.Empty;
         public List<AdditionalError> additionalErrors { get; set; } = new();

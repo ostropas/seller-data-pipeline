@@ -81,7 +81,7 @@ partial class Program
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
-            // Code that ignores the token (a retry pause in an API client) must not hold the process.
+            // Code that ignores the token (synchronous database work in some commands) must not hold the process.
             logger.LogWarning("Run cancelled; waiting up to {GracePeriod} for commands to stop", gracePeriod);
             if (run != null)
             {

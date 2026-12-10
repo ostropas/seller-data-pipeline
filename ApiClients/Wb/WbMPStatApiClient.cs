@@ -1,17 +1,16 @@
 ﻿using MarketplaceAnalytics.WB.MpStatPrices;
-using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.ApiClients.Wb
 {
     public class WbMPStatApiClient : BaseApiClient
     {
-        public WbMPStatApiClient(HttpClient httpClient, ILogger<WbMPStatApiClient> logger) : base(httpClient, logger)
+        public WbMPStatApiClient(HttpClient httpClient) : base(httpClient)
         {
         }
 
-        public async Task<List<MpStatPricesModel>> GetPrices(string path, int daysOffset)
+        public async Task<List<MpStatPricesModel>> GetPrices(string path, int daysOffset, CancellationToken cancellationToken)
         {
-            MpStatPricesResponse? res = await GetRequest<MpStatPricesResponse>("api/wb/get/seller", query =>
+            MpStatPricesResponse res = await GetRequest<MpStatPricesResponse>("api/wb/get/seller", query =>
             {
                 DateTime date = DateTime.UtcNow.Date;
                 date = date.AddDays(-daysOffset);
@@ -19,14 +18,14 @@ namespace MarketplaceAnalytics.ApiClients.Wb
                 query["d1"] = dateStr;
                 query["d2"] = dateStr;
                 query["path"] = path;
-            });
+            }, cancellationToken);
 
-            if (res == null || res.error)
+            if (res.error)
             {
-                return new List<MpStatPricesModel>();
+                throw new InvalidOperationException($"MPStats api/wb/get/seller reported an error for seller {path}");
             }
 
-            return res.data;
+            return res.data ?? throw new InvalidDataException($"MPStats api/wb/get/seller returned no data for seller {path}");
         }
     }
 }

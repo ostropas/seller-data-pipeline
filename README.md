@@ -181,7 +181,7 @@ This is the original production code, being improved step by step:
 - [x] GitHub Actions CI: build, unit tests and the Docker image on every pull request
 - [ ] Integration tests against PostgreSQL and faked marketplace APIs
 
-Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them.
+Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them. `OzonOrder` reads at most 10,000 supply orders and 10,000 items per order (100 pages of 100). Past that limit, or when Ozon returns an empty page or no total count, the command fails instead of saving a partial list.
 
 ## License
 

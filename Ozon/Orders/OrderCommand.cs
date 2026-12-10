@@ -12,6 +12,8 @@ namespace MarketplaceAnalytics.Ozon.Orders
     internal class OrderCommand : OzonBaseCommand, ICommand
     {
         private const int MaxParallelItemRequests = 4;
+        private const int PageSize = 100;
+        private const int MaxPages = 100;
 
         public OrderCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<OrderCommand> logger, IAdditionalInfo additionalInfo) : base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
@@ -19,24 +21,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            OrderSupplyRequestModel orderRequestModel = new OrderSupplyRequestModel();
-            orderRequestModel.page_size = 100;
-            orderRequestModel.page = 1;
-
-            List<OrderModel> orders = new List<OrderModel>();
-
-            int maxCount = 100;
-            while (true && maxCount-- > 0) {
-                cancellationToken.ThrowIfCancellationRequested();
-                OrderSupplyResponseModel res = await _apiClient.GetOrders(orderRequestModel);
-                orders.AddRange(res.supply_orders);
-                if (res.total_supply_orders_count == orders.Count) break;
-                if (res.total_supply_orders_count - orders.Count < orderRequestModel.page_size)
-                {
-                    orderRequestModel.page_size = res.total_supply_orders_count - orders.Count;
-                }
-                orderRequestModel.page++;
-            }
+            List<OrderModel> orders = await LoadOrders(_apiClient, cancellationToken);
 
             List<OrderModel> newOrders = new List<OrderModel>();
 
@@ -52,7 +37,7 @@ namespace MarketplaceAnalytics.Ozon.Orders
             await Parallel.ForEachAsync(
                 newOrders,
                 new ParallelOptions { MaxDegreeOfParallelism = MaxParallelItemRequests, CancellationToken = cancellationToken },
-                async (order, token) => await UpdateOrderItems(order, token));
+                async (order, token) => order.items = await LoadOrderItems(_apiClient, order.supply_order_id, token));
 
             List<OrderModel> ordersToDb = new List<OrderModel> ();
             foreach (OrderModel order in orders)
@@ -82,28 +67,51 @@ namespace MarketplaceAnalytics.Ozon.Orders
 
         }
 
-        async Task UpdateOrderItems(OrderModel order, CancellationToken cancellationToken)
+        internal static Task<List<OrderModel>> LoadOrders(OzonApiClient apiClient, CancellationToken cancellationToken) =>
+            ReadAllPages("v1/supply-order/list", async (page, pageSize) =>
+            {
+                OrderSupplyResponseModel response = await apiClient.GetOrders(new OrderSupplyRequestModel { page = page, page_size = pageSize });
+                return (response.supply_orders ?? [], response.total_supply_orders_count);
+            }, cancellationToken);
+
+        internal static Task<List<OrderItem>> LoadOrderItems(OzonApiClient apiClient, long supplyOrderId, CancellationToken cancellationToken) =>
+            ReadAllPages($"v1/supply-order/items for supply order {supplyOrderId}", async (page, pageSize) =>
+            {
+                OrderSupplyItemResponseModel response = await apiClient.GetOrderItems(
+                    new OrderSupplyItemRequestModel { page = page, page_size = pageSize, supply_order_id = supplyOrderId });
+                return (response.items ?? [], response.total_items_count);
+            }, cancellationToken);
+
+        // Page N always starts after (N - 1) * PageSize rows, so the page size must not change between requests.
+        private static async Task<List<TItem>> ReadAllPages<TItem>(
+            string endpoint, Func<int, int, Task<(List<TItem> Items, int Total)>> readPage, CancellationToken cancellationToken)
         {
-            OrderSupplyItemRequestModel itemRequestModel = new OrderSupplyItemRequestModel();
-            itemRequestModel.page_size = 100;
-            order.items = new();
-
-            itemRequestModel.page = 1;
-            itemRequestModel.supply_order_id = order.supply_order_id;
-            int maxCount = 100;
-            while (true && maxCount-- > 0) {
+            List<TItem> all = [];
+            for (int page = 1; page <= MaxPages; page++)
+            {
                 cancellationToken.ThrowIfCancellationRequested();
-                OrderSupplyItemResponseModel res = await _apiClient.GetOrderItems(itemRequestModel);
-                order.items.AddRange(res.items);
-
-                if (res.total_items_count == order.items.Count) break;
-                if (res.total_items_count - order.items.Count < itemRequestModel.page_size)
+                (List<TItem> items, int total) = await readPage(page, PageSize);
+                if (total == 0 && items.Count > 0)
                 {
-                    itemRequestModel.page_size = res.total_items_count - order.items.Count;
+                    throw new InvalidOperationException($"Ozon {endpoint} returned rows on page {page} without a total count");
                 }
-                itemRequestModel.page++;
+
+                all.AddRange(items);
+                if (all.Count >= total)
+                {
+                    return all;
+                }
+
+                if (items.Count == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Ozon {endpoint} returned an empty page {page} after {all.Count} of {total} rows");
+                }
             }
+
+            throw new InvalidOperationException($"Ozon {endpoint} has more than {MaxPages} pages of {PageSize} rows");
         }
+
         public string GetGroup() => "OzonOrder";
     }
 }

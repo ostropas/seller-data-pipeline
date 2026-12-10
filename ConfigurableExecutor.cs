@@ -62,7 +62,7 @@ partial class Program
                     while (true && maxCount-- > 0)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        List<ConfigurableStockItemModel> res = await apiClient.GetStocks<ConfigurableStockItemModel>(offset);
+                        List<ConfigurableStockItemModel> res = await apiClient.GetStocks<ConfigurableStockItemModel>(offset, cancellationToken);
                         if (res.Count == 0)
                         {
                             break;
@@ -75,7 +75,7 @@ partial class Program
                     additionalInfo.AddAdditionalGroupInfo(items);
                     await configurableContext.OzonStocks.AddRangeAsync(items, cancellationToken);
                 }
-                catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                catch (Exception e) when (!cancellationToken.IsCancellationRequested)
                 {
                     failedStores.Add($"Ozon {token.Name}");
                     _logger.LogError(e, "Stocks failed for Ozon store {Store}", token.Name);
@@ -93,11 +93,11 @@ partial class Program
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
                     WbApiClient apiClient = _wbcApiClientFactory.Create(token);
                     // wb_stocks in the configuration database has no store_group column, unlike ozon_stocks.
-                    List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1);
+                    List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1, cancellationToken);
                     additionalInfo.AddAdditionalInfo(res);
                     await configurableContext.WbStocks.AddRangeAsync(res, cancellationToken);
                 }
-                catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                catch (Exception e) when (!cancellationToken.IsCancellationRequested)
                 {
                     failedStores.Add($"Wildberries {token.Name}");
                     _logger.LogError(e, "Stocks failed for Wildberries store {Store}", token.Name);

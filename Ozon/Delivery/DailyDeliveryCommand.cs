@@ -21,7 +21,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             while (true && maxCount-- > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var res = await _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(offset, 1);
+                var res = await _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(offset, 1, cancellationToken);
                 if (res.Count == 0)
                 {
                     break;

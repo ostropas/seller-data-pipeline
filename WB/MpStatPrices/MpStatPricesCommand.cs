@@ -56,7 +56,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         internal static async Task<(List<MpStatPricesModel> Prices, AggregateException? Failure)> ReadPrices(
             WbMPStatApiClient client, IReadOnlyCollection<string> sellers, CancellationToken cancellationToken)
         {
-            Dictionary<string, Task<List<MpStatPricesModel>>> requests = sellers.ToDictionary(seller => seller, seller => client.GetPrices(seller, 1));
+            Dictionary<string, Task<List<MpStatPricesModel>>> requests = sellers.ToDictionary(seller => seller, seller => client.GetPrices(seller, 1, cancellationToken));
 
             Task allRequests = Task.WhenAll(requests.Values);
             await allRequests.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);

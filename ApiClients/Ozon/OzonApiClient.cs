@@ -6,7 +6,6 @@ using MarketplaceAnalytics.Ozon.Postings;
 using MarketplaceAnalytics.Ozon.Reports;
 using MarketplaceAnalytics.Ozon.Stocks;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.ApiClients.Ozon
 {
@@ -14,11 +13,11 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
     {
         internal static readonly Uri BaseAddress = new("https://api-seller.ozon.ru/");
 
-        public OzonApiClient(HttpClient httpClient, ILogger<OzonApiClient> logger) : base(httpClient, logger)
+        public OzonApiClient(HttpClient httpClient) : base(httpClient)
         {
         }
 
-        public async Task<List<TItem>> GetStocks<TItem>(int offset) where TItem : StockItemModel
+        public async Task<List<TItem>> GetStocks<TItem>(int offset, CancellationToken cancellationToken) where TItem : StockItemModel
         {
             var request = new
             {
@@ -27,17 +26,17 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
                 warehouse_type = "ALL"
             };
 
-            StockResponse<TItem> response = await PostRequest<StockResponse<TItem>>("v2/analytics/stock_on_warehouses", request);
+            StockResponse<TItem> response = await PostRequest<StockResponse<TItem>>("v2/analytics/stock_on_warehouses", request, cancellationToken);
             return response.result.rows;
         }
 
-        public async Task<List<AnalyticsResponseItemDataModel>> GetAnalytics(AnalyticsRequestModel request)
+        public async Task<List<AnalyticsResponseItemDataModel>> GetAnalytics(AnalyticsRequestModel request, CancellationToken cancellationToken)
         {
-            AnalyticsResponseModel response = await PostRequest<AnalyticsResponseModel>("v1/analytics/data", request);
+            AnalyticsResponseModel response = await PostRequest<AnalyticsResponseModel>("v1/analytics/data", request, cancellationToken);
             return response.result.data;
         }
 
-        public async Task<List<T>> GetDeliveryItems<T>(int offset, int daysOffset)
+        public async Task<List<T>> GetDeliveryItems<T>(int offset, int daysOffset, CancellationToken cancellationToken)
         {
             DateTime dateTime = DateTime.UtcNow.Date;
             var requestModel = new
@@ -57,24 +56,24 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             };
 
 
-            BaseDeliveryModel<T> response = await PostRequest<BaseDeliveryModel<T>>("v2/posting/fbo/list", requestModel);
+            BaseDeliveryModel<T> response = await PostRequest<BaseDeliveryModel<T>>("v2/posting/fbo/list", requestModel, cancellationToken);
             return response.result;
         }
 
-        public async Task<OrderSupplyResponseModel> GetOrders(OrderSupplyRequestModel request)
+        public async Task<OrderSupplyResponseModel> GetOrders(OrderSupplyRequestModel request, CancellationToken cancellationToken)
         {
-            return await PostRequest<OrderSupplyResponseModel>("v1/supply-order/list", request);
+            return await PostRequest<OrderSupplyResponseModel>("v1/supply-order/list", request, cancellationToken);
         }
 
-        public async Task<OrderSupplyItemResponseModel> GetOrderItems(OrderSupplyItemRequestModel request)
+        public async Task<OrderSupplyItemResponseModel> GetOrderItems(OrderSupplyItemRequestModel request, CancellationToken cancellationToken)
         {
-            return await PostRequest<OrderSupplyItemResponseModel>("v1/supply-order/items", request);
+            return await PostRequest<OrderSupplyItemResponseModel>("v1/supply-order/items", request, cancellationToken);
         }
 
-        public async Task<string> CreatePostingReport(DateTime start, DateTime end)
+        public async Task<string> CreatePostingReport(DateTime start, DateTime end, CancellationToken cancellationToken)
         {
             PostingCreateResponseModel response = await PostRequest<PostingCreateResponseModel>("v1/report/postings/create",
-                PostingCreateRequestModel.CreateRequestModel(start, end));
+                PostingCreateRequestModel.CreateRequestModel(start, end), cancellationToken);
             if (response.code != -1)
             {
                 throw new InvalidOperationException($"Ozon v1/report/postings/create answered with error code {response.code}");
@@ -88,7 +87,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
         internal static readonly TimeSpan ReportCheckInterval = TimeSpan.FromMinutes(1);
         internal const int MaxReportChecks = 10;
 
-        internal async Task<Uri> WaitForReportFile(string code, TimeProvider timeProvider)
+        internal async Task<Uri> WaitForReportFile(string code, TimeProvider timeProvider, CancellationToken cancellationToken)
         {
             for (int check = 1; check <= MaxReportChecks; check++)
             {
@@ -96,7 +95,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
                     new ReportRequestModel()
                     {
                         code = code
-                    });
+                    }, cancellationToken);
 
                 if (!string.IsNullOrEmpty(response.result.error))
                 {
@@ -110,7 +109,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 
                 if (check < MaxReportChecks)
                 {
-                    await Task.Delay(ReportCheckInterval, timeProvider);
+                    await Task.Delay(ReportCheckInterval, timeProvider, cancellationToken);
                 }
             }
 
@@ -122,12 +121,10 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             internal const string HttpClientName = "ozon-store";
 
             private readonly IHttpClientFactory _httpClientFactory;
-            private readonly ILogger<OzonApiClient> _logger;
 
-            public OzonApiClientFactory(IHttpClientFactory httpClientFactory, ILogger<OzonApiClient> logger)
+            public OzonApiClientFactory(IHttpClientFactory httpClientFactory)
             {
                 _httpClientFactory = httpClientFactory;
-                _logger = logger;
             }
 
             internal OzonApiClient Create(OzonTokensModel token)
@@ -135,7 +132,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
                 HttpClient httpClient = _httpClientFactory.CreateClient(HttpClientName);
                 httpClient.DefaultRequestHeaders.Add("Client-Id", token.ClientId);
                 httpClient.DefaultRequestHeaders.Add("Api-Key", token.ApiKey);
-                return new OzonApiClient(httpClient, _logger);
+                return new OzonApiClient(httpClient);
             }
         }
     }

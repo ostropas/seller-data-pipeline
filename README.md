@@ -44,7 +44,8 @@ flowchart LR
   - 429, 408, 5xx, network errors and attempts that hang are retried up to 5 times with exponential backoff and jitter, starting at 10 seconds; a `Retry-After` header sets the wait instead;
   - 400, 401, 403 and 404 fail at once, so a bad token costs one request, not twenty minutes;
   - an attempt times out after 2 minutes, a call with all its retries after 15; reading a response body is bounded by the client timeout of 17 minutes;
-  - POST requests are retried too, so a lost answer to `v1/report/postings/create` makes Ozon build a second, unused report.
+  - POST requests are retried too, so a lost answer to `v1/report/postings/create` makes Ozon build a second, unused report;
+  - every call takes the run's cancellation token, so Ctrl+C or SIGTERM stops a request, its pending retries and the wait for an Ozon report at once.
 
   A call that still fails, a body that is not valid JSON, is empty or is `null`, and an answer that lacks its wrapper (`result`, `rows`, `data`, `cards`) throw an exception that names the endpoint and status, never the query string or the body. An answer that carries an error flag (Ozon report `code` or `error`, Wildberries `nm-report` `error`, MPStats `error`) throws too; its error text is the only clue to the cause, so it is kept, cut to one line of at most 200 characters. The command fails instead of saving an empty or partial list.
 
@@ -145,7 +146,7 @@ Exit codes, for the scheduler:
 | 2 | Invalid command line or configuration; nothing ran |
 | 130 | Cancelled with Ctrl+C or SIGTERM |
 
-On Ctrl+C or SIGTERM the commands get 5 seconds to stop at the next page or database call; after that the process exits anyway. This is shorter than the 10 seconds `docker stop` waits before it kills the container, so a stopped container still exits with 130. Data already saved stays; a command interrupted before `SaveChanges` writes nothing.
+On Ctrl+C or SIGTERM the commands get 5 seconds to stop: an API request in flight, its retries and the wait for an Ozon report stop at once, other work at the next page or database call; after that the process exits anyway. This is shorter than the 10 seconds `docker stop` waits before it kills the container, so a stopped container still exits with 130. Data already saved stays; a command interrupted before `SaveChanges` writes nothing.
 
 ### Run in Docker
 

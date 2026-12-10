@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using MarketplaceAnalytics.ApiClients.Ozon;
 using MarketplaceAnalytics.Ozon.Analytics;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MarketplaceAnalytics.Tests;
 
@@ -104,6 +103,6 @@ public sealed class OzonAnalyticsTests
 
             return new JsonObject { ["result"] = new JsonObject { ["data"] = data } }.ToJsonString();
         });
-        return new OzonApiClient(handler.CreateClient("https://api-seller.ozon.ru/"), NullLogger<OzonApiClient>.Instance);
+        return new OzonApiClient(handler.CreateClient("https://api-seller.ozon.ru/"));
     }
 }

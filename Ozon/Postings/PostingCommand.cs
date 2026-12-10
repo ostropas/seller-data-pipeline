@@ -18,9 +18,9 @@ internal sealed class PostingCommand : OzonBaseCommand, ICommand
     public async Task Execute(CancellationToken cancellationToken)
     {
         DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
-        string reportCode = await _apiClient.CreatePostingReport(now.AddMonths(-3), now);
+        string reportCode = await _apiClient.CreatePostingReport(now.AddMonths(-3), now, cancellationToken);
 
-        Uri reportFile = await _apiClient.WaitForReportFile(reportCode, _timeProvider);
+        Uri reportFile = await _apiClient.WaitForReportFile(reportCode, _timeProvider, cancellationToken);
         string report = await _reportFileClient.Download(reportFile, cancellationToken);
         List<PostingModel> res = CsvConverter.Parse<PostingModel>(report);
         List<PostingModel> itemsToDelete = new();

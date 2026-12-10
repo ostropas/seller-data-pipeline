@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.WB.Sales
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            List<SaleModel> res = await _apiClient.GetSales(60);
+            List<SaleModel> res = await _apiClient.GetSales(60, cancellationToken);
             res = res.DistinctBy(x => x.srid).ToList();
             if (res.Count == 0) return;
 

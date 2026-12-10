@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using System.Collections.Specialized;
 using System.Net;
 using System.Net.Http.Json;
@@ -13,23 +12,21 @@ namespace MarketplaceAnalytics.ApiClients
 
     public abstract class BaseApiClient : IApiClient
     {
-        private HttpClient _httpClient;
-        protected ILogger _logger;
+        private readonly HttpClient _httpClient;
 
-        public BaseApiClient(HttpClient httpClient, ILogger logger)
+        protected BaseApiClient(HttpClient httpClient)
         {
             _httpClient = httpClient;
-            _logger = logger;
         }
 
-        protected async Task<T> GetRequest<T>(string url, Action<NameValueCollection>? opt = null) =>
-            (await SendGet<T>(url, opt, allowNoContent: false))!;
+        protected async Task<T> GetRequest<T>(string url, Action<NameValueCollection>? opt, CancellationToken cancellationToken) =>
+            (await SendGet<T>(url, opt, allowNoContent: false, cancellationToken))!;
 
         // For endpoints that answer "no data" with 204, an empty body or null; returns null for those answers only.
-        protected Task<T?> GetRequestOrNoContent<T>(string url, Action<NameValueCollection>? opt = null) where T : class =>
-            SendGet<T>(url, opt, allowNoContent: true);
+        protected Task<T?> GetRequestOrNoContent<T>(string url, Action<NameValueCollection>? opt, CancellationToken cancellationToken) where T : class =>
+            SendGet<T>(url, opt, allowNoContent: true, cancellationToken);
 
-        private async Task<T?> SendGet<T>(string url, Action<NameValueCollection>? opt, bool allowNoContent)
+        private async Task<T?> SendGet<T>(string url, Action<NameValueCollection>? opt, bool allowNoContent, CancellationToken cancellationToken)
         {
             UriBuilder uriBuilder = new UriBuilder();
             uriBuilder.Path = url;
@@ -40,27 +37,27 @@ namespace MarketplaceAnalytics.ApiClients
                 uriBuilder.Query = query.ToString();
             }
 
-            using HttpResponseMessage response = await _httpClient.GetAsync(uriBuilder.Uri.PathAndQuery);
-            return await ReadResponse<T>(response, $"GET {uriBuilder.Uri.AbsolutePath}", allowNoContent);
+            using HttpResponseMessage response = await _httpClient.GetAsync(uriBuilder.Uri.PathAndQuery, cancellationToken);
+            return await ReadResponse<T>(response, $"GET {uriBuilder.Uri.AbsolutePath}", allowNoContent, cancellationToken);
         }
 
-        protected async Task<TResponse> PostRequest<TResponse>(string url, object? request)
+        protected async Task<TResponse> PostRequest<TResponse>(string url, object? request, CancellationToken cancellationToken)
         {
             using JsonContent? content = request != null ? JsonContent.Create(request) : null;
-            using HttpResponseMessage response = await _httpClient.PostAsync(url, content);
-            return (await ReadResponse<TResponse>(response, $"POST /{url.TrimStart('/')}", allowNoContent: false))!;
+            using HttpResponseMessage response = await _httpClient.PostAsync(url, content, cancellationToken);
+            return (await ReadResponse<TResponse>(response, $"POST /{url.TrimStart('/')}", allowNoContent: false, cancellationToken))!;
         }
 
         // The endpoint is the method and path only: the query string and the body may carry seller data.
         // Returns null only when allowNoContent is set; every other empty answer throws.
-        private static async Task<T?> ReadResponse<T>(HttpResponseMessage response, string endpoint, bool allowNoContent)
+        private static async Task<T?> ReadResponse<T>(HttpResponseMessage response, string endpoint, bool allowNoContent, CancellationToken cancellationToken)
         {
             if (!response.IsSuccessStatusCode)
             {
                 throw new ApiRequestException($"{endpoint} failed with status {(int)response.StatusCode}", response.StatusCode);
             }
 
-            string data = await response.Content.ReadAsStringAsync();
+            string data = await response.Content.ReadAsStringAsync(cancellationToken);
             bool noContent = response.StatusCode == HttpStatusCode.NoContent || string.IsNullOrWhiteSpace(data) || data.Trim() == "null";
             if (noContent)
             {

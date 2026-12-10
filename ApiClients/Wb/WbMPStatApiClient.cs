@@ -1,15 +1,14 @@
 ﻿using MarketplaceAnalytics.WB.MpStatPrices;
-using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.ApiClients.Wb
 {
     public class WbMPStatApiClient : BaseApiClient
     {
-        public WbMPStatApiClient(HttpClient httpClient, ILogger<WbMPStatApiClient> logger) : base(httpClient, logger)
+        public WbMPStatApiClient(HttpClient httpClient) : base(httpClient)
         {
         }
 
-        public async Task<List<MpStatPricesModel>> GetPrices(string path, int daysOffset)
+        public async Task<List<MpStatPricesModel>> GetPrices(string path, int daysOffset, CancellationToken cancellationToken)
         {
             MpStatPricesResponse res = await GetRequest<MpStatPricesResponse>("api/wb/get/seller", query =>
             {
@@ -19,7 +18,7 @@ namespace MarketplaceAnalytics.ApiClients.Wb
                 query["d1"] = dateStr;
                 query["d2"] = dateStr;
                 query["path"] = path;
-            });
+            }, cancellationToken);
 
             if (res.error)
             {

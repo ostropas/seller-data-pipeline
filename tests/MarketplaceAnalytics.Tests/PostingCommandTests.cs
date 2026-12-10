@@ -79,7 +79,7 @@ public sealed class PostingCommandTests
             : """{"result":{"error":"","file":"https://cdn.ozon.example/report.csv?signature=secret"}}""");
         FixedTimeProvider time = new(DateTimeOffset.UtcNow);
 
-        Uri file = await CreateClient(handler).WaitForReportFile("R-1", time);
+        Uri file = await CreateClient(handler).WaitForReportFile("R-1", time, TestContext.Current.CancellationToken);
 
         Assert.Equal("https://cdn.ozon.example/report.csv?signature=secret", file.ToString());
         Assert.Equal([TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1)], time.Delays);
@@ -91,7 +91,7 @@ public sealed class PostingCommandTests
         StubHttpMessageHandler handler = new("""{"result":{"error":"","file":""}}""");
         FixedTimeProvider time = new(DateTimeOffset.UtcNow);
 
-        TimeoutException error = await Assert.ThrowsAsync<TimeoutException>(() => CreateClient(handler).WaitForReportFile("R-1", time));
+        TimeoutException error = await Assert.ThrowsAsync<TimeoutException>(() => CreateClient(handler).WaitForReportFile("R-1", time, TestContext.Current.CancellationToken));
 
         Assert.Contains("R-1", error.Message);
         Assert.Equal(10, handler.RequestBodies.Count);
@@ -99,7 +99,7 @@ public sealed class PostingCommandTests
     }
 
     private static OzonApiClient CreateClient(StubHttpMessageHandler handler) =>
-        new(handler.CreateClient("https://api-seller.ozon.ru/"), NullLogger<OzonApiClient>.Instance);
+        new(handler.CreateClient("https://api-seller.ozon.ru/"));
 
     private static PostingCommand CreateCommand(StubHttpMessageHandler handler, DateTimeOffset now)
     {

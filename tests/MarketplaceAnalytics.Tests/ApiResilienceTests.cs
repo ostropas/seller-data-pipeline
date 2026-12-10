@@ -122,7 +122,7 @@ public sealed class ApiResilienceTests
 
         OzonApiClient client = provider.GetRequiredService<OzonApiClient.OzonApiClientFactory>()
             .Create(new OzonTokensModel { ClientId = "store-client", ApiKey = "store-key", Name = "Store" });
-        await client.GetStocks<StockItemModelForTests>(0);
+        await client.GetStocks<StockItemModelForTests>(0, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, handler.Requests.Count);
         Assert.All(handler.Requests, request =>
@@ -141,7 +141,7 @@ public sealed class ApiResilienceTests
 
         WbApiClient client = provider.GetRequiredService<WbApiClient.WbApiClientFactory>()
             .Create(new WbTokensModel { AuthKey = "store-token", Name = "Store" });
-        await client.GetStocks(1);
+        await client.GetStocks(1, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, handler.Requests.Count);
         Assert.All(handler.Requests, request =>

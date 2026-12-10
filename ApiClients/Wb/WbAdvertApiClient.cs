@@ -1,23 +1,22 @@
 ﻿using MarketplaceAnalytics.WB.Campaigns;
-using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.ApiClients.Wb
 {
     public class WbAdvertApiClient : BaseApiClient
     {
-        public WbAdvertApiClient(HttpClient httpClient, ILogger<WbAdvertApiClient> logger) : base(httpClient, logger)
+        public WbAdvertApiClient(HttpClient httpClient) : base(httpClient)
         {
         }
 
-        public async Task<List<CampaignResponse>> GetCampaingins()
+        public async Task<List<CampaignResponse>> GetCampaingins(CancellationToken cancellationToken)
         {
 
             // A seller without campaigns gets 204 instead of an empty list.
-            return await GetRequestOrNoContent<List<CampaignResponse>>("adv/v1/adverts") ?? [];
+            return await GetRequestOrNoContent<List<CampaignResponse>>("adv/v1/adverts", null, cancellationToken) ?? [];
         }
 
         // Null when Wildberries has no statistics for the campaign that day and answers with 204.
-        public async Task<CampaignInfoModel?> GetCampaingInfo(CampaignResponse campaign, int daysOffset)
+        public async Task<CampaignInfoModel?> GetCampaingInfo(CampaignResponse campaign, int daysOffset, CancellationToken cancellationToken)
         {
 
             CampaignInfoModel? res = await GetRequestOrNoContent<CampaignInfoModel>("adv/v1/advert", query => {
@@ -27,7 +26,7 @@ namespace MarketplaceAnalytics.ApiClients.Wb
                 query["id"] = campaign.advertId.ToString();
                 query["begin"] = dateStr;
                 query["end"] = dateStr;
-            });
+            }, cancellationToken);
 
             return res;
         }

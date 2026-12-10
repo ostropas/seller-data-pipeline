@@ -33,7 +33,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         internal static async Task<(List<CampaignInfoModel> Infos, AggregateException? Failure)> ReadCampaigns(
             WbAdvertApiClient client, CancellationToken cancellationToken)
         {
-            List<CampaignResponse> campaigns = await client.GetCampaingins();
+            List<CampaignResponse> campaigns = await client.GetCampaingins(cancellationToken);
             List<CampaignInfoModel> infos = new List<CampaignInfoModel>();
             List<(long AdvertId, Exception Error)> failures = new();
 
@@ -43,9 +43,9 @@ namespace MarketplaceAnalytics.WB.Campaigns
                 CampaignInfoModel? info;
                 try
                 {
-                    info = await client.GetCampaingInfo(campaign, 1);
+                    info = await client.GetCampaingInfo(campaign, 1, cancellationToken);
                 }
-                catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                catch (Exception e) when (!cancellationToken.IsCancellationRequested)
                 {
                     failures.Add((campaign.advertId, e));
                     continue;

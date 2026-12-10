@@ -3,7 +3,6 @@ using MarketplaceAnalytics.ApiClients.Wb;
 using MarketplaceAnalytics.Configurable;
 using MarketplaceAnalytics.Ozon.Stocks;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MarketplaceAnalytics.Tests;
 
@@ -13,9 +12,9 @@ public sealed class MultiStoreStocksTests
     public async Task Ozon_stocks_arrive_as_the_multi_store_model_and_carry_the_store_group()
     {
         StubHttpMessageHandler handler = new("""{"result":{"rows":[{"sku":42,"warehouse_name":"Tver","free_to_sell_amount":5}]}}""");
-        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"), NullLogger<OzonApiClient>.Instance);
+        OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"));
 
-        List<ConfigurableStockItemModel> stocks = await client.GetStocks<ConfigurableStockItemModel>(0);
+        List<ConfigurableStockItemModel> stocks = await client.GetStocks<ConfigurableStockItemModel>(0, TestContext.Current.CancellationToken);
         AdditionalInfo info = new("store", "group");
         info.AddAdditionalInfo(stocks);
         info.AddAdditionalGroupInfo(stocks);
@@ -34,9 +33,9 @@ public sealed class MultiStoreStocksTests
     public async Task Wildberries_stocks_map_to_the_configuration_database_model()
     {
         StubHttpMessageHandler handler = new("""[{"nmId":7,"quantity":3,"warehouseName":"Koledino"}]""");
-        WbApiClient client = new(handler.CreateClient("https://statistics-api.wildberries.ru/"), NullLogger<WbApiClient>.Instance);
+        WbApiClient client = new(handler.CreateClient("https://statistics-api.wildberries.ru/"));
 
-        List<WB.Stocks.StockModel> stocks = await client.GetStocks(1);
+        List<WB.Stocks.StockModel> stocks = await client.GetStocks(1, TestContext.Current.CancellationToken);
         new AdditionalInfo("store", "group").AddAdditionalInfo(stocks);
 
         WB.Stocks.StockModel stock = Assert.Single(stocks);

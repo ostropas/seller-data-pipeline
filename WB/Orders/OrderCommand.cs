@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.WB.Orders
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            List<OrderModel> res = await _apiClient.GetOrders(60);
+            List<OrderModel> res = await _apiClient.GetOrders(60, cancellationToken);
             if (res.Count == 0) return;
 
 

@@ -38,6 +38,21 @@ public sealed class IdempotentLoadTests
     }
 
     [Fact]
+    public async Task Stores_money_to_the_kopeck()
+    {
+        await using TestDatabase database = await TestDatabase.Create();
+        await using (WbContext context = database.Wb())
+        {
+            await TestDatabase.MigrateTo(context);
+            await context.UpsertAsync([Report(1, retailAmount: 12345678.91m), Report(2, retailAmount: 0.1m)], ReportKey, Token);
+        }
+
+        await using WbContext check = database.Wb();
+        Assert.Equal([12345678.91m, 0.1m],
+            (await check.WbReports.AsNoTracking().OrderBy(row => row.rrd_id).ToListAsync(Token)).Select(row => row.retail_amount));
+    }
+
+    [Fact]
     public async Task Keeps_the_last_row_when_one_batch_repeats_a_key()
     {
         await using TestDatabase database = await TestDatabase.Create();

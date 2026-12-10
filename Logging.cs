@@ -1,49 +1,64 @@
 ﻿using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics
 {
-    // Customized ILoggerProvider, writes logs to text files
-    public class CustomFileLoggerProvider : ILoggerProvider
+    internal sealed class CustomFileLoggerProvider : ILoggerProvider
     {
         private readonly StreamWriter _logFileWriter;
+        // Command groups run in parallel and StreamWriter is not thread-safe.
+        private readonly Lock _writeLock = new();
+        private bool _disposed;
 
-        public CustomFileLoggerProvider()
+        public CustomFileLoggerProvider() : this(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs"), DateTime.Now, Environment.ProcessId)
         {
-            string logsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs");
-            if (!Directory.Exists(logsPath))
-            {
-                Directory.CreateDirectory(logsPath);
-            }
-            string logPath = Path.Combine(logsPath, $"log_{DateTime.Now.ToString("yyyy_MM_dd_hh_mm")}.txt");
+        }
+
+        // The process id keeps runs started in the same second apart: a second writer could not open the same file.
+        internal CustomFileLoggerProvider(string logsPath, DateTime startedAt, int processId)
+        {
+            Directory.CreateDirectory(logsPath);
+            string logPath = Path.Combine(logsPath, $"log_{startedAt:yyyy_MM_dd_HH_mm_ss}_{processId}.txt");
             _logFileWriter = new StreamWriter(logPath, append: true);
         }
 
         public ILogger CreateLogger(string categoryName)
         {
-            return new CustomFileLogger(categoryName, _logFileWriter);
+            return new CustomFileLogger(categoryName, this);
+        }
+
+        internal void Write(string entry)
+        {
+            lock (_writeLock)
+            {
+                if (_disposed)
+                {
+                    return;
+                }
+
+                _logFileWriter.WriteLine(entry);
+                _logFileWriter.Flush();
+            }
         }
 
         public void Dispose()
         {
-            _logFileWriter.Dispose();
+            lock (_writeLock)
+            {
+                _disposed = true;
+                _logFileWriter.Dispose();
+            }
         }
     }
 
-    // Customized ILogger, writes logs to text files
-    public class CustomFileLogger : ILogger
+    internal sealed class CustomFileLogger : ILogger
     {
         private readonly string _categoryName;
-        private readonly StreamWriter _logFileWriter;
+        private readonly CustomFileLoggerProvider _provider;
 
-        public CustomFileLogger(string categoryName, StreamWriter logFileWriter)
+        public CustomFileLogger(string categoryName, CustomFileLoggerProvider provider)
         {
             _categoryName = categoryName;
-            _logFileWriter = logFileWriter;
+            _provider = provider;
         }
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull
@@ -53,7 +68,6 @@ namespace MarketplaceAnalytics
 
         public bool IsEnabled(LogLevel logLevel)
         {
-            // Ensure that only information level and higher logs are recorded
             return logLevel >= LogLevel.Information;
         }
 
@@ -64,18 +78,19 @@ namespace MarketplaceAnalytics
             Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
-            // Ensure that only information level and higher logs are recorded
             if (!IsEnabled(logLevel))
             {
                 return;
             }
 
-            // Get the formatted log message
-            var message = formatter(state, exception);
+            // The formatter renders the message template only; the exception has to be written separately.
+            string entry = $"[{logLevel}] [{_categoryName}] {formatter(state, exception)}";
+            if (exception is not null)
+            {
+                entry += Environment.NewLine + exception;
+            }
 
-            //Write log messages to text file
-            _logFileWriter.WriteLine($"[{logLevel}] [{_categoryName}] {message}");
-            _logFileWriter.Flush();
+            _provider.Write(entry);
         }
     }
 }

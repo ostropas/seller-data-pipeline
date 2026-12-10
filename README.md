@@ -46,7 +46,7 @@ flowchart LR
 ### Two run modes
 
 - **Single store**: API keys come from `config.json`. Every command whose keys are present is registered.
-- **Multi-store ("configurable")**: if the `Configurable` section is present, store credentials are read from the `ozon_tokens` and `wb_tokens` tables and stock data is collected for every store and store group in one run. This mode collects stocks only and ignores `--groups`.
+- **Multi-store ("configurable")**: if the `Configurable` section is present, store credentials are read from the `ozon_tokens` and `wb_tokens` tables and stock data is collected for every store in one run. Ozon rows also record the store group; `wb_stocks` in the configuration database has no `store_group` column, so Wildberries rows carry only the store. This mode collects stocks only and ignores `--groups`.
 
 ## Getting started
 

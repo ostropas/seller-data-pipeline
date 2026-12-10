@@ -3,14 +3,14 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MarketplaceAnalytics.Ozon.Stocks
 {
-    public class StockModel
+    public class StockModel<TItem> where TItem : StockItemModel
     {
-        public List<StockItemModel> rows { get; set; } = new();
+        public List<TItem> rows { get; set; } = new();
     }
 
-    internal class StockResponse
+    internal class StockResponse<TItem> where TItem : StockItemModel
     {
-        public StockModel result { get; set; } = null!;
+        public StockModel<TItem> result { get; set; } = null!;
     }
 
     public class StockItemModel : IAdditionalModelInfo

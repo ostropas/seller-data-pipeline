@@ -17,15 +17,45 @@ namespace MarketplaceAnalytics.WB.Campaigns
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            List<CampaignResponse> campaigns = await _client.GetCampaingins();
+            (List<CampaignInfoModel> infos, AggregateException? failure) = await ReadCampaigns(_client, cancellationToken);
 
+            _additionalInfo.AddAdditionalInfo(infos);
+            await _context.WbCampaigns.AddRangeAsync(infos, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (failure is not null)
+            {
+                throw failure;
+            }
+        }
+
+        // One unreadable campaign must not cost the others: the command saves what was read, then fails with the rest.
+        internal static async Task<(List<CampaignInfoModel> Infos, AggregateException? Failure)> ReadCampaigns(
+            WbAdvertApiClient client, CancellationToken cancellationToken)
+        {
+            List<CampaignResponse> campaigns = await client.GetCampaingins();
             List<CampaignInfoModel> infos = new List<CampaignInfoModel>();
+            List<(long AdvertId, Exception Error)> failures = new();
 
             foreach (CampaignResponse campaign in campaigns)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                CampaignInfoModel? info = await _client.GetCampaingInfo(campaign, 1);
-                if (info == null) continue;
+                CampaignInfoModel? info;
+                try
+                {
+                    info = await client.GetCampaingInfo(campaign, 1);
+                }
+                catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                {
+                    failures.Add((campaign.advertId, e));
+                    continue;
+                }
+
+                if (info is null)
+                {
+                    continue;
+                }
+
                 info.endTime = campaign.endTime;
                 info.createTime = campaign.createTime;
                 info.changeTime = campaign.changeTime;
@@ -37,9 +67,12 @@ namespace MarketplaceAnalytics.WB.Campaigns
                 infos.Add(info);
             }
 
-            _additionalInfo.AddAdditionalInfo(infos);
-            await _context.WbCampaigns.AddRangeAsync(infos, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            AggregateException? failure = failures.Count == 0
+                ? null
+                : new AggregateException(
+                    $"Wildberries adv/v1/advert failed for {failures.Count} of {campaigns.Count} campaigns: {string.Join(", ", failures.Select(f => f.AdvertId))}",
+                    failures.Select(f => f.Error));
+            return (infos, failure);
         }
 
         public string GetGroup() => "WbCampaign";

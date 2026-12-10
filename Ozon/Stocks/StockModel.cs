@@ -1,15 +1,18 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Newtonsoft.Json;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MarketplaceAnalytics.Ozon.Stocks
 {
     public class StockModel<TItem> where TItem : StockItemModel
     {
+        [JsonProperty(Required = Required.Always)]
         public List<TItem> rows { get; set; } = new();
     }
 
     internal class StockResponse<TItem> where TItem : StockItemModel
     {
+        [JsonProperty(Required = Required.Always)]
         public StockModel<TItem> result { get; set; } = null!;
     }
 

@@ -10,8 +10,9 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
 {
     public class MpStatPricesResponse
     {
-        public List<MpStatPricesModel> data { get; set; } = new();
-        public bool error { get; set; }    
+        // An error answer may come without data; the error flag is checked first.
+        public List<MpStatPricesModel>? data { get; set; }
+        public bool error { get; set; }
     }
 
     public class MpStatPricesModel : IAdditionalModelInfo

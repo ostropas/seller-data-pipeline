@@ -11,7 +11,7 @@ namespace MarketplaceAnalytics.ApiClients.Wb
 
         public async Task<List<MpStatPricesModel>> GetPrices(string path, int daysOffset)
         {
-            MpStatPricesResponse? res = await GetRequest<MpStatPricesResponse>("api/wb/get/seller", query =>
+            MpStatPricesResponse res = await GetRequest<MpStatPricesResponse>("api/wb/get/seller", query =>
             {
                 DateTime date = DateTime.UtcNow.Date;
                 date = date.AddDays(-daysOffset);
@@ -21,12 +21,12 @@ namespace MarketplaceAnalytics.ApiClients.Wb
                 query["path"] = path;
             });
 
-            if (res == null || res.error)
+            if (res.error)
             {
-                return new List<MpStatPricesModel>();
+                throw new InvalidOperationException($"MPStats api/wb/get/seller reported an error for seller {path}");
             }
 
-            return res.data;
+            return res.data ?? throw new InvalidDataException($"MPStats api/wb/get/seller returned no data for seller {path}");
         }
     }
 }

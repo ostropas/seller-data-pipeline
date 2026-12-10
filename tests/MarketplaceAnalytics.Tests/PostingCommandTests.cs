@@ -9,7 +9,7 @@ namespace MarketplaceAnalytics.Tests;
 
 public sealed class PostingCommandTests
 {
-    // Ozon answers with a non-default code, so the command stops before it reads the report or touches the database.
+    // Ozon answers with an error code, so the command fails before it reads the report or touches the database.
     private const string ReportNotCreated = """{"code":5}""";
 
     [Fact]
@@ -17,8 +17,8 @@ public sealed class PostingCommandTests
     {
         StubHttpMessageHandler handler = new(ReportNotCreated);
 
-        await CreateCommand(handler, new DateTimeOffset(2026, 12, 10, 8, 30, 0, TimeSpan.Zero))
-            .Execute(TestContext.Current.CancellationToken);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => CreateCommand(handler, new DateTimeOffset(2026, 12, 10, 8, 30, 0, TimeSpan.Zero))
+            .Execute(TestContext.Current.CancellationToken));
 
         JsonElement filter = JsonDocument.Parse(Assert.Single(handler.RequestBodies)).RootElement.GetProperty("filter");
         Assert.Equal("2026-09-10T08:30:00Z", filter.GetProperty("processed_at_from").GetString());
@@ -34,7 +34,8 @@ public sealed class PostingCommandTests
         {
             StubHttpMessageHandler handler = new(ReportNotCreated);
 
-            await CreateCommand(handler, DateTimeOffset.UtcNow).Execute(TestContext.Current.CancellationToken);
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => CreateCommand(handler, DateTimeOffset.UtcNow).Execute(TestContext.Current.CancellationToken));
 
             Assert.Single(handler.RequestBodies);
         }
@@ -42,6 +43,17 @@ public sealed class PostingCommandTests
         {
             File.Delete(leftover);
         }
+    }
+
+    [Fact]
+    public async Task Fails_when_ozon_answers_the_report_request_with_an_error_code()
+    {
+        StubHttpMessageHandler handler = new(ReportNotCreated);
+
+        InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => CreateCommand(handler, DateTimeOffset.UtcNow).Execute(TestContext.Current.CancellationToken));
+
+        Assert.Equal("Ozon v1/report/postings/create answered with error code 5", error.Message);
     }
 
     [Fact]

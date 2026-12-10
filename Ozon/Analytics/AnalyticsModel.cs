@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -61,11 +62,13 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
     internal class AnalyticsResponseModel
     {
+        [JsonProperty(Required = Required.Always)]
         public AnalyticsResponseItemModel result { get; set; } = null!;
     }
 
     internal class AnalyticsResponseItemModel
     {
+        [JsonProperty(Required = Required.Always)]
         public List<AnalyticsResponseItemDataModel> data { get; set; } = new();
     }
 

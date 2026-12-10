@@ -46,6 +46,10 @@ flowchart LR
   - an attempt times out after 2 minutes, a call with all its retries after 15; reading a response body is bounded by the client timeout of 17 minutes;
   - POST requests are retried too, so a lost answer to `v1/report/postings/create` makes Ozon build a second, unused report.
 
+  A call that still fails, a body that is not valid JSON, is empty or is `null`, and an answer that lacks its wrapper (`result`, `rows`, `data`, `cards`) throw an exception that names the endpoint and status, never the query string or the body. An answer that carries an error flag (Ozon report `code` or `error`, Wildberries `nm-report` `error`, MPStats `error`) throws too; its error text is the only clue to the cause, so it is kept, cut to one line of at most 200 characters. The command fails instead of saving an empty or partial list.
+
+  Exceptions, where "no data" really is an empty answer: Wildberries `reportDetailByPeriod` past its last row and `adv/v1/adverts` for a seller without campaigns may answer 204, an empty body or `null`, which read as an empty list; `adv/v1/advert` answering 204 skips that campaign. `WbCampaign` and `WbPrices` save the campaigns and sellers that were read, then fail the command naming the ones that were not.
+
   The Ozon postings report is polled once a minute, at most 10 times, until its file is ready; an error from Ozon or no file after 10 checks fails the command. The file itself is downloaded without Ozon credentials, and a 403 or 404 on its link fails at once instead of being retried.
 - **Persistence**: EF Core with Npgsql and snake_case naming; three contexts (`OzonContext`, `WbContext`, `ConfigurableContext`), each with its own migrations.
 
@@ -182,7 +186,7 @@ This is the original production code, being improved step by step:
 - [x] One database for every build (no in-memory database in Debug), Dockerfile and Docker Compose setup
 - [x] Exit codes for the scheduler, failures isolated per command group, cancellation on Ctrl+C and SIGTERM
 - [x] HTTP resilience with `Microsoft.Extensions.Http.Resilience` (backoff, rate limits) instead of the hand-written retry loop
-- [ ] Exceptions instead of `null` for failed API calls, and structured logging
+- [x] Exceptions instead of `null` for failed API calls, and structured logging
 - [ ] Idempotent loads (upserts) and removal of the per-row lookups in some commands
 - [x] GitHub Actions CI: build, unit tests and the Docker image on every pull request
 - [ ] Integration tests against PostgreSQL and faked marketplace APIs

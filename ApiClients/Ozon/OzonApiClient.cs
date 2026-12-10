@@ -27,24 +27,14 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
                 warehouse_type = "ALL"
             };
 
-            StockResponse<TItem>? response = await PostRequest<StockResponse<TItem>>("v2/analytics/stock_on_warehouses", request);
-            if (response != null)
-            {
-                return response.result.rows;
-            }
-
-            return new List<TItem>();
+            StockResponse<TItem> response = await PostRequest<StockResponse<TItem>>("v2/analytics/stock_on_warehouses", request);
+            return response.result.rows;
         }
 
         public async Task<List<AnalyticsResponseItemDataModel>> GetAnalytics(AnalyticsRequestModel request)
         {
-            AnalyticsResponseModel? response = await PostRequest<AnalyticsResponseModel>("v1/analytics/data", request);
-            if (response != null)
-            {
-                return response.result.data;
-            }
-
-            return new();
+            AnalyticsResponseModel response = await PostRequest<AnalyticsResponseModel>("v1/analytics/data", request);
+            return response.result.data;
         }
 
         public async Task<List<T>> GetDeliveryItems<T>(int offset, int daysOffset)
@@ -67,39 +57,32 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             };
 
 
-            BaseDeliveryModel<T>? response = await PostRequest<BaseDeliveryModel<T>>("v2/posting/fbo/list", requestModel);
-            if (response != null)
-            {
-                return response.result;
-            }
-            return new();
+            BaseDeliveryModel<T> response = await PostRequest<BaseDeliveryModel<T>>("v2/posting/fbo/list", requestModel);
+            return response.result;
         }
 
         public async Task<OrderSupplyResponseModel> GetOrders(OrderSupplyRequestModel request)
         {
-            OrderSupplyResponseModel? response = await PostRequest<OrderSupplyResponseModel>("v1/supply-order/list", request);
-            return response ?? throw new InvalidOperationException("Ozon v1/supply-order/list request failed");
+            return await PostRequest<OrderSupplyResponseModel>("v1/supply-order/list", request);
         }
 
         public async Task<OrderSupplyItemResponseModel> GetOrderItems(OrderSupplyItemRequestModel request)
         {
-            OrderSupplyItemResponseModel? response = await PostRequest<OrderSupplyItemResponseModel>("v1/supply-order/items", request);
-            return response ?? throw new InvalidOperationException("Ozon v1/supply-order/items request failed");
+            return await PostRequest<OrderSupplyItemResponseModel>("v1/supply-order/items", request);
         }
 
-        public async Task<string?> CreatePostingReport(DateTime start, DateTime end)
+        public async Task<string> CreatePostingReport(DateTime start, DateTime end)
         {
-            PostingCreateResponseModel? response = await PostRequest<PostingCreateResponseModel>("v1/report/postings/create", 
+            PostingCreateResponseModel response = await PostRequest<PostingCreateResponseModel>("v1/report/postings/create",
                 PostingCreateRequestModel.CreateRequestModel(start, end));
-            if (response is null)
-            {
-                throw new InvalidOperationException("Ozon v1/report/postings/create request failed");
-            }
             if (response.code != -1)
             {
-                return null;
+                throw new InvalidOperationException($"Ozon v1/report/postings/create answered with error code {response.code}");
             }
-            return response.result.code;
+
+            return string.IsNullOrEmpty(response.result?.code)
+                ? throw new InvalidDataException("Ozon v1/report/postings/create returned no report code")
+                : response.result.code;
         }
 
         internal static readonly TimeSpan ReportCheckInterval = TimeSpan.FromMinutes(1);
@@ -109,20 +92,15 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
         {
             for (int check = 1; check <= MaxReportChecks; check++)
             {
-                ReportResponseModel? response = await PostRequest<ReportResponseModel>("/v1/report/info",
+                ReportResponseModel response = await PostRequest<ReportResponseModel>("/v1/report/info",
                     new ReportRequestModel()
                     {
                         code = code
                     });
 
-                if (response is null)
-                {
-                    throw new InvalidOperationException("Ozon v1/report/info request failed");
-                }
-
                 if (!string.IsNullOrEmpty(response.result.error))
                 {
-                    throw new InvalidOperationException($"Ozon could not build report {code}: {response.result.error}");
+                    throw new InvalidOperationException($"Ozon could not build report {code}: {ErrorText(response.result.error)}");
                 }
 
                 if (!string.IsNullOrEmpty(response.result.file))

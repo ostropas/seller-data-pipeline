@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -11,12 +12,14 @@ namespace MarketplaceAnalytics.Ozon.Orders
     public class OrderSupplyResponseModel
     {
         public bool has_next { get;set; }
+        [JsonProperty(Required = Required.AllowNull)]
         public List<OrderModel> supply_orders { get; set; } = new();
         public int total_supply_orders_count { get; set; }
     }
     public class OrderSupplyItemResponseModel
     {
         public bool has_next { get;set; }
+        [JsonProperty(Required = Required.AllowNull)]
         public List<OrderItem> items { get; set; } = new();
         public int total_items_count { get; set; }
     }

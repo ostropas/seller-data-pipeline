@@ -18,12 +18,7 @@ internal sealed class PostingCommand : OzonBaseCommand, ICommand
     public async Task Execute(CancellationToken cancellationToken)
     {
         DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
-        string? reportCode = await _apiClient.CreatePostingReport(now.AddMonths(-3), now);
-        if (reportCode is null)
-        {
-            _logger.LogWarning("Ozon did not create a postings report; skipping the postings import");
-            return;
-        }
+        string reportCode = await _apiClient.CreatePostingReport(now.AddMonths(-3), now);
 
         Uri reportFile = await _apiClient.WaitForReportFile(reportCode, _timeProvider);
         string report = await _reportFileClient.Download(reportFile, cancellationToken);

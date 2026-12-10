@@ -23,11 +23,7 @@ namespace MarketplaceAnalytics.WB.NmReport
             while (true && maxIterations-- > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                Data? res = await _client.GetNmReport(1, page);
-                if (res == null)
-                {
-                    break;
-                }
+                Data res = await _client.GetNmReport(1, page);
                 cards.AddRange(res.cards);
                 if (!res.isNextPage) break;
                 page++;

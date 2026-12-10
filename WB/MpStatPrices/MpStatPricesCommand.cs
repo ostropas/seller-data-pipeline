@@ -31,6 +31,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         {
             List<string> sellers = _options.Sellers
                 .Where(seller => !string.IsNullOrWhiteSpace(seller))
+                .Distinct()
                 .ToList();
 
             if (sellers.Count == 0)
@@ -39,20 +40,40 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
                 return;
             }
 
-            List<Task<List<MpStatPricesModel>>> tasks = sellers
-                .Select(seller => _client.GetPrices(seller, 1))
+            (List<MpStatPricesModel> prices, AggregateException? failure) = await ReadPrices(_client, sellers, cancellationToken);
+
+            _additionalInfo.AddAdditionalInfo(prices);
+            await _context.WbMpStatPrices.AddRangeAsync(prices, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (failure is not null)
+            {
+                throw failure;
+            }
+        }
+
+        // One seller that fails must not cost the prices of the others: the command saves what arrived, then fails with the rest.
+        internal static async Task<(List<MpStatPricesModel> Prices, AggregateException? Failure)> ReadPrices(
+            WbMPStatApiClient client, IReadOnlyCollection<string> sellers, CancellationToken cancellationToken)
+        {
+            Dictionary<string, Task<List<MpStatPricesModel>>> requests = sellers.ToDictionary(seller => seller, seller => client.GetPrices(seller, 1));
+
+            Task allRequests = Task.WhenAll(requests.Values);
+            await allRequests.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            List<MpStatPricesModel> prices = requests.Values
+                .Where(request => request.IsCompletedSuccessfully)
+                .SelectMany(request => request.Result)
                 .ToList();
 
-            await Task.WhenAll(tasks);
-
-            foreach (Task<List<MpStatPricesModel>> item in tasks)
-            {
-                if (item.Result.Count == 0) continue;
-
-                _additionalInfo.AddAdditionalInfo(item.Result);
-                await _context.WbMpStatPrices.AddRangeAsync(item.Result, cancellationToken);
-                await _context.SaveChangesAsync(cancellationToken);
-            }
+            List<KeyValuePair<string, Task<List<MpStatPricesModel>>>> failed = requests.Where(request => !request.Value.IsCompletedSuccessfully).ToList();
+            AggregateException? failure = failed.Count == 0
+                ? null
+                : new AggregateException(
+                    $"MPStats prices failed for {failed.Count} of {sellers.Count} sellers: {string.Join(", ", failed.Select(request => request.Key))}",
+                    failed.Select(request => request.Value.Exception?.InnerException ?? new TaskCanceledException(request.Value)));
+            return (prices, failure);
         }
 
         public string GetGroup() => "WbPrices";

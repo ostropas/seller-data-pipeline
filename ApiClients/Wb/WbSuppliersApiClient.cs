@@ -9,7 +9,7 @@ namespace MarketplaceAnalytics.ApiClients.Wb
         {
         }
 
-        public async Task<Data?> GetNmReport(int daysOffset, int page)
+        public async Task<Data> GetNmReport(int daysOffset, int page)
         {
             DateTime currentDate = DateTime.UtcNow.Date;
             string end = string.Format("{0:yyyy-MM-dd} {0:HH:mm:ss}", currentDate);
@@ -25,19 +25,13 @@ namespace MarketplaceAnalytics.ApiClients.Wb
                 page
             };
 
-            NmModel? response = await PostRequest<NmModel>("api/v2/nm-report/detail", request);
-
-            if (response != null)
+            NmModel response = await PostRequest<NmModel>("api/v2/nm-report/detail", request);
+            if (response.error)
             {
-                if (response.error)
-                {
-                    _logger.LogError(response.errorText);
-                    return null;
-                }
-                return response.data;
+                throw new InvalidOperationException($"Wildberries api/v2/nm-report/detail reported an error on page {page}: {ErrorText(response.errorText)}");
             }
 
-            return null;
+            return response.data ?? throw new InvalidDataException($"Wildberries api/v2/nm-report/detail returned no data on page {page}");
         }
     }
 }

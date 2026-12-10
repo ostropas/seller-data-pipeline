@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.ApiClients.Ozon;
+﻿using MarketplaceAnalytics.ApiClients;
+using MarketplaceAnalytics.ApiClients.Ozon;
 using MarketplaceAnalytics.Ozon.Analytics;
 using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
@@ -14,22 +15,9 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            int offset = 0;
-            List<DailyDeliveryItemModel> items = new ();
-
-            int maxCount = 100;
-            while (true && maxCount-- > 0)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var res = await _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(offset, 1, cancellationToken);
-                if (res.Count == 0)
-                {
-                    break;
-                }
-
-                items.AddRange(res);
-                offset += 1000;
-            }
+            List<DailyDeliveryItemModel> items = await OffsetPaging.ReadAll(
+                offset => _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(offset, 1, cancellationToken),
+                OzonApiClient.PageSize, "Ozon v2/posting/fbo/list", cancellationToken);
 
             _additionalInfo.AddAdditionalInfo(items);
 

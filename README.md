@@ -148,6 +148,8 @@ Exit codes, for the scheduler:
 
 On Ctrl+C or SIGTERM the commands get 5 seconds to stop: an API request in flight, its retries and the wait for an Ozon report stop at once, other work at the next page or database call; after that the process exits anyway. This is shorter than the 10 seconds `docker stop` waits before it kills the container, so a stopped container still exits with 130. Data already saved stays; a command interrupted before `SaveChanges` writes nothing.
 
+Logs go to the console and to `logs/log_<start time>_<process id>.txt` next to the binary, one file per run (the start time is local, on a 24-hour clock). Both include the exception of a failed command.
+
 ### Run in Docker
 
 ```bash
@@ -191,8 +193,9 @@ This is the original production code, being improved step by step:
 - [ ] Idempotent loads (upserts) and removal of the per-row lookups in some commands
 - [x] GitHub Actions CI: build, unit tests and the Docker image on every pull request
 - [ ] Integration tests against PostgreSQL and faked marketplace APIs
+- [ ] Fix the report period once per run: the Wildberries report and Ozon deliveries compute it from the clock on every page, so a run that crosses midnight UTC switches period halfway
 
-Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them. `OzonOrder` reads at most 10,000 supply orders and 10,000 items per order (100 pages of 100). Past that limit, or when Ozon returns an empty page or no total count, the command fails instead of saving a partial list. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
+Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
 
 ## License
 

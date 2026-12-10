@@ -13,9 +13,6 @@ namespace MarketplaceAnalytics.ApiClients
 
     public abstract class BaseApiClient : IApiClient
     {
-        private const int _requestsIntervalInSeconds = 300;
-        private const int _requestTries = 5;
-
         private HttpClient _httpClient;
         protected ILogger _logger;
 
@@ -23,23 +20,6 @@ namespace MarketplaceAnalytics.ApiClients
         {
             _httpClient = httpClient;
             _logger = logger;
-        }
-
-        private async Task<HttpResponseMessage> SendWithRetries(Func<Task<HttpResponseMessage>> send)
-        {
-            for (int attempt = 1; ; attempt++)
-            {
-                HttpResponseMessage response = await send();
-                if (response.IsSuccessStatusCode || attempt >= _requestTries)
-                {
-                    return response;
-                }
-
-                string errorData = await response.Content.ReadAsStringAsync();
-                _logger.LogWarning($"Request error: {errorData}");
-                response.Dispose();
-                await Task.Delay(TimeSpan.FromSeconds(_requestsIntervalInSeconds));
-            }
         }
 
         protected async Task<T?> GetRequest<T>(string url, Action<NameValueCollection>? opt = null)
@@ -55,7 +35,7 @@ namespace MarketplaceAnalytics.ApiClients
 
             string pathAndQuery = uriBuilder.Uri.PathAndQuery;
 
-            using HttpResponseMessage response = await SendWithRetries(() => _httpClient.GetAsync(pathAndQuery));
+            using HttpResponseMessage response = await _httpClient.GetAsync(pathAndQuery);
 
             string data = await response.Content.ReadAsStringAsync();
 
@@ -88,12 +68,8 @@ namespace MarketplaceAnalytics.ApiClients
                 _logger.LogInformation("Json data {0}", request);
             }
 
-            // HttpClient disposes request content after sending, so each attempt needs a fresh instance.
-            using HttpResponseMessage response = await SendWithRetries(async () =>
-            {
-                using JsonContent? content = request != null ? JsonContent.Create(request) : null;
-                return await _httpClient.PostAsync(url, content);
-            });
+            using JsonContent? content = request != null ? JsonContent.Create(request) : null;
+            using HttpResponseMessage response = await _httpClient.PostAsync(url, content);
 
             string data = await response.Content.ReadAsStringAsync();
 

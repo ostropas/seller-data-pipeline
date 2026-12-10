@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.Ozon.Analytics;
+﻿using MarketplaceAnalytics.Configurable.Tokens;
+using MarketplaceAnalytics.Ozon.Analytics;
 using MarketplaceAnalytics.Ozon.Delivery;
 using MarketplaceAnalytics.Ozon.Orders;
 using MarketplaceAnalytics.Ozon.Postings;
@@ -11,6 +12,8 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
 {
     public class OzonApiClient : BaseApiClient
     {
+        internal static readonly Uri BaseAddress = new("https://api-seller.ozon.ru/");
+
         public OzonApiClient(HttpClient httpClient, ILogger<OzonApiClient> logger) : base(httpClient, logger)
         {
         }
@@ -99,78 +102,62 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             return response.result.code;
         }
 
-        public async Task<string> LoadReport(string code)
-        {
-            string file = ""; 
+        internal static readonly TimeSpan ReportCheckInterval = TimeSpan.FromMinutes(1);
+        internal const int MaxReportChecks = 10;
 
-            int count = 0;
-            while (count++ < 10)
+        internal async Task<Uri> WaitForReportFile(string code, TimeProvider timeProvider)
+        {
+            for (int check = 1; check <= MaxReportChecks; check++)
             {
                 ReportResponseModel? response = await PostRequest<ReportResponseModel>("/v1/report/info",
                     new ReportRequestModel()
                     {
                         code = code
                     });
-                
-                
+
                 if (response is null)
                 {
                     throw new InvalidOperationException("Ozon v1/report/info request failed");
                 }
 
-                if (response.result.error != "")
+                if (!string.IsNullOrEmpty(response.result.error))
                 {
-                    if (!string.IsNullOrEmpty(response.result.error))
-                    {
-                       _logger.Log(LogLevel.Error, $"LoadReport error: {response.result.error}"); 
-                    }
-
-                    return "";
+                    throw new InvalidOperationException($"Ozon could not build report {code}: {response.result.error}");
                 }
 
-                if (response.result.file == "")
+                if (!string.IsNullOrEmpty(response.result.file))
                 {
-                    await Task.Delay(TimeSpan.FromMinutes(1));
-                    continue;
+                    return new Uri(response.result.file);
                 }
 
-                file = response.result.file;
-                break;
+                if (check < MaxReportChecks)
+                {
+                    await Task.Delay(ReportCheckInterval, timeProvider);
+                }
             }
 
-            string fileContent = "";
-
-            count = 0;
-            HttpClient httpClient = new HttpClient();
-            Uri uri = new Uri(file);
-            while (count++ < 10)
-            {
-                HttpResponseMessage fileResponse = await httpClient.GetAsync(uri);
-                if (!fileResponse.IsSuccessStatusCode)
-                {
-                    await Task.Delay(TimeSpan.FromMinutes(1));
-                    continue;
-                }
-                fileContent = await fileResponse.Content.ReadAsStringAsync();
-                break;
-            }
-            httpClient.Dispose();
-
-            return fileContent;
+            throw new TimeoutException($"Ozon report {code} was not ready after {MaxReportChecks} checks a minute apart");
         }
 
         public class OzonApiClientFactory
         {
-            private ILogger<OzonApiClient> _logger;
+            internal const string HttpClientName = "ozon-store";
 
-            public OzonApiClientFactory(ILogger<OzonApiClient> logger)
+            private readonly IHttpClientFactory _httpClientFactory;
+            private readonly ILogger<OzonApiClient> _logger;
+
+            public OzonApiClientFactory(IHttpClientFactory httpClientFactory, ILogger<OzonApiClient> logger)
             {
+                _httpClientFactory = httpClientFactory;
                 _logger = logger;
             }
 
-            public OzonApiClient Create(HttpClient client)
+            internal OzonApiClient Create(OzonTokensModel token)
             {
-                return new OzonApiClient(client, _logger);
+                HttpClient httpClient = _httpClientFactory.CreateClient(HttpClientName);
+                httpClient.DefaultRequestHeaders.Add("Client-Id", token.ClientId);
+                httpClient.DefaultRequestHeaders.Add("Api-Key", token.ApiKey);
+                return new OzonApiClient(httpClient, _logger);
             }
         }
     }

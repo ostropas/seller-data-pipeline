@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.WB.Orders;
+﻿using MarketplaceAnalytics.Configurable.Tokens;
+using MarketplaceAnalytics.WB.Orders;
 using MarketplaceAnalytics.WB.ReportDetail;
 using MarketplaceAnalytics.WB.Sales;
 using MarketplaceAnalytics.WB.Stocks;
@@ -8,6 +9,8 @@ namespace MarketplaceAnalytics.ApiClients.Wb
 {
     public class WbApiClient : BaseApiClient
     {
+        internal static readonly Uri BaseAddress = new("https://statistics-api.wildberries.ru/");
+
         public WbApiClient(HttpClient httpClient, ILogger<WbApiClient> logger) : base(httpClient, logger)
         {
         }
@@ -92,16 +95,22 @@ namespace MarketplaceAnalytics.ApiClients.Wb
 
         public class WbApiClientFactory
         {
-            private ILogger<WbApiClient> _logger;
+            internal const string HttpClientName = "wb-store";
 
-            public WbApiClientFactory(ILogger<WbApiClient> logger)
+            private readonly IHttpClientFactory _httpClientFactory;
+            private readonly ILogger<WbApiClient> _logger;
+
+            public WbApiClientFactory(IHttpClientFactory httpClientFactory, ILogger<WbApiClient> logger)
             {
+                _httpClientFactory = httpClientFactory;
                 _logger = logger;
             }
 
-            public WbApiClient Create(HttpClient client)
+            internal WbApiClient Create(WbTokensModel token)
             {
-                return new WbApiClient(client, _logger);
+                HttpClient httpClient = _httpClientFactory.CreateClient(HttpClientName);
+                httpClient.DefaultRequestHeaders.Add("Authorization", token.AuthKey);
+                return new WbApiClient(httpClient, _logger);
             }
         }
     }

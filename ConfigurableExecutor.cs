@@ -53,7 +53,7 @@ partial class Program
                 try
                 {
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
-                    OzonApiClient apiClient = _ozonApiClientFactory.Create(CreateClientOzonHttpClient(token));
+                    OzonApiClient apiClient = _ozonApiClientFactory.Create(token);
 
                     int offset = 0;
                     List<ConfigurableStockItemModel> items = new List<ConfigurableStockItemModel>();
@@ -91,7 +91,7 @@ partial class Program
                 try
                 {
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
-                    WbApiClient apiClient = _wbcApiClientFactory.Create(CreateClientWbHttpClient(token));
+                    WbApiClient apiClient = _wbcApiClientFactory.Create(token);
                     // wb_stocks in the configuration database has no store_group column, unlike ozon_stocks.
                     List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1);
                     additionalInfo.AddAdditionalInfo(res);
@@ -103,23 +103,6 @@ partial class Program
                     _logger.LogError(e, "Stocks failed for Wildberries store {Store}", token.Name);
                 }
             }
-        }
-
-        private HttpClient CreateClientOzonHttpClient(OzonTokensModel tokensModel)
-        {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Client-Id", tokensModel.ClientId);
-            httpClient.DefaultRequestHeaders.Add("Api-Key", tokensModel.ApiKey);
-            httpClient.BaseAddress = new Uri("https://api-seller.ozon.ru/");
-            return httpClient;
-        }
-
-        private HttpClient CreateClientWbHttpClient(WbTokensModel tokensModel)
-        {
-            HttpClient httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Authorization", tokensModel.AuthKey);
-            httpClient.BaseAddress = new Uri("https://statistics-api.wildberries.ru/");
-            return httpClient;
         }
     }
 }

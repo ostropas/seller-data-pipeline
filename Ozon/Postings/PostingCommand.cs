@@ -3,14 +3,16 @@ using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.Ozon.Postings;
 
-public class PostingCommand: OzonBaseCommand, ICommand
+internal sealed class PostingCommand : OzonBaseCommand, ICommand
 {
     private readonly TimeProvider _timeProvider;
+    private readonly OzonReportFileClient _reportFileClient;
 
     public PostingCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<PostingCommand> logger, IAdditionalInfo additionalInfo,
-        TimeProvider timeProvider) : base(ozonApiClient, ozonContext, logger, additionalInfo)
+        TimeProvider timeProvider, OzonReportFileClient reportFileClient) : base(ozonApiClient, ozonContext, logger, additionalInfo)
     {
         _timeProvider = timeProvider;
+        _reportFileClient = reportFileClient;
     }
 
     public async Task Execute(CancellationToken cancellationToken)
@@ -23,7 +25,8 @@ public class PostingCommand: OzonBaseCommand, ICommand
             return;
         }
 
-        string report = await _apiClient.LoadReport(reportCode);
+        Uri reportFile = await _apiClient.WaitForReportFile(reportCode, _timeProvider);
+        string report = await _reportFileClient.Download(reportFile, cancellationToken);
         List<PostingModel> res = CsvConverter.Parse<PostingModel>(report);
         List<PostingModel> itemsToDelete = new();
 

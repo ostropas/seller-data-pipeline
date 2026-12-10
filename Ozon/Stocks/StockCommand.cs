@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.ApiClients.Ozon;
+﻿using MarketplaceAnalytics.ApiClients;
+using MarketplaceAnalytics.ApiClients.Ozon;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -19,22 +20,9 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            int offset = 0;
-            List<StockItemModel> items = new List<StockItemModel>();
-
-            int maxCount = 100;
-            while (true && maxCount-- > 0)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                List<StockItemModel> res = await _apiClient.GetStocks<StockItemModel>(offset, cancellationToken);
-                if (res.Count == 0)
-                {
-                    break;
-                }
-
-                items.AddRange(res);
-                offset += 1000;
-            }
+            List<StockItemModel> items = await OffsetPaging.ReadAll(
+                offset => _apiClient.GetStocks<StockItemModel>(offset, cancellationToken),
+                OzonApiClient.PageSize, "Ozon v2/analytics/stock_on_warehouses", cancellationToken);
 
             if (items.Count == 0)
             {

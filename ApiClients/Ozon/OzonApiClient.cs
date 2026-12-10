@@ -12,6 +12,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
     public class OzonApiClient : BaseApiClient
     {
         internal static readonly Uri BaseAddress = new("https://api-seller.ozon.ru/");
+        internal const int PageSize = 1000;
 
         public OzonApiClient(HttpClient httpClient) : base(httpClient)
         {
@@ -21,7 +22,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
         {
             var request = new
             {
-                limit = 1000,
+                limit = PageSize,
                 offset,
                 warehouse_type = "ALL"
             };
@@ -52,7 +53,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
                     analytics_data = true,
                     financial_data = true
                 },
-                limit = 1000
+                limit = PageSize
             };
 
 

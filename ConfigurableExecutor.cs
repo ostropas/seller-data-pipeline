@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics;
+﻿using MarketplaceAnalytics.ApiClients;
+using MarketplaceAnalytics;
 using MarketplaceAnalytics.ApiClients.Ozon;
 using MarketplaceAnalytics.ApiClients.Wb;
 using MarketplaceAnalytics.Configurable;
@@ -55,22 +56,9 @@ partial class Program
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
                     OzonApiClient apiClient = _ozonApiClientFactory.Create(token);
 
-                    int offset = 0;
-                    List<ConfigurableStockItemModel> items = new List<ConfigurableStockItemModel>();
-
-                    int maxCount = 100;
-                    while (true && maxCount-- > 0)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        List<ConfigurableStockItemModel> res = await apiClient.GetStocks<ConfigurableStockItemModel>(offset, cancellationToken);
-                        if (res.Count == 0)
-                        {
-                            break;
-                        }
-
-                        items.AddRange(res);
-                        offset += 1000;
-                    }
+                    List<ConfigurableStockItemModel> items = await OffsetPaging.ReadAll(
+                        offset => apiClient.GetStocks<ConfigurableStockItemModel>(offset, cancellationToken),
+                        OzonApiClient.PageSize, "Ozon v2/analytics/stock_on_warehouses", cancellationToken);
                     additionalInfo.AddAdditionalInfo(items);
                     additionalInfo.AddAdditionalGroupInfo(items);
                     await configurableContext.OzonStocks.AddRangeAsync(items, cancellationToken);

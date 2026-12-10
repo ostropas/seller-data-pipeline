@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.Orders
         public string supplierArticle { get; set; } = string.Empty;
         public string techSize { get; set; } = string.Empty;
         public string barcode { get; set; } = string.Empty;
-        public double totalPrice { get; set; }
+        public decimal totalPrice { get; set; }
         public double discountPercent { get; set; }
         public string warehouseName { get; set; } = string.Empty;
         public string? regionName { get; set; }
@@ -32,8 +32,8 @@ namespace MarketplaceAnalytics.WB.Orders
         public string orderType { get; set; } = string.Empty;
         public DateTime update_time { get; set; }
         public double? spp { get; set; }
-        public double? finishedPrice { get; set; }
-        public double? priceWithDisc { get; set; }
+        public decimal? finishedPrice { get; set; }
+        public decimal? priceWithDisc { get; set; }
         public string? countryName { get; set; }
         public string? oblastOkrugName { get; set; }
         public string? srid { get; set; }

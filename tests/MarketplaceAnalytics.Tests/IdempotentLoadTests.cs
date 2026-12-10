@@ -33,8 +33,26 @@ public sealed class IdempotentLoadTests
 
         await using WbContext check = database.Wb();
         Assert.Equal(
-            [(1L, 100.0), (2L, 250.0), (3L, 300.0)],
+            [(1L, 100m), (2L, 250m), (3L, 300m)],
             (await check.WbReports.AsNoTracking().OrderBy(row => row.rrd_id).ToListAsync(Token)).Select(row => (row.rrd_id, row.retail_amount ?? 0)));
+    }
+
+    [Fact]
+    public async Task Stores_money_to_the_kopeck()
+    {
+        await using TestDatabase database = await TestDatabase.Create();
+        await using (WbContext context = database.Wb())
+        {
+            await TestDatabase.MigrateTo(context);
+            // A real column held about 7 significant digits and a double precision one about 15.
+            await context.UpsertAsync([Sale("s-1", "S1", price: 12345678.91m), Sale("s-2", "S2", price: 0.1m)], SaleKey, Token);
+            await context.UpsertAsync([Report(1, retailAmount: 123456789012345.67m)], ReportKey, Token);
+        }
+
+        await using WbContext check = database.Wb();
+        Assert.Equal([12345678.91m, 0.1m],
+            (await check.WbSales.AsNoTracking().OrderBy(row => row.saleID).ToListAsync(Token)).Select(row => row.totalPrice));
+        Assert.Equal(123456789012345.67m, Assert.Single(await check.WbReports.AsNoTracking().ToListAsync(Token)).retail_amount);
     }
 
     [Fact]
@@ -171,19 +189,19 @@ public sealed class IdempotentLoadTests
         await using OzonContext ozon = database.Ozon();
         await TestDatabase.MigrateTo(ozon);
 
-        Assert.Equal([(1L, 2.0), (2L, 3.0)],
+        Assert.Equal([(1L, 2m), (2L, 3m)],
             (await wb.WbReports.AsNoTracking().OrderBy(row => row.rrd_id).ToListAsync(Token)).Select(row => (row.rrd_id, row.retail_amount ?? 0)));
-        Assert.Equal([("S1", 2f), ("S2", 3f), ("R2", 4f)],
+        Assert.Equal([("S1", 2m), ("S2", 3m), ("R2", 4m)],
             (await wb.WbSales.AsNoTracking().OrderBy(row => row.id).ToListAsync(Token)).Select(row => (row.saleID, row.totalPrice)));
         Assert.Equal([null, null, "o-1"],
             (await wb.WbOrders.AsNoTracking().OrderBy(row => row.id).ToListAsync(Token)).Select(row => row.srid));
-        Assert.Equal([("2026-12-01", 2f), ("2026-12-02", 3f)],
+        Assert.Equal([("2026-12-01", 2m), ("2026-12-02", 3m)],
             (await ozon.OzonAnalytics.AsNoTracking().OrderBy(row => row.ozon_date).ToListAsync(Token)).Select(row => (row.ozon_date, row.revenue)));
     }
 
     private static readonly DateTimeOffset Tuesday = new(2026, 12, 8, 6, 0, 0, TimeSpan.Zero);
 
-    private static ReportModel Report(long rrdId, double retailAmount = 0, string store = "store") => new()
+    private static ReportModel Report(long rrdId, decimal retailAmount = 0, string store = "store") => new()
     {
         rrd_id = rrdId,
         retail_amount = retailAmount,
@@ -203,7 +221,7 @@ public sealed class IdempotentLoadTests
         update_time = new DateTime(2026, 12, 8, 6, 0, 0, DateTimeKind.Utc),
     };
 
-    private static SaleModel Sale(string srid, string saleId, string store = "store", float price = 0) => new()
+    private static SaleModel Sale(string srid, string saleId, string store = "store", decimal price = 0) => new()
     {
         srid = srid,
         saleID = saleId,
@@ -212,7 +230,7 @@ public sealed class IdempotentLoadTests
         update_time = new DateTime(2026, 12, 8, 6, 0, 0, DateTimeKind.Utc),
     };
 
-    private static AnalyticsModel Analytics(string sku, string day, float revenue) => new()
+    private static AnalyticsModel Analytics(string sku, string day, decimal revenue) => new()
     {
         ozon_id = sku,
         ozon_date = day,

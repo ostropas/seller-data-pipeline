@@ -28,6 +28,8 @@ Every table a command writes has a natural key with a unique index, so re-runnin
 
 Flat tables are written with `INSERT … ON CONFLICT DO UPDATE` on their key through [FlexLabs.EntityFrameworkCore.Upsert](https://github.com/artiomchi/FlexLabs.Upsert), wrapped in `DbContextUpsert.UpsertAsync`, which runs all batches in one transaction. A key that appears twice in one API response keeps its last row, and the run logs a warning with the number of rows dropped. Stocks are replaced per store and day (`DbContextUpsert.ReplaceDayAsync`). Rows with child tables (campaigns, product cards, daily deliveries) are replaced instead (`DbContextUpsert.ReplaceAsync`): in one transaction the stored rows with the same keys are deleted, their child rows with them, and the new ones inserted, so their `id` values change on every run and nothing outside should reference them. Wildberries orders without an `srid` (an empty one is stored as `NULL`) are outside the key: they are inserted again on every run, and the run logs a warning with their number. `OzonDelivery` postings and `OzonOrder` supply orders stored before `store_id` existed are matched as well and get the store, unless the store already has its own row for that posting or order; then the old row is left as it is.
 
+Money that arrives with kopecks (prices, sums, payouts, commissions, fees, penalties, advertising spend) is `decimal` in code and `numeric` in the database, read from JSON and CSV without passing through `float`. Amounts the APIs send in whole roubles stay `integer` (Wildberries stock `Price`, campaign `sum_price` and `dailyBudget`, product card `*SumRub` and `avgPriceRub`, several MPStats prices), and Ozon's `client_price`, product `price` and posting `delivery_price` stay the text the APIs send. Rates, percentages, counts, ratings and weights stay floating point.
+
 ## Architecture
 
 ```mermaid
@@ -207,6 +209,7 @@ This is the original production code, being improved step by step:
 - [x] Idempotent loads (upserts on unique natural keys) and removal of the per-row lookups
 - [x] GitHub Actions CI: build, tests and the Docker image on every pull request
 - [x] Integration tests against PostgreSQL in CI
+- [x] Money stored as `numeric` instead of `real` / `double precision`
 - [ ] Fix the report period once per run: the Wildberries report and Ozon deliveries compute it from the clock on every page, so a run that crosses midnight UTC switches period halfway
 
 Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded). The keys of `wb_stocks` (barcode and warehouse) and `wb_mp_stat_prices` (seller and product) are assumed unique within one response; if the API ever sends two rows for one key, the last one is kept. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.

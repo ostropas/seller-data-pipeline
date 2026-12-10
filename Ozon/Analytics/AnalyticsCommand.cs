@@ -1,6 +1,7 @@
 ﻿using MarketplaceAnalytics.ApiClients;
 using MarketplaceAnalytics.ApiClients.Ozon;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Reflection;
 
@@ -81,10 +82,10 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                     if (i < requestModel.metrics.Count && i < item.metrics.Count)
                     {
                         string metricName = requestModel.metrics[i];
-                        float metricValue = item.metrics[i];
+                        decimal metricValue = item.metrics[i];
                         PropertyInfo prop = type.GetProperty(metricName)
                             ?? throw new InvalidOperationException($"{nameof(AnalyticsModel)} has no property for metric '{metricName}'");
-                        prop.SetValue(newModel, metricValue, null);
+                        prop.SetValue(newModel, Convert.ChangeType(metricValue, prop.PropertyType, CultureInfo.InvariantCulture), null);
                     } else
                     {
                         throw new InvalidOperationException(
@@ -117,10 +118,10 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                     if (i < requestModel.metrics.Count && i < item.metrics.Count)
                     {
                         string metricName = requestModel.metrics[i];
-                        float metricValue = item.metrics[i];
+                        decimal metricValue = item.metrics[i];
                         PropertyInfo prop = type.GetProperty(metricName)
                             ?? throw new InvalidOperationException($"{nameof(AnalyticsModel)} has no property for metric '{metricName}'");
-                        prop.SetValue(newModel, metricValue, null);
+                        prop.SetValue(newModel, Convert.ChangeType(metricValue, prop.PropertyType, CultureInfo.InvariantCulture), null);
                     } else
                     {
                         throw new InvalidOperationException(

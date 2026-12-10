@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.Sales
         public string supplierArticle { get; set; } = string.Empty;
         public string techSize { get; set; } = string.Empty;
         public string barcode { get; set; } = string.Empty;
-        public float totalPrice { get; set; }
+        public decimal totalPrice { get; set; }
         public int discountPercent { get; set; }
         public bool isSupply { get; set; }
         public bool isRealization { get; set; }
@@ -28,9 +28,9 @@ namespace MarketplaceAnalytics.WB.Sales
         public string saleID { get; set; } = string.Empty;
         public long odid { get; set; }
         public float spp { get; set; }
-        public float forPay { get; set; }
-        public float finishedPrice { get; set; }
-        public float priceWithDisc { get; set; }
+        public decimal forPay { get; set; }
+        public decimal finishedPrice { get; set; }
+        public decimal priceWithDisc { get; set; }
         public int nmId { get; set; }
         public string subject { get; set; } = string.Empty;
         public string category { get; set; } = string.Empty;

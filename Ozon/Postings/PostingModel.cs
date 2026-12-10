@@ -13,22 +13,22 @@ public class PostingModel : IAdditionalModelInfo
     public string status { get; set; } = "";
     public DateTime delivery_date { get; set; }
     public DateTime delivery_start_date { get; set; }
-    public float sum { get; set; }
+    public decimal sum { get; set; }
     public string send_currency { get; set; } = "";
     public string name { get; set; } = "";
     public long ozon_id { get; set; }
     public string article { get; set; } = "";
-    public float final_sum { get; set; }
+    public decimal final_sum { get; set; }
     public string item_currency { get; set; } = "";
-    public float customer_price { get; set; }
+    public decimal customer_price { get; set; }
     public string customer_currency { get; set; } = "";
     public int count { get; set; }
     public string delivery_price { get; set; } = "";
     public string related_deliveries { get; set; } = "";
     public string repurchase { get; set; } = "";
-    public float price_before_sales { get; set; }
+    public decimal price_before_sales { get; set; }
     public string sale_percent { get; set; } = "";
-    public float sale_in_currency { get; set; }
+    public decimal sale_in_currency { get; set; }
     public string sale_name { get; set; } = "";
     public float weight { get; set; }
     

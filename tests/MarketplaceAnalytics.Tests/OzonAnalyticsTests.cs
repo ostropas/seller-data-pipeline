@@ -28,7 +28,7 @@ public sealed class OzonAnalyticsTests
         AnalyticsModel row = Assert.Single(rows);
         Assert.Equal(Yesterday, row.ozon_date);
         Assert.Equal(ValueOf("hits_view", Yesterday), row.hits_view);
-        Assert.Equal(ValueOf("revenue", Yesterday), row.revenue);
+        Assert.Equal(RevenueOf(Yesterday), row.revenue);
         Assert.Equal(ValueOf("ordered_units", Yesterday), row.ordered_units);
         Assert.Equal(ValueOf("position_category", Yesterday), row.position_category);
     }
@@ -70,11 +70,14 @@ public sealed class OzonAnalyticsTests
 
         AnalyticsModel row = Assert.Single(rows);
         Assert.Equal("1", row.ozon_id);
-        Assert.Equal(ValueOf("revenue", Yesterday), row.revenue);
+        Assert.Equal(RevenueOf(Yesterday), row.revenue);
     }
 
     // Each value encodes its metric and day, so a value written into the wrong row is visible.
     private static float ValueOf(string metric, string day) => (day == Yesterday ? 1000 : 9000) + Array.IndexOf(AllMetrics, metric);
+
+    // Beyond what a float holds, so revenue read through float would lose the kopecks.
+    private static decimal RevenueOf(string day) => day == Yesterday ? 12345678.91m : 98765432.19m;
 
     private static OzonApiClient FakeOzon(params (string Sku, string Day)[] rows) => FakeOzon(rows, rows);
 
@@ -96,7 +99,7 @@ public sealed class OzonAnalyticsTests
                     data.Add(new JsonObject
                     {
                         ["dimensions"] = new JsonArray(new JsonObject { ["id"] = sku, ["name"] = $"Product {sku}" }, new JsonObject { ["id"] = day }),
-                        ["metrics"] = new JsonArray(metrics.Select(metric => (JsonNode)ValueOf(metric, day)).ToArray()),
+                        ["metrics"] = new JsonArray(metrics.Select(metric => metric == "revenue" ? (JsonNode)RevenueOf(day) : ValueOf(metric, day)).ToArray()),
                     });
                 }
             }

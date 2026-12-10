@@ -24,9 +24,9 @@ public sealed class CsvConverterTests : IDisposable
     public void Reads_decimal_points_on_a_server_with_a_russian_culture()
     {
         Assert.Equal(",", CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator);
-        PostingModel posting = Assert.Single(CsvConverter.Parse<PostingModel>(Report(Row(("sum", "1234.56"), ("weight", "0.35")))));
+        PostingModel posting = Assert.Single(CsvConverter.Parse<PostingModel>(Report(Row(("sum", "12345678.91"), ("weight", "0.35")))));
 
-        Assert.Equal(1234.56f, posting.sum);
+        Assert.Equal(12345678.91m, posting.sum);
         Assert.Equal(0.35f, posting.weight);
     }
 
@@ -119,9 +119,10 @@ public sealed class CsvConverterTests : IDisposable
     [InlineData("Infinity")]
     [InlineData("1e5")]
     [InlineData("1,234.56")]
-    public void Rejects_numbers_that_are_not_plain_decimals(string sum)
+    public void Rejects_numbers_that_are_not_plain_decimals(string number)
     {
-        Assert.Throws<InvalidDataException>(() => CsvConverter.Parse<PostingModel>(Report(Row(("sum", sum)))));
+        Assert.Throws<InvalidDataException>(() => CsvConverter.Parse<PostingModel>(Report(Row(("sum", number)))));
+        Assert.Throws<InvalidDataException>(() => CsvConverter.Parse<PostingModel>(Report(Row(("weight", number)))));
     }
 
     [Theory]

@@ -31,8 +31,8 @@ namespace MarketplaceAnalytics.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("id"));
 
-                    b.Property<float>("adv_sum_all")
-                        .HasColumnType("real")
+                    b.Property<decimal>("adv_sum_all")
+                        .HasColumnType("numeric")
                         .HasColumnName("adv_sum_all");
 
                     b.Property<float>("adv_view_all")
@@ -126,8 +126,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("real")
                         .HasColumnName("returns");
 
-                    b.Property<float>("revenue")
-                        .HasColumnType("real")
+                    b.Property<decimal>("revenue")
+                        .HasColumnType("numeric")
                         .HasColumnName("revenue");
 
                     b.Property<float>("session_view")
@@ -389,8 +389,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("text")
                         .HasColumnName("client_price");
 
-                    b.Property<double>("commission_amount")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("commission_amount")
+                        .HasColumnType("numeric")
                         .HasColumnName("commission_amount");
 
                     b.Property<long>("commission_percent")
@@ -406,16 +406,16 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("financial_data_id");
 
-                    b.Property<double>("old_price")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("old_price")
+                        .HasColumnType("numeric")
                         .HasColumnName("old_price");
 
-                    b.Property<double>("payout")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("payout")
+                        .HasColumnType("numeric")
                         .HasColumnName("payout");
 
-                    b.Property<double>("price")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("price")
+                        .HasColumnType("numeric")
                         .HasColumnName("price");
 
                     b.Property<long>("product_id")
@@ -430,8 +430,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("total_discount_percent");
 
-                    b.Property<double>("total_discount_value")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("total_discount_value")
+                        .HasColumnType("numeric")
                         .HasColumnName("total_discount_value");
 
                     b.HasKey("id")
@@ -597,8 +597,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("text")
                         .HasColumnName("client_price");
 
-                    b.Property<double>("commission_amount")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("commission_amount")
+                        .HasColumnType("numeric")
                         .HasColumnName("commission_amount");
 
                     b.Property<long>("commission_percent")
@@ -614,16 +614,16 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("financial_data_id");
 
-                    b.Property<double>("old_price")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("old_price")
+                        .HasColumnType("numeric")
                         .HasColumnName("old_price");
 
-                    b.Property<double>("payout")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("payout")
+                        .HasColumnType("numeric")
                         .HasColumnName("payout");
 
-                    b.Property<double>("price")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("price")
+                        .HasColumnType("numeric")
                         .HasColumnName("price");
 
                     b.Property<long>("product_id")
@@ -638,8 +638,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("total_discount_percent");
 
-                    b.Property<double>("total_discount_value")
-                        .HasColumnType("double precision")
+                    b.Property<decimal>("total_discount_value")
+                        .HasColumnType("numeric")
                         .HasColumnName("total_discount_value");
 
                     b.HasKey("id")
@@ -883,8 +883,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("text")
                         .HasColumnName("customer_currency");
 
-                    b.Property<float>("customer_price")
-                        .HasColumnType("real")
+                    b.Property<decimal>("customer_price")
+                        .HasColumnType("numeric")
                         .HasColumnName("customer_price");
 
                     b.Property<DateTime>("delivery_date")
@@ -900,8 +900,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("delivery_start_date");
 
-                    b.Property<float>("final_sum")
-                        .HasColumnType("real")
+                    b.Property<decimal>("final_sum")
+                        .HasColumnType("numeric")
                         .HasColumnName("final_sum");
 
                     b.Property<string>("item_currency")
@@ -928,8 +928,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("text")
                         .HasColumnName("posting_id");
 
-                    b.Property<float>("price_before_sales")
-                        .HasColumnType("real")
+                    b.Property<decimal>("price_before_sales")
+                        .HasColumnType("numeric")
                         .HasColumnName("price_before_sales");
 
                     b.Property<string>("related_deliveries")
@@ -942,8 +942,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("text")
                         .HasColumnName("repurchase");
 
-                    b.Property<float>("sale_in_currency")
-                        .HasColumnType("real")
+                    b.Property<decimal>("sale_in_currency")
+                        .HasColumnType("numeric")
                         .HasColumnName("sale_in_currency");
 
                     b.Property<string>("sale_name")
@@ -979,8 +979,8 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("text")
                         .HasColumnName("store_id");
 
-                    b.Property<float>("sum")
-                        .HasColumnType("real")
+                    b.Property<decimal>("sum")
+                        .HasColumnType("numeric")
                         .HasColumnName("sum");
 
                     b.Property<DateTime>("update_time")

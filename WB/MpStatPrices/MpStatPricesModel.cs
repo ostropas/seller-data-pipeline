@@ -27,11 +27,11 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         public int balance_fbs { get; set; }
         public int comments { get; set; }
         public int rating { get; set; }
-        public double final_price { get; set; }
-        public double final_price_max { get; set; }
-        public double final_price_min { get; set; }
-        public double final_price_average { get; set; }
-        public double final_price_median { get; set; }
+        public decimal final_price { get; set; }
+        public decimal final_price_max { get; set; }
+        public decimal final_price_min { get; set; }
+        public decimal final_price_average { get; set; }
+        public decimal final_price_median { get; set; }
         public int basic_sale { get; set; }
         public int basic_price { get; set; }
         public int promo_sale { get; set; }
@@ -42,7 +42,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         public double sales_per_day_average { get; set; }
         public int revenue { get; set; }
         public int revenue_potential { get; set; }
-        public double revenue_average { get; set; }
+        public decimal revenue_average { get; set; }
         public int lost_profit { get; set; }
         public double lost_profit_percent { get; set; }
         public int days_in_stock { get; set; }

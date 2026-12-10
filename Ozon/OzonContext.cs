@@ -24,5 +24,15 @@ namespace MarketplaceAnalytics.Ozon
         public DbSet<AnalyticsModel> OzonAnalytics { get; set; }
         public DbSet<OrderModel> OzonSupplyOrders { get; set; }
         public DbSet<PostingModel> OzonPostings { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<AnalyticsModel>().HasIndex(row => new { row.store_id, row.ozon_id, row.ozon_date }).IsUnique();
+            modelBuilder.Entity<PostingModel>().HasIndex(row => new { row.store_id, row.posting_id, row.ozon_id }).IsUnique();
+            modelBuilder.Entity<StockItemModel>().HasIndex(row => new { row.store_id, row.sku, row.warehouse_name, row.snapshot_date }).IsUnique();
+            modelBuilder.Entity<DeliveryItemModel>().HasIndex(row => new { row.store_id, row.posting_number }).IsUnique();
+            modelBuilder.Entity<DailyDeliveryItemModel>().HasIndex(row => new { row.store_id, row.posting_number, row.snapshot_date }).IsUnique();
+            modelBuilder.Entity<OrderModel>().HasIndex(row => new { row.store_id, row.supply_order_id }).IsUnique();
+        }
     }
 }

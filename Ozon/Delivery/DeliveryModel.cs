@@ -142,5 +142,8 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
     public class DeliveryItemModel : BaseDeliveryItemModel<Product, AnalyticsData, FinancialData>{}
 
-    public class DailyDeliveryItemModel : BaseDeliveryItemModel<DailyProduct, DailyAnalyticsData, DailyFinancialData> { }
+    public class DailyDeliveryItemModel : BaseDeliveryItemModel<DailyProduct, DailyAnalyticsData, DailyFinancialData>, IDailySnapshot
+    {
+        public DateOnly snapshot_date { get; set; }
+    }
 }

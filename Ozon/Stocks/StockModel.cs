@@ -16,7 +16,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         public StockModel<TItem> result { get; set; } = null!;
     }
 
-    public class StockItemModel : IAdditionalModelInfo
+    public class StockItemModel : IAdditionalModelInfo, IDailySnapshot
     {
         public long sku { get; set; }
         public string warehouse_name { get;set; } = string.Empty;
@@ -26,6 +26,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
         public int free_to_sell_amount { get; set; }
         public int reserved_amount { get; set; }
         public DateTime update_time { get; set; }
+        public DateOnly snapshot_date { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }

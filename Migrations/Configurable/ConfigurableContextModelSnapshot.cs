@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.Migrations.Configurable
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -122,6 +122,10 @@ namespace MarketplaceAnalytics.Migrations.Configurable
                         .HasColumnType("bigint")
                         .HasColumnName("sku");
 
+                    b.Property<DateOnly>("snapshot_date")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
                     b.Property<string>("store_group")
                         .IsRequired()
                         .HasColumnType("text")
@@ -143,6 +147,10 @@ namespace MarketplaceAnalytics.Migrations.Configurable
 
                     b.HasKey("id")
                         .HasName("pk_ozon_stocks");
+
+                    b.HasIndex("store_id", "sku", "warehouse_name", "snapshot_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ozon_stocks_store_id_sku_warehouse_name_snapshot_date");
 
                     b.ToTable("ozon_stocks", (string)null);
                 });
@@ -212,6 +220,10 @@ namespace MarketplaceAnalytics.Migrations.Configurable
                         .HasColumnType("integer")
                         .HasColumnName("quantity_full");
 
+                    b.Property<DateOnly>("snapshot_date")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
                     b.Property<string>("store_id")
                         .IsRequired()
                         .HasColumnType("text")
@@ -243,6 +255,10 @@ namespace MarketplaceAnalytics.Migrations.Configurable
 
                     b.HasKey("id")
                         .HasName("pk_wb_stocks");
+
+                    b.HasIndex("store_id", "barcode", "warehouseName", "snapshot_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_stocks_store_id_barcode_warehouse_name_snapshot_date");
 
                     b.ToTable("wb_stocks", (string)null);
                 });

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace MarketplaceAnalytics.WB.Stocks
 {
-    public class StockModel : IAdditionalModelInfo
+    public class StockModel : IAdditionalModelInfo, IDailySnapshot
     {
         public DateTime lastChangeDate { get; set; }
         public string supplierArticle { get; set; } = string.Empty;
@@ -28,6 +28,7 @@ namespace MarketplaceAnalytics.WB.Stocks
         public int Price { get; set; }
         public int Discount { get; set; }
         public DateTime update_time { get; set; }
+        public DateOnly snapshot_date { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int id { get; set; }

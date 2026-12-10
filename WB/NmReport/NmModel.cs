@@ -16,7 +16,7 @@ namespace MarketplaceAnalytics.WB.NmReport
     }
 
     [Table("wb_nm_cards")]
-    public class CardModel : IAdditionalModelInfo
+    public class CardModel : IAdditionalModelInfo, IDailySnapshot
     {
         public int nmID { get; set; }
         public string vendorCode { get; set; } = string.Empty;
@@ -30,6 +30,7 @@ namespace MarketplaceAnalytics.WB.NmReport
         public long id { get; set; }
         public string store_id { get; set; } = string.Empty;
         public DateTime update_time { get; set; }
+        public DateOnly snapshot_date { get; set; }
     }
 
     [Table("wb_nm_conversions")]

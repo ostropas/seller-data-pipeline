@@ -30,5 +30,25 @@ namespace MarketplaceAnalytics.WB
         public DbSet<MpStatPricesModel> WbMpStatPrices{ get; set; }
         public DbSet<CampaignInfoModel> WbCampaigns { get; set; }
         public DbSet<CardModel> WbNmCards { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ReportModel>().HasIndex(row => new { row.store_id, row.rrd_id }).IsUnique();
+            // A sale and its return share an srid; saleID tells them apart.
+            modelBuilder.Entity<SaleModel>().HasIndex(row => new { row.store_id, row.saleID }).IsUnique();
+            modelBuilder.Entity<OrderModel>().HasIndex(row => new { row.store_id, row.srid }).IsUnique();
+            modelBuilder.Entity<StockModel>().HasIndex(row => new { row.store_id, row.barcode, row.warehouseName, row.snapshot_date }).IsUnique();
+            modelBuilder.Entity<MpStatPricesModel>().HasIndex(row => new { row.store_id, row.seller, row.id, row.snapshot_date }).IsUnique();
+            modelBuilder.Entity<CardModel>().HasIndex(row => new { row.store_id, row.nmID, row.snapshot_date }).IsUnique();
+            modelBuilder.Entity<CampaignInfoModel>().HasIndex(row => new { row.store_id, row.advertId, row.snapshot_date }).IsUnique();
+
+            // Every other child of a card already cascades; without these, deleting a card fails on its conversions.
+            modelBuilder.Entity<Conversions>().HasOne(row => row.SelectedPeriod).WithOne(period => period.conversions)
+                .HasForeignKey<Conversions>("selectedPeriod").OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Conversions>().HasOne(row => row.PreviousPeriod).WithOne(period => period.conversions)
+                .HasForeignKey<Conversions>("previousPeriod").OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Conversions>().HasOne(row => row.PeriodComparison).WithOne(period => period.conversions)
+                .HasForeignKey<Conversions>("periodComparison").OnDelete(DeleteBehavior.Cascade);
+        }
     }
 }

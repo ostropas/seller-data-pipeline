@@ -62,8 +62,7 @@ partial class Program
                     while (true && maxCount-- > 0)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        List<ConfigurableStockItemModel> res = (await apiClient.GetStocks(offset)).
-                            Cast<ConfigurableStockItemModel>().ToList();
+                        List<ConfigurableStockItemModel> res = await apiClient.GetStocks<ConfigurableStockItemModel>(offset);
                         if (res.Count == 0)
                         {
                             break;
@@ -93,9 +92,9 @@ partial class Program
                 {
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName);
                     WbApiClient apiClient = _wbcApiClientFactory.Create(CreateClientWbHttpClient(token));
-                    var res = (await apiClient.GetStocks(1)).Cast<MarketplaceAnalytics.WB.Stocks.ConfigurableStockItemModel>();
+                    // wb_stocks in the configuration database has no store_group column, unlike ozon_stocks.
+                    List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1);
                     additionalInfo.AddAdditionalInfo(res);
-                    additionalInfo.AddAdditionalGroupInfo(res);
                     await configurableContext.WbStocks.AddRangeAsync(res, cancellationToken);
                 }
                 catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)

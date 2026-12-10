@@ -11,11 +11,11 @@ It was built and run in production in 2023–2024 to give marketplace sellers on
 | Source | Command group | Data | Tables |
 |---|---|---|---|
 | Ozon | `OzonStock` | Stock levels per warehouse | `ozon_stocks` |
-| Ozon | `OzonDelivery` | FBO postings for the last 60 days, with analytics and financial data | `ozon_products`, `ozon_delivery_*`, `ozon_financial_product` |
+| Ozon | `OzonDelivery` | FBO postings for the last 60 days, with analytics and financial data; postings already stored are matched by posting number and get their status, commission and payout updated | `ozon_products`, `ozon_delivery_*`, `ozon_financial_product` |
 | Ozon | `OzonDailyDelivery` | FBO postings for the last day | `ozon_daily_*` |
 | Ozon | `OzonAnalytics` | Daily product analytics metrics | `ozon_analytics` |
 | Ozon | `OzonOrder` | Supply orders and their items | `ozon_supply_orders`, `ozon_order_supply_*` |
-| Ozon | `OzonPosting` | Postings report (CSV export from the Ozon reports API) | `ozon_posting_main` |
+| Ozon | `OzonPosting` | Postings report (CSV export from the Ozon reports API) for the last 3 months (UTC); an empty report, a row with the wrong number of columns or a value that does not parse fails the command | `ozon_posting_main` |
 | Wildberries | `WbStock` | Stock levels | `wb_stocks` |
 | Wildberries | `WbOrder` | Orders for the last 60 days, de-duplicated by `srid` | `wb_orders` |
 | Wildberries | `WbSale` | Sales for the last 60 days | `wb_sales` |
@@ -46,7 +46,7 @@ flowchart LR
 ### Two run modes
 
 - **Single store**: API keys come from `config.json`. Every command whose keys are present is registered.
-- **Multi-store ("configurable")**: if the `Configurable` section is present, store credentials are read from the `ozon_tokens` and `wb_tokens` tables and stock data is collected for every store and store group in one run. This mode collects stocks only and ignores `--groups`.
+- **Multi-store ("configurable")**: if the `Configurable` section is present, store credentials are read from the `ozon_tokens` and `wb_tokens` tables and stock data is collected for every store in one run. Ozon rows also record the store group; `wb_stocks` in the configuration database has no `store_group` column, so Wildberries rows carry only the store. This mode collects stocks only and ignores `--groups`.
 
 ## Getting started
 
@@ -181,7 +181,7 @@ This is the original production code, being improved step by step:
 - [x] GitHub Actions CI: build, unit tests and the Docker image on every pull request
 - [ ] Integration tests against PostgreSQL and faked marketplace APIs
 
-Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them.
+Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them. `OzonOrder` reads at most 10,000 supply orders and 10,000 items per order (100 pages of 100). Past that limit, or when Ozon returns an empty page or no total count, the command fails instead of saving a partial list. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
 
 ## License
 

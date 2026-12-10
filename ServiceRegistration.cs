@@ -13,6 +13,7 @@ using MarketplaceAnalytics.WB.ReportDetail;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace MarketplaceAnalytics;
@@ -21,6 +22,7 @@ internal static class ServiceRegistration
 {
     public static IServiceCollection AddMarketplaceAnalytics(this IServiceCollection services, IConfiguration configuration)
     {
+        services.TryAddSingleton(TimeProvider.System);
         services.AddOptions<StoreOptions>().Bind(configuration);
         services.AddTransient<IAdditionalInfo>(provider =>
             new AdditionalInfo(provider.GetRequiredService<IOptions<StoreOptions>>().Value.StoreId, ""));

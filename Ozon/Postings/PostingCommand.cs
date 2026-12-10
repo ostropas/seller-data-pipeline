@@ -5,29 +5,26 @@ namespace MarketplaceAnalytics.Ozon.Postings;
 
 public class PostingCommand: OzonBaseCommand, ICommand
 {
-    public PostingCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<PostingCommand> logger, IAdditionalInfo additionalInfo) : base(ozonApiClient, ozonContext, logger, additionalInfo)
+    private readonly TimeProvider _timeProvider;
+
+    public PostingCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<PostingCommand> logger, IAdditionalInfo additionalInfo,
+        TimeProvider timeProvider) : base(ozonApiClient, ozonContext, logger, additionalInfo)
     {
+        _timeProvider = timeProvider;
     }
 
     public async Task Execute(CancellationToken cancellationToken)
     {
-        string getReport = "";
-        if (File.Exists("report.csv"))
+        DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+        string? reportCode = await _apiClient.CreatePostingReport(now.AddMonths(-3), now);
+        if (reportCode is null)
         {
-            getReport = await File.ReadAllTextAsync("report.csv", cancellationToken);
-        }
-        else
-        {
-            string? reportCode = await _apiClient.CreatePostingReport(DateTime.Now.AddMonths(-3), DateTime.Now);
-            if (reportCode is null)
-            {
-                _logger.LogWarning("Ozon did not create a postings report; skipping the postings import");
-                return;
-            }
-            getReport = await _apiClient.LoadReport(reportCode);
+            _logger.LogWarning("Ozon did not create a postings report; skipping the postings import");
+            return;
         }
 
-        List<PostingModel> res = CsvConverter.CovertFromFile<PostingModel>(getReport);
+        string report = await _apiClient.LoadReport(reportCode);
+        List<PostingModel> res = CsvConverter.Parse<PostingModel>(report);
         List<PostingModel> itemsToDelete = new();
 
         foreach (PostingModel postingModel in res)

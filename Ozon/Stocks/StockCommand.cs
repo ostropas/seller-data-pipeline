@@ -26,7 +26,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
             while (true && maxCount-- > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                List<StockItemModel> res = await _apiClient.GetStocks(offset);
+                List<StockItemModel> res = await _apiClient.GetStocks<StockItemModel>(offset);
                 if (res.Count == 0)
                 {
                     break;

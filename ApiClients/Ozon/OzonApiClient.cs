@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
         {
         }
 
-        public async Task<List<StockItemModel>> GetStocks(int offset)
+        public async Task<List<TItem>> GetStocks<TItem>(int offset) where TItem : StockItemModel
         {
             var request = new
             {
@@ -24,13 +24,13 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
                 warehouse_type = "ALL"
             };
 
-            StockResponse? response = await PostRequest<StockResponse>("v2/analytics/stock_on_warehouses", request);
+            StockResponse<TItem>? response = await PostRequest<StockResponse<TItem>>("v2/analytics/stock_on_warehouses", request);
             if (response != null)
             {
                 return response.result.rows;
             }
 
-            return new List<StockItemModel>();
+            return new List<TItem>();
         }
 
         public async Task<List<AnalyticsResponseItemDataModel>> GetAnalytics(AnalyticsRequestModel request)

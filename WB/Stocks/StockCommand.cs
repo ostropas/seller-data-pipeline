@@ -22,8 +22,7 @@ namespace MarketplaceAnalytics.WB.Stocks
             if (res.Count == 0) return;
 
             _additionalInfo.AddAdditionalInfo(res);
-            await _context.WbStocks.AddRangeAsync(res, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            await _context.ReplaceDayAsync(res, row => new { row.barcode, row.warehouseName }, cancellationToken);
         }
 
         public string GetGroup() => "WbStock";

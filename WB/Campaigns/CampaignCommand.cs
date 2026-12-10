@@ -19,9 +19,17 @@ namespace MarketplaceAnalytics.WB.Campaigns
         {
             (List<CampaignInfoModel> infos, AggregateException? failure) = await ReadCampaigns(_client, cancellationToken);
 
-            _additionalInfo.AddAdditionalInfo(infos);
-            await _context.WbCampaigns.AddRangeAsync(infos, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            if (infos.Count > 0)
+            {
+                _additionalInfo.AddAdditionalInfo(infos);
+                infos = _context.LastPerKey(infos, info => info.advertId);
+                string store = infos[0].store_id;
+                DateOnly day = infos[0].snapshot_date;
+                List<int> advertIds = infos.Select(info => info.advertId).ToList();
+                await _context.ReplaceAsync(
+                    _context.WbCampaigns.Where(info => info.store_id == store && info.snapshot_date == day && advertIds.Contains(info.advertId)),
+                    infos, cancellationToken);
+            }
 
             if (failure is not null)
             {

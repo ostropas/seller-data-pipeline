@@ -32,8 +32,7 @@ namespace MarketplaceAnalytics.Ozon.Stocks
 
             _additionalInfo.AddAdditionalInfo(items.Cast<IAdditionalModelInfo>());
 
-            await _ozonContext.AddRangeAsync(items, cancellationToken);
-            await _ozonContext.SaveChangesAsync(cancellationToken);
+            await _ozonContext.ReplaceDayAsync(items, row => new { row.sku, row.warehouse_name }, cancellationToken);
         }
 
         public string GetGroup() => "OzonStock";

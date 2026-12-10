@@ -18,32 +18,15 @@ namespace MarketplaceAnalytics.WB.Orders
         public async Task Execute(CancellationToken cancellationToken)
         {
             List<OrderModel> res = await _apiClient.GetOrders(60, cancellationToken);
-            if (res.Count == 0) return;
-
-
-            List<OrderModel> toAdd = new();
-            List<OrderModel> toRemove = new();
-            Dictionary<string, OrderModel> dict = _context.WbOrders.Where(x => !string.IsNullOrEmpty(x.srid))
-                .ToList().DistinctBy(x => x.srid).ToDictionary(x => x.srid!, x => x);
-
-
-            foreach (OrderModel item in res)
+            _additionalInfo.AddAdditionalInfo(res);
+            foreach (OrderModel order in res.Where(order => order.srid == ""))
             {
-                if (!string.IsNullOrEmpty(item.srid))
-                {
-                    if (dict.TryGetValue(item.srid, out OrderModel? model))
-                    {
-                        toRemove.Add(model);
-                    }
-                }
-                toAdd.Add(item);
+                order.srid = null;
             }
 
-            _context.WbOrders.RemoveRange(toRemove);
-            _additionalInfo.AddAdditionalInfo(toAdd);
-            await _context.WbOrders.AddRangeAsync(toAdd, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            await _context.UpsertAsync(res, row => new { row.store_id, row.srid }, cancellationToken);
         }
+
         public string GetGroup() => "WbOrder";
     }
 }

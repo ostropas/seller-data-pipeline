@@ -108,7 +108,7 @@ public sealed class PostingCommandTests
             .UseNpgsql("Host=localhost;Database=marketplace")
             .UseSnakeCaseNamingConvention()
             .Options);
-        return new PostingCommand(client, context, NullLogger<PostingCommand>.Instance, new AdditionalInfo("store", ""), new FixedTimeProvider(now),
+        return new PostingCommand(client, context, NullLogger<PostingCommand>.Instance, new AdditionalInfo("store", "", TimeProvider.System), new FixedTimeProvider(now),
             new OzonReportFileClient(new HttpClient(handler)));
     }
 

@@ -17,10 +17,16 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                 offset => _apiClient.GetDeliveryItems<DeliveryItemModel>(offset, 60, cancellationToken),
                 OzonApiClient.PageSize, "Ozon v2/posting/fbo/list", cancellationToken);
 
-            _additionalInfo.AddAdditionalInfo(items);
+            if (items.Count == 0)
+            {
+                return;
+            }
 
-            List<string> postingNumbers = items.Select(item => item.posting_number).Distinct().ToList();
-            List<DeliveryItemModel> stored = await StoredDeliveries(_ozonContext, postingNumbers).ToListAsync(cancellationToken);
+            _additionalInfo.AddAdditionalInfo(items);
+            items = _ozonContext.LastPerKey(items, item => item.posting_number);
+
+            List<string> postingNumbers = items.Select(item => item.posting_number).ToList();
+            List<DeliveryItemModel> stored = await StoredDeliveries(_ozonContext, items[0].store_id, postingNumbers).ToListAsync(cancellationToken);
             List<DeliveryItemModel> newItems = MergeIntoStored(items, stored);
 
             if (newItems.Count > 0)
@@ -31,11 +37,13 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         }
 
         // Without the includes financial_data stays null on loaded rows, and their payouts never get updated.
-        internal static IQueryable<DeliveryItemModel> StoredDeliveries(OzonContext context, IReadOnlyCollection<string> postingNumbers) =>
+        // Postings stored before store_id existed have an empty one: they are matched too and get the store,
+        // unless the store already has its own row for the posting.
+        internal static IQueryable<DeliveryItemModel> StoredDeliveries(OzonContext context, string store, IReadOnlyCollection<string> postingNumbers) =>
             context.OzonDeliveryItems
                 .Include(delivery => delivery.financial_data)
                 .ThenInclude(financialData => financialData.products)
-                .Where(delivery => postingNumbers.Contains(delivery.posting_number));
+                .Where(delivery => (delivery.store_id == store || delivery.store_id == "") && postingNumbers.Contains(delivery.posting_number));
 
         // Matched by posting, not by order: one Ozon order can be split into several postings.
         internal static List<DeliveryItemModel> MergeIntoStored(IEnumerable<DeliveryItemModel> fromApi, IEnumerable<DeliveryItemModel> stored)
@@ -44,7 +52,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
             List<DeliveryItemModel> newItems = [];
             foreach (DeliveryItemModel item in fromApi)
             {
-                DeliveryItemModel? storedItem = storedByPosting[item.posting_number].FirstOrDefault();
+                DeliveryItemModel? storedItem = storedByPosting[item.posting_number].OrderBy(delivery => delivery.store_id == "").FirstOrDefault();
                 if (storedItem != null)
                 {
                     ApplyUpdate(storedItem, item);
@@ -61,6 +69,7 @@ namespace MarketplaceAnalytics.Ozon.Delivery
         internal static void ApplyUpdate(DeliveryItemModel stored, DeliveryItemModel fromApi)
         {
             stored.update_time = fromApi.update_time;
+            stored.store_id = fromApi.store_id;
             stored.status = fromApi.status;
             if (stored.financial_data == null || fromApi.financial_data == null)
             {

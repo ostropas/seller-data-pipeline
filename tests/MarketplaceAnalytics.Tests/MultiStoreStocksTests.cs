@@ -15,7 +15,7 @@ public sealed class MultiStoreStocksTests
         OzonApiClient client = new(handler.CreateClient("https://api-seller.ozon.ru/"));
 
         List<ConfigurableStockItemModel> stocks = await client.GetStocks<ConfigurableStockItemModel>(0, TestContext.Current.CancellationToken);
-        AdditionalInfo info = new("store", "group");
+        AdditionalInfo info = new("store", "group", TimeProvider.System);
         info.AddAdditionalInfo(stocks);
         info.AddAdditionalGroupInfo(stocks);
 
@@ -36,7 +36,7 @@ public sealed class MultiStoreStocksTests
         WbApiClient client = new(handler.CreateClient("https://statistics-api.wildberries.ru/"));
 
         List<WB.Stocks.StockModel> stocks = await client.GetStocks(1, TestContext.Current.CancellationToken);
-        new AdditionalInfo("store", "group").AddAdditionalInfo(stocks);
+        new AdditionalInfo("store", "group", TimeProvider.System).AddAdditionalInfo(stocks);
 
         WB.Stocks.StockModel stock = Assert.Single(stocks);
         Assert.Equal(7, stock.nmId);

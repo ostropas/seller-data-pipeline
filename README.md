@@ -8,21 +8,25 @@ It was built and run in production in 2023–2024 to give marketplace sellers on
 
 ## What it collects
 
-| Source | Command group | Data | Tables |
+Every table a command writes has a natural key with a unique index, so re-running a command for the same period updates rows instead of adding them again; child tables (`ozon_daily_*`, `wb_campaigns_*`, `wb_nm_*`, …) belong to their parent row. The key is in the last column; *daily snapshot* means the key also includes `snapshot_date`, the UTC day of the run, and the next day adds new rows. For stocks a second run on the same day replaces that store's whole day, so a row the later run no longer returns is deleted (an empty response changes nothing, so an API that briefly returns no rows does not wipe the day); for the other snapshots it replaces the rows it returns again, and rows it does not return keep their earlier values.
+
+| Source | Command group | Data | Tables (natural key) |
 |---|---|---|---|
-| Ozon | `OzonStock` | Stock levels per warehouse | `ozon_stocks` |
-| Ozon | `OzonDelivery` | FBO postings for the last 60 days, with analytics and financial data; postings already stored are matched by posting number and get their status, commission and payout updated | `ozon_products`, `ozon_delivery_*`, `ozon_financial_product` |
-| Ozon | `OzonDailyDelivery` | FBO postings for the last day | `ozon_daily_*` |
-| Ozon | `OzonAnalytics` | Daily product analytics metrics | `ozon_analytics` |
-| Ozon | `OzonOrder` | Supply orders and their items | `ozon_supply_orders`, `ozon_order_supply_*` |
-| Ozon | `OzonPosting` | Postings report (CSV export from the Ozon reports API) for the last 3 months (UTC); an empty report, a row with the wrong number of columns or a value that does not parse fails the command | `ozon_posting_main` |
-| Wildberries | `WbStock` | Stock levels | `wb_stocks` |
-| Wildberries | `WbOrder` | Orders for the last 60 days, de-duplicated by `srid` | `wb_orders` |
-| Wildberries | `WbSale` | Sales for the last 60 days | `wb_sales` |
-| Wildberries | `WbReport` | Detailed weekly sales report (realization report) | `wb_reports` |
-| Wildberries | `WbCampaign` | Advertising campaigns with daily statistics | `wb_campaigns*` |
-| Wildberries | `WbNmReport` | Product card statistics (views, cart, orders, conversions) | `wb_nm_*` |
-| MPStats | `WbPrices` | Price data for the sellers listed in `WbSettings:MpStatSellers` | `wb_mp_stat_prices` |
+| Ozon | `OzonStock` | Stock levels per warehouse | `ozon_stocks` (store, sku, warehouse; daily snapshot) |
+| Ozon | `OzonDelivery` | FBO postings for the last 60 days, with analytics and financial data; postings already stored get their status, commission and payout updated | `ozon_delivery_items` (store, posting number), with `ozon_products`, `ozon_delivery_*`, `ozon_financial_product` |
+| Ozon | `OzonDailyDelivery` | FBO postings for the last day, with products, analytics and financial data | `ozon_daily_delivery_items` (store, posting number; daily snapshot), with `ozon_daily_*` |
+| Ozon | `OzonAnalytics` | Daily product analytics metrics | `ozon_analytics` (store, sku, day) |
+| Ozon | `OzonOrder` | Supply orders and their items; orders already stored get their state updated | `ozon_supply_orders` (store, supply order), with `ozon_order_supply_*` |
+| Ozon | `OzonPosting` | Postings report (CSV export from the Ozon reports API) for the last 3 months (UTC); an empty report, a row with the wrong number of columns or a value that does not parse fails the command | `ozon_posting_main` (store, posting, Ozon product id) |
+| Wildberries | `WbStock` | Stock levels | `wb_stocks` (store, barcode, warehouse; daily snapshot) |
+| Wildberries | `WbOrder` | Orders for the last 60 days | `wb_orders` (store, `srid`) |
+| Wildberries | `WbSale` | Sales and returns for the last 60 days (a sale and its return share an `srid`) | `wb_sales` (store, `saleID`) |
+| Wildberries | `WbReport` | Detailed weekly sales report (realization report) | `wb_reports` (store, `rrd_id`) |
+| Wildberries | `WbCampaign` | Advertising campaigns with daily statistics | `wb_campaigns` (store, campaign; daily snapshot), with `wb_campaigns_*` |
+| Wildberries | `WbNmReport` | Product card statistics (views, cart, orders, conversions) | `wb_nm_cards` (store, `nmID`; daily snapshot), with `wb_nm_*` |
+| MPStats | `WbPrices` | Price data for the sellers listed in `WbSettings:MpStatSellers` | `wb_mp_stat_prices` (store, seller, product; daily snapshot) |
+
+Flat tables are written with `INSERT … ON CONFLICT DO UPDATE` on their key through [FlexLabs.EntityFrameworkCore.Upsert](https://github.com/artiomchi/FlexLabs.Upsert), wrapped in `DbContextUpsert.UpsertAsync`, which runs all batches in one transaction. A key that appears twice in one API response keeps its last row, and the run logs a warning with the number of rows dropped. Stocks are replaced per store and day (`DbContextUpsert.ReplaceDayAsync`). Rows with child tables (campaigns, product cards, daily deliveries) are replaced instead (`DbContextUpsert.ReplaceAsync`): in one transaction the stored rows with the same keys are deleted, their child rows with them, and the new ones inserted, so their `id` values change on every run and nothing outside should reference them. Wildberries orders without an `srid` (an empty one is stored as `NULL`) are outside the key: they are inserted again on every run, and the run logs a warning with their number. `OzonDelivery` postings and `OzonOrder` supply orders stored before `store_id` existed are matched as well and get the store, unless the store already has its own row for that posting or order; then the old row is left as it is.
 
 ## Architecture
 
@@ -57,7 +61,7 @@ flowchart LR
 ### Two run modes
 
 - **Single store**: API keys come from `config.json`. Every command whose keys are present is registered.
-- **Multi-store ("configurable")**: if the `Configurable` section is present, store credentials are read from the `ozon_tokens` and `wb_tokens` tables and stock data is collected for every store in one run. Ozon rows also record the store group; `wb_stocks` in the configuration database has no `store_group` column, so Wildberries rows carry only the store. This mode collects stocks only and ignores `--groups`.
+- **Multi-store ("configurable")**: if the `Configurable` section is present, store credentials are read from the `ozon_tokens` and `wb_tokens` tables and stock data is collected for every store in one run. Ozon rows also record the store group; `wb_stocks` in the configuration database has no `store_group` column, so Wildberries rows carry only the store. This mode collects stocks only and ignores `--groups`. The token name is the `store_id` of every row, so stores whose tokens share a name are skipped, logged and counted as failed; a store that fails does not affect the others.
 
 ## Getting started
 
@@ -119,6 +123,8 @@ dotnet ef database update --context WbContext
 
 For multi-store mode, run the same command with `--context ConfigurableContext` against the configuration database.
 
+**Upgrading an existing database:** back it up before applying the `AddNaturalKeys` migrations, and apply them outside the scheduler's window. Earlier versions appended the same rows on every run, and the unique keys cannot be built over those copies, so each migration first deletes them in the same transaction: for every key it keeps the row with the highest `id` (the latest load) and deletes the others, child rows included (the Wildberries migration first makes `wb_nm_conversions` cascade with its cards). It also adds `snapshot_date` to the snapshot tables and fills it with the UTC day of `update_time`; product cards loaded before `update_time` existed (it holds `0001-01-01` there) take the end of their report period instead, and those without a readable period get a day of their own before 2000 (`1999-12-31` minus the number of the copy of that card), so none of them is merged with another. It turns empty `wb_orders.srid` values into `NULL`. The migration holds exclusive locks on these tables until it commits and rewrites the snapshot tables, so on a large database it takes a while. Old `update_time` values were written as local time of the database session, so check `SHOW TimeZone` first: on a server that is not on UTC, rows loaded near midnight can be dated to the neighbouring day.
+
 ### 3. Run
 
 ```bash
@@ -164,7 +170,14 @@ The `app` service mounts `./config.json` at `/app/config.json`, where the defaul
 dotnet test
 ```
 
-The tests need no database or network. CI runs them on every pull request, together with a Docker image build.
+The tests need no network. The ones that check writes, migrations and re-runs need PostgreSQL: point `MARKETPLACE_TEST_DB` at a server whose user can create databases, and each test creates and drops its own database. Without the variable they are skipped.
+
+```bash
+docker compose up -d db
+MARKETPLACE_TEST_DB="Host=localhost;Username=marketplace;Password=marketplace" dotnet test
+```
+
+CI runs the tests on every pull request, together with a Docker image build; it has no database, so the PostgreSQL tests are skipped there.
 
 ## Project structure
 
@@ -174,9 +187,10 @@ Ozon/                     Ozon commands, models and OzonContext
 WB/                       Wildberries commands, models and WbContext
 Configurable/             Multi-store mode: token tables and ConfigurableContext
 Migrations/               EF Core migrations, one folder per context
-tests/                    xUnit tests for the command line, service registration and group selection
+tests/                    xUnit tests: command line, options, API clients, paging, and (with PostgreSQL) writes, re-runs and migrations
 Program.cs                Entry point: command line, host, options validation
 ServiceRegistration.cs    Registers commands, API clients and databases for the configured sections
+DbContextUpsert.cs        Idempotent writes: upsert on a natural key, replace rows that have child rows
 CommandsExecutor.cs       Runs the selected command groups
 ```
 
@@ -190,12 +204,12 @@ This is the original production code, being improved step by step:
 - [x] Exit codes for the scheduler, failures isolated per command group, cancellation on Ctrl+C and SIGTERM
 - [x] HTTP resilience with `Microsoft.Extensions.Http.Resilience` (backoff, rate limits) instead of the hand-written retry loop
 - [x] Exceptions instead of `null` for failed API calls, and structured logging
-- [ ] Idempotent loads (upserts) and removal of the per-row lookups in some commands
+- [x] Idempotent loads (upserts on unique natural keys) and removal of the per-row lookups
 - [x] GitHub Actions CI: build, unit tests and the Docker image on every pull request
-- [ ] Integration tests against PostgreSQL and faked marketplace APIs
+- [ ] Integration tests against PostgreSQL in CI (they run locally against the compose database, and are skipped in CI)
 - [ ] Fix the report period once per run: the Wildberries report and Ozon deliveries compute it from the clock on every page, so a run that crosses midnight UTC switches period halfway
 
-Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded), and some commands append rows rather than upserting them. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
+Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded). The keys of `wb_stocks` (barcode and warehouse) and `wb_mp_stat_prices` (seller and product) are assumed unique within one response; if the API ever sends two rows for one key, the last one is kept. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
 
 ## License
 

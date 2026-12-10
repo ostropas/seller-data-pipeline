@@ -23,28 +23,9 @@ internal sealed class PostingCommand : OzonBaseCommand, ICommand
         Uri reportFile = await _apiClient.WaitForReportFile(reportCode, _timeProvider, cancellationToken);
         string report = await _reportFileClient.Download(reportFile, cancellationToken);
         List<PostingModel> res = CsvConverter.Parse<PostingModel>(report);
-        List<PostingModel> itemsToDelete = new();
-
-        foreach (PostingModel postingModel in res)
-        {
-            PostingModel? foundElement = _ozonContext.OzonPostings.FirstOrDefault(x =>
-                x.posting_id == postingModel.posting_id && x.ozon_id == postingModel.ozon_id);
-            if (foundElement != null)
-            {
-                itemsToDelete.Add(foundElement);
-            }
-        }
-
-        foreach (PostingModel postingModel in itemsToDelete)
-        {
-            _ozonContext.OzonPostings.Remove(postingModel);
-        } 
-        
         _additionalInfo.AddAdditionalInfo(res);
-        await _ozonContext.OzonPostings.AddRangeAsync(res, cancellationToken);
-        await _ozonContext.SaveChangesAsync(cancellationToken);
-        
+        await _ozonContext.UpsertAsync(res, row => new { row.store_id, row.posting_id, row.ozon_id }, cancellationToken);
     }
-    
+
     public string GetGroup() => "OzonPosting";
 }

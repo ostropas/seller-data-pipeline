@@ -27,7 +27,7 @@ internal static class ServiceRegistration
         services.TryAddSingleton(ApiResilienceSettings.Default);
         services.AddOptions<StoreOptions>().Bind(configuration);
         services.AddTransient<IAdditionalInfo>(provider =>
-            new AdditionalInfo(provider.GetRequiredService<IOptions<StoreOptions>>().Value.StoreId, ""));
+            new AdditionalInfo(provider.GetRequiredService<IOptions<StoreOptions>>().Value.StoreId, "", provider.GetRequiredService<TimeProvider>()));
 
         if (configuration.GetSection(ConfigurableOptions.SectionName).Exists())
         {

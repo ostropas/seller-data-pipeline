@@ -11,7 +11,7 @@ It was built and run in production in 2023–2024 to give marketplace sellers on
 | Source | Command group | Data | Tables |
 |---|---|---|---|
 | Ozon | `OzonStock` | Stock levels per warehouse | `ozon_stocks` |
-| Ozon | `OzonDelivery` | FBO postings for the last 60 days, with analytics and financial data | `ozon_products`, `ozon_delivery_*`, `ozon_financial_product` |
+| Ozon | `OzonDelivery` | FBO postings for the last 60 days, with analytics and financial data; postings already stored are matched by posting number and get their status, commission and payout updated | `ozon_products`, `ozon_delivery_*`, `ozon_financial_product` |
 | Ozon | `OzonDailyDelivery` | FBO postings for the last day | `ozon_daily_*` |
 | Ozon | `OzonAnalytics` | Daily product analytics metrics | `ozon_analytics` |
 | Ozon | `OzonOrder` | Supply orders and their items | `ozon_supply_orders`, `ozon_order_supply_*` |

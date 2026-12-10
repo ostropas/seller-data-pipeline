@@ -43,8 +43,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
             (List<MpStatPricesModel> prices, AggregateException? failure) = await ReadPrices(_client, sellers, cancellationToken);
 
             _additionalInfo.AddAdditionalInfo(prices);
-            await _context.WbMpStatPrices.AddRangeAsync(prices, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            await _context.UpsertAsync(prices, row => new { row.store_id, row.seller, row.id, row.snapshot_date }, cancellationToken);
 
             if (failure is not null)
             {

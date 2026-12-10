@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.Migrations.Wb
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -216,6 +216,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("integer")
                         .HasColumnName("shks");
 
+                    b.Property<DateOnly>("snapshot_date")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
                     b.Property<DateTime>("startTime")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("start_time");
@@ -255,6 +259,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
 
                     b.HasKey("id")
                         .HasName("pk_wb_campaigns");
+
+                    b.HasIndex("store_id", "advertId", "snapshot_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_campaigns_store_id_advert_id_snapshot_date");
 
                     b.ToTable("wb_campaigns", (string)null);
                 });
@@ -614,6 +622,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("text")
                         .HasColumnName("sku_first_date");
 
+                    b.Property<DateOnly>("snapshot_date")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
                     b.Property<int>("start_price")
                         .HasColumnType("integer")
                         .HasColumnName("start_price");
@@ -643,6 +655,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.HasKey("internal_id")
                         .HasName("pk_wb_mp_stat_prices");
 
+                    b.HasIndex("store_id", "seller", "id", "snapshot_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_mp_stat_prices_store_id_seller_id_snapshot_date");
+
                     b.ToTable("wb_mp_stat_prices", (string)null);
                 });
 
@@ -664,6 +680,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("integer")
                         .HasColumnName("nm_id");
 
+                    b.Property<DateOnly>("snapshot_date")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
                     b.Property<string>("store_id")
                         .IsRequired()
                         .HasColumnType("text")
@@ -680,6 +700,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
 
                     b.HasKey("id")
                         .HasName("pk_wb_nm_cards");
+
+                    b.HasIndex("store_id", "nmID", "snapshot_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_nm_cards_store_id_nm_id_snapshot_date");
 
                     b.ToTable("wb_nm_cards", (string)null);
                 });
@@ -1196,6 +1220,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.HasKey("id")
                         .HasName("pk_wb_orders");
 
+                    b.HasIndex("store_id", "srid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_orders_store_id_srid");
+
                     b.ToTable("wb_orders", (string)null);
                 });
 
@@ -1461,6 +1489,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.HasKey("id")
                         .HasName("pk_wb_reports");
 
+                    b.HasIndex("store_id", "rrd_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_reports_store_id_rrd_id");
+
                     b.ToTable("wb_reports", (string)null);
                 });
 
@@ -1615,6 +1647,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.HasKey("id")
                         .HasName("pk_wb_sales");
 
+                    b.HasIndex("store_id", "saleID")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_sales_store_id_sale_id");
+
                     b.ToTable("wb_sales", (string)null);
                 });
 
@@ -1683,6 +1719,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
                         .HasColumnType("integer")
                         .HasColumnName("quantity_full");
 
+                    b.Property<DateOnly>("snapshot_date")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
                     b.Property<string>("store_id")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1714,6 +1754,10 @@ namespace MarketplaceAnalytics.Migrations.Wb
 
                     b.HasKey("id")
                         .HasName("pk_wb_stocks");
+
+                    b.HasIndex("store_id", "barcode", "warehouseName", "snapshot_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wb_stocks_store_id_barcode_warehouse_name_snapshot_date");
 
                     b.ToTable("wb_stocks", (string)null);
                 });
@@ -1771,16 +1815,19 @@ namespace MarketplaceAnalytics.Migrations.Wb
                     b.HasOne("MarketplaceAnalytics.WB.NmReport.PeriodComparison", "PeriodComparison")
                         .WithOne("conversions")
                         .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Conversions", "periodComparison")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_wb_nm_conversions_wb_nm_period_comparison_period_comparison");
 
                     b.HasOne("MarketplaceAnalytics.WB.NmReport.PreviousPeriod", "PreviousPeriod")
                         .WithOne("conversions")
                         .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Conversions", "previousPeriod")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_wb_nm_conversions_wb_nm_previous_period_previous_period");
 
                     b.HasOne("MarketplaceAnalytics.WB.NmReport.SelectedPeriod", "SelectedPeriod")
                         .WithOne("conversions")
                         .HasForeignKey("MarketplaceAnalytics.WB.NmReport.Conversions", "selectedPeriod")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_wb_nm_conversions_wb_nm_selected_period_selected_period");
 
                     b.Navigation("PeriodComparison");

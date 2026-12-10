@@ -15,7 +15,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         public bool error { get; set; }
     }
 
-    public class MpStatPricesModel : IAdditionalModelInfo
+    public class MpStatPricesModel : IAdditionalModelInfo, IDailySnapshot
     {
         public int id { get; set; }
         public string name { get; set; } = string.Empty;
@@ -67,6 +67,7 @@ namespace MarketplaceAnalytics.WB.MpStatPrices
         public int category_position { get; set; }
 
         public DateTime update_time { get; set; }
+        public DateOnly snapshot_date { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int internal_id { get; set; }

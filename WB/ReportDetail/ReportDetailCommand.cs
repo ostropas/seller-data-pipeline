@@ -53,8 +53,7 @@ namespace MarketplaceAnalytics.WB.ReportDetail
                 await Task.Delay(TimeSpan.FromSeconds(10), _timeProvider, cancellationToken);
             }
 
-            await _context.WbReports.AddRangeAsync(reportModels, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            await _context.UpsertAsync(reportModels, row => new { row.store_id, row.rrd_id }, cancellationToken);
         }
 
         public string GetGroup() => "WbReport";

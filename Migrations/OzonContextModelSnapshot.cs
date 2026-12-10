@@ -17,7 +17,7 @@ namespace MarketplaceAnalytics.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -153,6 +153,10 @@ namespace MarketplaceAnalytics.Migrations
 
                     b.HasKey("id")
                         .HasName("pk_ozon_analytics");
+
+                    b.HasIndex("store_id", "ozon_id", "ozon_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ozon_analytics_store_id_ozon_id_ozon_date");
 
                     b.ToTable("ozon_analytics", (string)null);
                 });
@@ -312,6 +316,10 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("text")
                         .HasColumnName("posting_number");
 
+                    b.Property<DateOnly>("snapshot_date")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
                     b.Property<string>("status")
                         .IsRequired()
                         .HasColumnType("text")
@@ -328,6 +336,10 @@ namespace MarketplaceAnalytics.Migrations
 
                     b.HasKey("id")
                         .HasName("pk_ozon_daily_delivery_items");
+
+                    b.HasIndex("store_id", "posting_number", "snapshot_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ozon_daily_delivery_items_store_id_posting_number_snapshot_");
 
                     b.ToTable("ozon_daily_delivery_items", (string)null);
                 });
@@ -532,6 +544,10 @@ namespace MarketplaceAnalytics.Migrations
 
                     b.HasKey("id")
                         .HasName("pk_ozon_delivery_items");
+
+                    b.HasIndex("store_id", "posting_number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ozon_delivery_items_store_id_posting_number");
 
                     b.ToTable("ozon_delivery_items", (string)null);
                 });
@@ -800,6 +816,10 @@ namespace MarketplaceAnalytics.Migrations
                     b.HasKey("id")
                         .HasName("pk_ozon_supply_orders");
 
+                    b.HasIndex("store_id", "supply_order_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ozon_supply_orders_store_id_supply_order_id");
+
                     b.ToTable("ozon_supply_orders", (string)null);
                 });
 
@@ -974,6 +994,10 @@ namespace MarketplaceAnalytics.Migrations
                     b.HasKey("id")
                         .HasName("pk_ozon_posting_main");
 
+                    b.HasIndex("store_id", "posting_id", "ozon_id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ozon_posting_main_store_id_posting_id_ozon_id");
+
                     b.ToTable("ozon_posting_main", (string)null);
                 });
 
@@ -1012,6 +1036,10 @@ namespace MarketplaceAnalytics.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("sku");
 
+                    b.Property<DateOnly>("snapshot_date")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
                     b.Property<string>("store_id")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1028,6 +1056,10 @@ namespace MarketplaceAnalytics.Migrations
 
                     b.HasKey("id")
                         .HasName("pk_ozon_stocks");
+
+                    b.HasIndex("store_id", "sku", "warehouse_name", "snapshot_date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ozon_stocks_store_id_sku_warehouse_name_snapshot_date");
 
                     b.ToTable("ozon_stocks", (string)null);
                 });

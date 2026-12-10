@@ -14,11 +14,12 @@ public sealed class OzonDeliveryUpdateTests
             .UseSnakeCaseNamingConvention()
             .Options);
 
-        string sql = DeliveryCommand.StoredDeliveries(context, ["1-1", "1-2"]).ToQueryString();
+        string sql = DeliveryCommand.StoredDeliveries(context, "store", ["1-1", "1-2"]).ToQueryString();
 
         Assert.Contains("ozon_delivery_financial_data", sql);
         Assert.Contains("ozon_financial_product", sql);
         Assert.Contains("posting_number = ANY", sql);
+        Assert.Contains("store_id = ''", sql);
     }
 
     [Fact]

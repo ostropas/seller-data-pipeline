@@ -23,8 +23,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
             _additionalInfo.AddAdditionalInfo(results);
 
-            await _ozonContext.OzonAnalytics.AddRangeAsync(results, cancellationToken);
-            await _ozonContext.SaveChangesAsync(cancellationToken);
+            await _ozonContext.UpsertAsync(results, row => new { row.store_id, row.ozon_id, row.ozon_date }, cancellationToken);
         }
 
         internal static async Task<List<AnalyticsModel>> LoadAnalytics(OzonApiClient apiClient, DateTime today, CancellationToken cancellationToken)

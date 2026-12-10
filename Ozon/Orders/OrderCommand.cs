@@ -1,4 +1,5 @@
-﻿using MarketplaceAnalytics.ApiClients.Ozon;
+﻿using Microsoft.EntityFrameworkCore;
+using MarketplaceAnalytics.ApiClients.Ozon;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -22,47 +23,46 @@ namespace MarketplaceAnalytics.Ozon.Orders
         public async Task Execute(CancellationToken cancellationToken)
         {
             List<OrderModel> orders = await LoadOrders(_apiClient, cancellationToken);
-
-            List<OrderModel> newOrders = new List<OrderModel>();
-
-            foreach (OrderModel order in orders)
+            if (orders.Count == 0)
             {
-                OrderModel? foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
-                if (foundItem == null)
-                {
-                    newOrders.Add(order);
-                }
+                return;
             }
 
+            _additionalInfo.AddAdditionalInfo(orders);
+            orders = _ozonContext.LastPerKey(orders, order => order.supply_order_id);
+            string store = orders[0].store_id;
+            List<long> supplyOrderIds = orders.Select(order => order.supply_order_id).ToList();
+            // Orders stored before store_id existed have an empty one: they are matched too and get the store,
+            // unless the store already has its own row for the order.
+            Dictionary<long, OrderModel> stored = (await _ozonContext.OzonSupplyOrders
+                    .Where(order => (order.store_id == store || order.store_id == "") && supplyOrderIds.Contains(order.supply_order_id))
+                    .ToListAsync(cancellationToken))
+                .GroupBy(order => order.supply_order_id)
+                .ToDictionary(group => group.Key, group => group.OrderBy(order => order.store_id == "").First());
+
+            List<OrderModel> newOrders = orders.Where(order => !stored.ContainsKey(order.supply_order_id)).ToList();
             await Parallel.ForEachAsync(
                 newOrders,
                 new ParallelOptions { MaxDegreeOfParallelism = MaxParallelItemRequests, CancellationToken = cancellationToken },
                 async (order, token) => order.items = await LoadOrderItems(_apiClient, order.supply_order_id, token));
 
-            List<OrderModel> ordersToDb = new List<OrderModel> ();
             foreach (OrderModel order in orders)
             {
-                _additionalInfo.AddAdditionalInfo(order);
                 order.update_status_time = order.update_time;
-                OrderModel? foundItem = _ozonContext.OzonSupplyOrders.FirstOrDefault(x => x.supply_order_id == order.supply_order_id);
-                if (foundItem != null )
+                if (stored.TryGetValue(order.supply_order_id, out OrderModel? storedOrder))
                 {
-                    if (foundItem.state != order.state)
+                    if (storedOrder.state != order.state)
                     {
-                        foundItem.state = order.state;
-                        foundItem.update_status_time = order.update_status_time;
+                        storedOrder.state = order.state;
+                        storedOrder.update_status_time = order.update_status_time;
                     }
-                    foundItem.update_time = order.update_time;
-                } 
-                else
-                {
-                    ordersToDb.Add(order);
+
+                    storedOrder.update_time = order.update_time;
+                    storedOrder.store_id = order.store_id;
                 }
             }
-            if (ordersToDb.Count > 0)
-            {
-                await _ozonContext.OzonSupplyOrders.AddRangeAsync(ordersToDb, cancellationToken);
-            }
+
+            _ozonContext.OzonSupplyOrders.AddRange(newOrders);
             await _ozonContext.SaveChangesAsync(cancellationToken);
 
         }

@@ -116,7 +116,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
     }
 
     [Table("wb_campaigns")]
-    public class CampaignInfoModel : IAdditionalModelInfo
+    public class CampaignInfoModel : IAdditionalModelInfo, IDailySnapshot
     {
         public DateTime begin { get; set; }
         public DateTime end { get; set; }
@@ -137,6 +137,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public int advertId { get; set; }
         public bool detailed { get; set; }
         public DateTime update_time { get; set; }
+        public DateOnly snapshot_date { get; set; }
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long id { get; set; }

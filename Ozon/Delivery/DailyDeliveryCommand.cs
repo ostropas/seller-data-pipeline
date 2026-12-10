@@ -19,10 +19,20 @@ namespace MarketplaceAnalytics.Ozon.Delivery
                 offset => _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(offset, 1, cancellationToken),
                 OzonApiClient.PageSize, "Ozon v2/posting/fbo/list", cancellationToken);
 
-            _additionalInfo.AddAdditionalInfo(items);
+            if (items.Count == 0)
+            {
+                return;
+            }
 
-            await _ozonContext.OzonDailyDeliveryItems.AddRangeAsync(items, cancellationToken);
-            await _ozonContext.SaveChangesAsync(cancellationToken);
+            _additionalInfo.AddAdditionalInfo(items);
+            items = _ozonContext.LastPerKey(items, item => item.posting_number);
+            string store = items[0].store_id;
+            DateOnly day = items[0].snapshot_date;
+            List<string> postingNumbers = items.Select(item => item.posting_number).ToList();
+            await _ozonContext.ReplaceAsync(
+                _ozonContext.OzonDailyDeliveryItems.Where(item =>
+                    item.store_id == store && item.snapshot_date == day && postingNumbers.Contains(item.posting_number)),
+                items, cancellationToken);
         }
 
         public string GetGroup() => "OzonDailyDelivery";

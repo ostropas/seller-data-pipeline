@@ -36,8 +36,13 @@ namespace MarketplaceAnalytics.WB.NmReport
             if (cards.Count == 0) return;
 
             _additionalInfo.AddAdditionalInfo(cards);
-            await _context.WbNmCards.AddRangeAsync(cards, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            cards = _context.LastPerKey(cards, card => card.nmID);
+            string store = cards[0].store_id;
+            DateOnly day = cards[0].snapshot_date;
+            List<int> nmIds = cards.Select(card => card.nmID).ToList();
+            await _context.ReplaceAsync(
+                _context.WbNmCards.Where(card => card.store_id == store && card.snapshot_date == day && nmIds.Contains(card.nmID)),
+                cards, cancellationToken);
         }
 
         public string GetGroup() => "WbNmReport";

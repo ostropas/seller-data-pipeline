@@ -170,14 +170,14 @@ The `app` service mounts `./config.json` at `/app/config.json`, where the defaul
 dotnet test
 ```
 
-The tests need no network. The ones that check writes, migrations and re-runs need PostgreSQL: point `MARKETPLACE_TEST_DB` at a server whose user can create databases, and each test creates and drops its own database. Without the variable they are skipped.
+The tests need no network. The ones that check writes, migrations and re-runs need PostgreSQL: point `MARKETPLACE_TEST_DB` at a server whose user can create databases, and each test creates and drops its own database. Without the variable they are skipped, except in CI (`CI=true`), where they fail: CI runs them against a PostgreSQL 17 service container.
 
 ```bash
 docker compose up -d db
 MARKETPLACE_TEST_DB="Host=localhost;Username=marketplace;Password=marketplace" dotnet test
 ```
 
-CI runs the tests on every pull request, together with a Docker image build; it has no database, so the PostgreSQL tests are skipped there.
+CI runs all the tests on every pull request, the PostgreSQL ones against a service container, together with a Docker image build.
 
 ## Project structure
 
@@ -205,8 +205,8 @@ This is the original production code, being improved step by step:
 - [x] HTTP resilience with `Microsoft.Extensions.Http.Resilience` (backoff, rate limits) instead of the hand-written retry loop
 - [x] Exceptions instead of `null` for failed API calls, and structured logging
 - [x] Idempotent loads (upserts on unique natural keys) and removal of the per-row lookups
-- [x] GitHub Actions CI: build, unit tests and the Docker image on every pull request
-- [ ] Integration tests against PostgreSQL in CI (they run locally against the compose database, and are skipped in CI)
+- [x] GitHub Actions CI: build, tests and the Docker image on every pull request
+- [x] Integration tests against PostgreSQL in CI
 - [ ] Fix the report period once per run: the Wildberries report and Ozon deliveries compute it from the clock on every page, so a run that crosses midnight UTC switches period halfway
 
 Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded). The keys of `wb_stocks` (barcode and warehouse) and `wb_mp_stat_prices` (seller and product) are assumed unique within one response; if the API ever sends two rows for one key, the last one is kept. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.

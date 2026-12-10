@@ -32,6 +32,12 @@ internal sealed class TestDatabase : IAsyncDisposable
     public static async Task<TestDatabase> Create()
     {
         string? server = Environment.GetEnvironmentVariable(ServerVariable);
+        // CI provides the server, so a missing variable there is a broken workflow, not a reason to skip.
+        if (string.IsNullOrEmpty(server) && Environment.GetEnvironmentVariable("CI") == "true")
+        {
+            Assert.Fail($"{ServerVariable} is not set in CI");
+        }
+
         Assert.SkipWhen(string.IsNullOrEmpty(server), $"{ServerVariable} is not set");
 
         TestDatabase database = new(server!, "marketplace_test_" + Guid.NewGuid().ToString("N"));

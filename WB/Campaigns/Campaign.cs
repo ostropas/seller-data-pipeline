@@ -29,8 +29,8 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public double frq { get; set; }
         public int unique_users { get; set; }
         public double ctr { get; set; }
-        public double cpc { get; set; }
-        public double sum { get; set; }
+        public decimal cpc { get; set; }
+        public decimal sum { get; set; }
         public int atbs { get; set; }
         public int orders { get; set; }
         public double cr { get; set; }
@@ -71,8 +71,8 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public double frq { get; set; }
         public int unique_users { get; set; }
         public double ctr { get; set; }
-        public double cpc { get; set; }
-        public double sum { get; set; }
+        public decimal cpc { get; set; }
+        public decimal sum { get; set; }
         public int atbs { get; set; }
         public int orders { get; set; }
         public double cr { get; set; }
@@ -96,8 +96,8 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public double frq { get; set; }
         public int unique_users { get; set; }
         public double ctr { get; set; }
-        public double cpc { get; set; }
-        public double sum { get; set; }
+        public decimal cpc { get; set; }
+        public decimal sum { get; set; }
         public int atbs { get; set; }
         public int orders { get; set; }
         public double cr { get; set; }
@@ -125,8 +125,8 @@ namespace MarketplaceAnalytics.WB.Campaigns
         public double frq { get; set; }
         public int unique_users { get; set; }
         public double ctr { get; set; }
-        public double cpc { get; set; }
-        public double sum { get; set; }
+        public decimal cpc { get; set; }
+        public decimal sum { get; set; }
         public int atbs { get; set; }
         public int orders { get; set; }
         public double cr { get; set; }

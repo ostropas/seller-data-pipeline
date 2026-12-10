@@ -81,14 +81,14 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 
     public class BaseFinancialProduct<TFinancialData>
     {
-        public double commission_amount { get; set; }
+        public decimal commission_amount { get; set; }
         public long commission_percent { get; set; }
-        public double payout { get; set; }
+        public decimal payout { get; set; }
         public long  product_id { get; set; }
         public string currency_code { get; set; } = string.Empty;
-        public double old_price { get; set; }
-        public double price { get; set; }
-        public double total_discount_value { get; set; }
+        public decimal old_price { get; set; }
+        public decimal price { get; set; }
+        public decimal total_discount_value { get; set; }
         public double total_discount_percent { get; set; }
         public long quantity { get; set; }
         public string client_price { get; set; } = string.Empty;

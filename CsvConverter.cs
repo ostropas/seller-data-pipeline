@@ -12,7 +12,7 @@ internal static class CsvConverter
         "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd", "dd.MM.yyyy HH:mm:ss", "dd.MM.yyyy",
     ];
 
-    private static readonly Type[] SupportedTypes = [typeof(string), typeof(float), typeof(int), typeof(long), typeof(DateTime)];
+    private static readonly Type[] SupportedTypes = [typeof(string), typeof(float), typeof(decimal), typeof(int), typeof(long), typeof(DateTime)];
 
     public static List<T> Parse<T>(string data, char separator = ';') where T : new()
     {
@@ -73,11 +73,16 @@ internal static class CsvConverter
             return text;
         }
 
+        const NumberStyles decimalNumber = NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite
+            | NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
         if (type == typeof(float))
         {
-            const NumberStyles decimalNumber = NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite
-                | NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
             return float.TryParse(text, decimalNumber, invariant, out float value) && float.IsFinite(value) ? value : null;
+        }
+
+        if (type == typeof(decimal))
+        {
+            return decimal.TryParse(text, decimalNumber, invariant, out decimal value) ? value : null;
         }
 
         if (type == typeof(int))

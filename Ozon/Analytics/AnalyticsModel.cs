@@ -32,7 +32,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
         public float conv_tocart_search { get; set; }
         public float conv_tocart_pdp { get; set; }
         public float conv_tocart { get; set; }
-        public float revenue { get; set; }
+        public decimal revenue { get; set; }
         public float returns { get; set; }
         public float cancellations { get; set; }
         public float ordered_units { get; set; }
@@ -42,7 +42,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
         public float adv_view_pdp { get; set; } = -1;
         public float adv_view_search_category { get; set; } = -1;
         public float adv_view_all { get; set; } = -1;
-        public float adv_sum_all { get; set; } = -1;
+        public decimal adv_sum_all { get; set; } = -1;
         public float postings { get; set; } = -1;
         public float postings_premium { get; set; } = -1;
         public string store_id { get; set; } = string.Empty;
@@ -75,7 +75,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
     public class AnalyticsResponseItemDataModel
     {
         public List<AnalyticsResponseItemDimensionModel> dimensions { get; set; } = new();
-        public List<float> metrics { get; set; } = new();
+        public List<decimal> metrics { get; set; } = new();
     }
 
     public class AnalyticsResponseItemDimensionModel

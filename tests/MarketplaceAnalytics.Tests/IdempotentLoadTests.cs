@@ -33,7 +33,7 @@ public sealed class IdempotentLoadTests
 
         await using WbContext check = database.Wb();
         Assert.Equal(
-            [(1L, 100.0), (2L, 250.0), (3L, 300.0)],
+            [(1L, 100m), (2L, 250m), (3L, 300m)],
             (await check.WbReports.AsNoTracking().OrderBy(row => row.rrd_id).ToListAsync(Token)).Select(row => (row.rrd_id, row.retail_amount ?? 0)));
     }
 
@@ -171,19 +171,19 @@ public sealed class IdempotentLoadTests
         await using OzonContext ozon = database.Ozon();
         await TestDatabase.MigrateTo(ozon);
 
-        Assert.Equal([(1L, 2.0), (2L, 3.0)],
+        Assert.Equal([(1L, 2m), (2L, 3m)],
             (await wb.WbReports.AsNoTracking().OrderBy(row => row.rrd_id).ToListAsync(Token)).Select(row => (row.rrd_id, row.retail_amount ?? 0)));
-        Assert.Equal([("S1", 2f), ("S2", 3f), ("R2", 4f)],
+        Assert.Equal([("S1", 2m), ("S2", 3m), ("R2", 4m)],
             (await wb.WbSales.AsNoTracking().OrderBy(row => row.id).ToListAsync(Token)).Select(row => (row.saleID, row.totalPrice)));
         Assert.Equal([null, null, "o-1"],
             (await wb.WbOrders.AsNoTracking().OrderBy(row => row.id).ToListAsync(Token)).Select(row => row.srid));
-        Assert.Equal([("2026-12-01", 2f), ("2026-12-02", 3f)],
+        Assert.Equal([("2026-12-01", 2m), ("2026-12-02", 3m)],
             (await ozon.OzonAnalytics.AsNoTracking().OrderBy(row => row.ozon_date).ToListAsync(Token)).Select(row => (row.ozon_date, row.revenue)));
     }
 
     private static readonly DateTimeOffset Tuesday = new(2026, 12, 8, 6, 0, 0, TimeSpan.Zero);
 
-    private static ReportModel Report(long rrdId, double retailAmount = 0, string store = "store") => new()
+    private static ReportModel Report(long rrdId, decimal retailAmount = 0, string store = "store") => new()
     {
         rrd_id = rrdId,
         retail_amount = retailAmount,
@@ -203,7 +203,7 @@ public sealed class IdempotentLoadTests
         update_time = new DateTime(2026, 12, 8, 6, 0, 0, DateTimeKind.Utc),
     };
 
-    private static SaleModel Sale(string srid, string saleId, string store = "store", float price = 0) => new()
+    private static SaleModel Sale(string srid, string saleId, string store = "store", decimal price = 0) => new()
     {
         srid = srid,
         saleID = saleId,
@@ -212,7 +212,7 @@ public sealed class IdempotentLoadTests
         update_time = new DateTime(2026, 12, 8, 6, 0, 0, DateTimeKind.Utc),
     };
 
-    private static AnalyticsModel Analytics(string sku, string day, float revenue) => new()
+    private static AnalyticsModel Analytics(string sku, string day, decimal revenue) => new()
     {
         ozon_id = sku,
         ozon_date = day,

@@ -28,7 +28,7 @@ public sealed class OzonAnalyticsTests
         AnalyticsModel row = Assert.Single(rows);
         Assert.Equal(Yesterday, row.ozon_date);
         Assert.Equal(ValueOf("hits_view", Yesterday), row.hits_view);
-        Assert.Equal(ValueOf("revenue", Yesterday), row.revenue);
+        Assert.Equal((decimal)ValueOf("revenue", Yesterday), row.revenue);
         Assert.Equal(ValueOf("ordered_units", Yesterday), row.ordered_units);
         Assert.Equal(ValueOf("position_category", Yesterday), row.position_category);
     }
@@ -70,7 +70,7 @@ public sealed class OzonAnalyticsTests
 
         AnalyticsModel row = Assert.Single(rows);
         Assert.Equal("1", row.ozon_id);
-        Assert.Equal(ValueOf("revenue", Yesterday), row.revenue);
+        Assert.Equal((decimal)ValueOf("revenue", Yesterday), row.revenue);
     }
 
     // Each value encodes its metric and day, so a value written into the wrong row is visible.

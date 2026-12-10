@@ -40,13 +40,13 @@ public sealed class OzonDeliveryUpdateTests
     public void Updates_the_status_and_payouts_of_a_stored_delivery()
     {
         DeliveryItemModel stored = Delivery("1-1", "awaiting_deliver", Product(5, payout: 0, commission: 0, percent: 0));
-        DeliveryItemModel fromApi = Delivery("1-1", "delivered", Product(5, payout: 1234.5, commission: 150, percent: 12));
+        DeliveryItemModel fromApi = Delivery("1-1", "delivered", Product(5, payout: 1234.5m, commission: 150, percent: 12));
 
         DeliveryCommand.ApplyUpdate(stored, fromApi);
 
         FinancialProduct product = Assert.Single(stored.financial_data.products);
         Assert.Equal("delivered", stored.status);
-        Assert.Equal(1234.5, product.payout);
+        Assert.Equal(1234.5m, product.payout);
         Assert.Equal(150, product.commission_amount);
         Assert.Equal(12, product.commission_percent);
     }
@@ -72,7 +72,7 @@ public sealed class OzonDeliveryUpdateTests
         financial_data = new FinancialData { products = [product] },
     };
 
-    private static FinancialProduct Product(long productId, double payout, double commission, long percent) => new()
+    private static FinancialProduct Product(long productId, decimal payout, decimal commission, long percent) => new()
     {
         product_id = productId,
         payout = payout,

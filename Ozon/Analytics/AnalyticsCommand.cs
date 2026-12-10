@@ -5,20 +5,34 @@ using System.Reflection;
 
 namespace MarketplaceAnalytics.Ozon.Analytics
 {
-    internal class AnalyticsCommand : OzonBaseCommand, ICommand
+    internal sealed class AnalyticsCommand : OzonBaseCommand, ICommand
     {
-        public AnalyticsCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<AnalyticsCommand> logger, IAdditionalInfo additionalInfo) :
+        private readonly TimeProvider _timeProvider;
+
+        public AnalyticsCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<AnalyticsCommand> logger, IAdditionalInfo additionalInfo,
+            TimeProvider timeProvider) :
             base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
+            _timeProvider = timeProvider;
         }
 
         public async Task Execute(CancellationToken cancellationToken)
+        {
+            List<AnalyticsModel> results = await LoadAnalytics(_apiClient, _timeProvider.GetUtcNow().UtcDateTime.Date, cancellationToken);
+
+            _additionalInfo.AddAdditionalInfo(results);
+
+            await _ozonContext.OzonAnalytics.AddRangeAsync(results, cancellationToken);
+            await _ozonContext.SaveChangesAsync(cancellationToken);
+        }
+
+        internal static async Task<List<AnalyticsModel>> LoadAnalytics(OzonApiClient apiClient, DateTime today, CancellationToken cancellationToken)
         {
             AnalyticsRequestModel requestModel = new AnalyticsRequestModel ();
             requestModel.offset = 0;
             requestModel.limit = 1000;
 
-            DateTime dateTime = DateTime.UtcNow.Date;
+            DateTime dateTime = today;
 
             requestModel.date_to = string.Format("{0:yyyy-MM-dd}", dateTime);
             dateTime = dateTime.AddDays(-1);
@@ -48,13 +62,14 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             requestModel.metrics = metrics.Take(12).ToList();
 
             List<AnalyticsModel> results = new List<AnalyticsModel>();
+            Dictionary<(string Sku, string Day), AnalyticsModel> rowsBySkuAndDay = new();
 
-            string currentDate = DateTime.UtcNow.Date.ToString("yyyy-MM-dd");
+            string currentDate = today.ToString("yyyy-MM-dd");
             int maxCount = 100;
             while (true && maxCount-- > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var res = await _apiClient.GetAnalytics(requestModel);
+                var res = await apiClient.GetAnalytics(requestModel);
                 if (res.Count == 0)
                 {
                     break;
@@ -87,6 +102,12 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                         }
                     }
 
+                    if (!rowsBySkuAndDay.TryAdd((newModel.ozon_id, newModel.ozon_date), newModel))
+                    {
+                        throw new InvalidOperationException(
+                            $"Ozon analytics returned sku {newModel.ozon_id} for {newModel.ozon_date} more than once");
+                    }
+
                     results.Add(newModel);
                 }
 
@@ -101,7 +122,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
             while (true && maxCount-- > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var res = await _apiClient.GetAnalytics(requestModel);
+                var res = await apiClient.GetAnalytics(requestModel);
                 if (res.Count == 0)
                 {
                     break;
@@ -109,10 +130,8 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 
                 foreach (var item in res)
                 {
-                    string id = item.dimensions[0].id;
-                    AnalyticsModel? newModel = results.FirstOrDefault(x => x.ozon_id == id);
-
-                    if (newModel == null)
+                    // Ozon also returns today's partial day; only rows from the first pass may be filled.
+                    if (!rowsBySkuAndDay.TryGetValue((item.dimensions[0].id, item.dimensions[1].id), out AnalyticsModel? newModel))
                     {
                         continue;
                     }
@@ -140,10 +159,7 @@ namespace MarketplaceAnalytics.Ozon.Analytics
                 requestModel.offset += 1000;
             }
 
-            _additionalInfo.AddAdditionalInfo(results);
-
-            await _ozonContext.OzonAnalytics.AddRangeAsync(results, cancellationToken);
-            await _ozonContext.SaveChangesAsync(cancellationToken);
+            return results;
         }
 
         public string GetGroup() => "OzonAnalytics";

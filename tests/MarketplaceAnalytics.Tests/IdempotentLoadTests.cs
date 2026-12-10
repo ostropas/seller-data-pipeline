@@ -44,12 +44,15 @@ public sealed class IdempotentLoadTests
         await using (WbContext context = database.Wb())
         {
             await TestDatabase.MigrateTo(context);
-            await context.UpsertAsync([Report(1, retailAmount: 12345678.91m), Report(2, retailAmount: 0.1m)], ReportKey, Token);
+            // A real column held about 7 significant digits and a double precision one about 15.
+            await context.UpsertAsync([Sale("s-1", "S1", price: 12345678.91m), Sale("s-2", "S2", price: 0.1m)], SaleKey, Token);
+            await context.UpsertAsync([Report(1, retailAmount: 123456789012345.67m)], ReportKey, Token);
         }
 
         await using WbContext check = database.Wb();
         Assert.Equal([12345678.91m, 0.1m],
-            (await check.WbReports.AsNoTracking().OrderBy(row => row.rrd_id).ToListAsync(Token)).Select(row => row.retail_amount));
+            (await check.WbSales.AsNoTracking().OrderBy(row => row.saleID).ToListAsync(Token)).Select(row => row.totalPrice));
+        Assert.Equal(123456789012345.67m, Assert.Single(await check.WbReports.AsNoTracking().ToListAsync(Token)).retail_amount);
     }
 
     [Fact]

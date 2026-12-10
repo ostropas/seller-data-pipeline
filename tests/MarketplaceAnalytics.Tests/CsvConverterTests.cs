@@ -119,9 +119,10 @@ public sealed class CsvConverterTests : IDisposable
     [InlineData("Infinity")]
     [InlineData("1e5")]
     [InlineData("1,234.56")]
-    public void Rejects_numbers_that_are_not_plain_decimals(string sum)
+    public void Rejects_numbers_that_are_not_plain_decimals(string number)
     {
-        Assert.Throws<InvalidDataException>(() => CsvConverter.Parse<PostingModel>(Report(Row(("sum", sum)))));
+        Assert.Throws<InvalidDataException>(() => CsvConverter.Parse<PostingModel>(Report(Row(("sum", number)))));
+        Assert.Throws<InvalidDataException>(() => CsvConverter.Parse<PostingModel>(Report(Row(("weight", number)))));
     }
 
     [Theory]

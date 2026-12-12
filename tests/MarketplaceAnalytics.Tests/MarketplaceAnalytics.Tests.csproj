@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../MarketplaceAnalytics.csproj" />
+    <ProjectReference Include="../../src/MarketplaceAnalytics/MarketplaceAnalytics.csproj" />
   </ItemGroup>
 
   <ItemGroup>

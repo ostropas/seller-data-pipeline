@@ -120,8 +120,8 @@ The EF Core design-time factories read the connection string from an environment
 ```bash
 dotnet tool install --global dotnet-ef
 export MARKETPLACE_DB_CONNECTION="Host=localhost;Port=5432;Database=marketplace;Username=marketplace;Password=<password>"
-dotnet ef database update --context OzonContext
-dotnet ef database update --context WbContext
+dotnet ef database update --project src/MarketplaceAnalytics --context OzonContext
+dotnet ef database update --project src/MarketplaceAnalytics --context WbContext
 ```
 
 For multi-store mode, run the same command with `--context ConfigurableContext` against the configuration database.
@@ -131,13 +131,13 @@ For multi-store mode, run the same command with `--context ConfigurableContext` 
 ### 3. Run
 
 ```bash
-dotnet run -c Release -- --config config.json
+dotnet run --project src/MarketplaceAnalytics -c Release -- --config config.json
 ```
 
 Run only some command groups with `--groups`, separated by commas (or semicolons):
 
 ```bash
-dotnet run -c Release -- --config config.json --groups OzonStock,WbStock
+dotnet run --project src/MarketplaceAnalytics -c Release -- --config config.json --groups OzonStock,WbStock
 ```
 
 `--config` defaults to `config.json`; a relative path is looked up in the current folder, then next to the program. An unknown or not configured group, or a `--groups` value with no group names, stops the run with exit code 2 and the list of available groups. `--help` shows all options.
@@ -185,16 +185,18 @@ CI runs all the tests on every pull request, the PostgreSQL ones against a servi
 ## Project structure
 
 ```
-ApiClients/               HTTP clients for Ozon, Wildberries and MPStats
-Ozon/                     Ozon commands, models and OzonContext
-WB/                       Wildberries commands, models and WbContext
-Configurable/             Multi-store mode: token tables and ConfigurableContext
-Migrations/               EF Core migrations, one folder per context
-tests/                    xUnit tests: command line, options, API clients, paging, and (with PostgreSQL) writes, re-runs and migrations
-Program.cs                Entry point: command line, host, options validation
-ServiceRegistration.cs    Registers commands, API clients and databases for the configured sections
-DbContextUpsert.cs        Idempotent writes: upsert on a natural key, replace rows that have child rows
-CommandsExecutor.cs       Runs the selected command groups
+src/MarketplaceAnalytics/     The application
+  ApiClients/                 HTTP clients for Ozon, Wildberries and MPStats
+  Ozon/                       Ozon commands, models and OzonContext
+  WB/                         Wildberries commands, models and WbContext
+  Configurable/               Multi-store mode: token tables and ConfigurableContext
+  Migrations/                 EF Core migrations, one folder per context
+  Program.cs                  Entry point: command line, host, options validation
+  ServiceRegistration.cs      Registers commands, API clients and databases for the configured sections
+  DbContextUpsert.cs          Idempotent writes: upsert on a natural key, replace rows that have child rows
+  CommandsExecutor.cs         Runs the selected command groups
+tests/MarketplaceAnalytics.Tests/   xUnit tests: command line, options, API clients, paging, and (with PostgreSQL) writes, re-runs and migrations
+Dockerfile, compose.yaml      The image of the app and a local PostgreSQL
 ```
 
 ## Known limitations and roadmap

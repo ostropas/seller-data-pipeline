@@ -9,12 +9,14 @@
 - Build: `dotnet build` (solution `MarketplaceAnalytics.sln`; warnings are errors).
 - Test: `dotnet test` (xUnit v3 on Microsoft.Testing.Platform, set in `global.json`). Add or update a test with every behaviour change. Test names read as sentences: `Rejects_unknown_groups_before_running_anything`.
 - Local database: `docker compose up -d db` (PostgreSQL 17 on `localhost:5432`, user and password `marketplace`, databases `marketplace` and `configuration`).
-- Schema: `MARKETPLACE_DB_CONNECTION="Host=localhost;Database=marketplace;Username=marketplace;Password=marketplace" dotnet ef database update --context OzonContext` (likewise `WbContext`; `ConfigurableContext` against the `configuration` database).
-- Run: `dotnet run -- --config config.json --groups OzonStock,WbStock`. `--help` lists the options. In Docker: `docker compose run --rm app --groups OzonStock`.
+- Schema: `MARKETPLACE_DB_CONNECTION="Host=localhost;Database=marketplace;Username=marketplace;Password=marketplace" dotnet ef database update --project src/MarketplaceAnalytics --context OzonContext` (likewise `WbContext`; `ConfigurableContext` against the `configuration` database).
+- Run: `dotnet run --project src/MarketplaceAnalytics -- --config config.json --groups OzonStock,WbStock`. `--help` lists the options. In Docker: `docker compose run --rm app --groups OzonStock`.
 
 Configuration comes from the file given with `--config` and environment variables (`WbSettings__AuthKey`, …). Every options class is validated before any command runs; a bad value stops the run with exit code 2. `config.json` is git-ignored and holds real tokens.
 
 ## Layout
+
+The application is the project in `src/MarketplaceAnalytics`; the paths of its files below are relative to that folder. `tests/` and `.github/` are in the repository root.
 
 | Path | What it is |
 |---|---|
@@ -26,7 +28,7 @@ Configuration comes from the file given with `--config` and environment variable
 | `Ozon/`, `WB/` | One folder per dataset: command, models; `OzonContext`, `WbContext` |
 | `Configurable/` | Multi-store mode: token tables and `ConfigurableContext` |
 | `Migrations/` | EF Core migrations, one folder per context |
-| `tests/MarketplaceAnalytics.Tests` | xUnit tests; excluded from the main project, which globs every `.cs` file below the root |
+| `tests/MarketplaceAnalytics.Tests` | xUnit tests |
 | `.github/` | `ci.yml` (build, tests, Docker image) and `ai-review.yml` (Gemini review comment) |
 
 ## Invariants

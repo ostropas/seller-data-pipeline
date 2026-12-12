@@ -1,9 +1,9 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY MarketplaceAnalytics.csproj ./
-RUN dotnet restore MarketplaceAnalytics.csproj
-COPY . .
-RUN dotnet publish MarketplaceAnalytics.csproj --configuration Release --no-restore --output /app
+COPY src/MarketplaceAnalytics/MarketplaceAnalytics.csproj src/MarketplaceAnalytics/
+RUN dotnet restore src/MarketplaceAnalytics/MarketplaceAnalytics.csproj
+COPY src/ src/
+RUN dotnet publish src/MarketplaceAnalytics/MarketplaceAnalytics.csproj --configuration Release --no-restore --output /app
 
 FROM mcr.microsoft.com/dotnet/runtime:10.0
 WORKDIR /app

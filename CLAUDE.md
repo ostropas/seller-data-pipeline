@@ -9,12 +9,14 @@
 - Build: `dotnet build` (solution `MarketplaceAnalytics.sln`; warnings are errors).
 - Test: `dotnet test` (xUnit v3 on Microsoft.Testing.Platform, set in `global.json`). Add or update a test with every behaviour change. Test names read as sentences: `Rejects_unknown_groups_before_running_anything`.
 - Local database: `docker compose up -d db` (PostgreSQL 17 on `localhost:5432`, user and password `marketplace`, databases `marketplace` and `configuration`).
-- Schema: `MARKETPLACE_DB_CONNECTION="Host=localhost;Database=marketplace;Username=marketplace;Password=marketplace" dotnet ef database update --context OzonContext` (likewise `WbContext`; `ConfigurableContext` against the `configuration` database).
-- Run: `dotnet run -- --config config.json --groups OzonStock,WbStock`. `--help` lists the options. In Docker: `docker compose run --rm app --groups OzonStock`.
+- Schema: `MARKETPLACE_DB_CONNECTION="Host=localhost;Database=marketplace;Username=marketplace;Password=marketplace" dotnet ef database update --project src/MarketplaceAnalytics --context OzonContext` (likewise `WbContext`; `ConfigurableContext` against the `configuration` database).
+- Run: `dotnet run --project src/MarketplaceAnalytics -- --config config.json --groups OzonStock,WbStock`. `--help` lists the options. In Docker: `docker compose run --rm app --groups OzonStock`.
 
 Configuration comes from the file given with `--config` and environment variables (`WbSettings__AuthKey`, …). Every options class is validated before any command runs; a bad value stops the run with exit code 2. `config.json` is git-ignored and holds real tokens.
 
 ## Layout
+
+The application is the project in `src/MarketplaceAnalytics`; the paths of its files below are relative to that folder. `tests/` and `.github/` are in the repository root.
 
 | Path | What it is |
 |---|---|
@@ -26,9 +28,8 @@ Configuration comes from the file given with `--config` and environment variable
 | `Ozon/`, `WB/` | One folder per dataset: command, models; `OzonContext`, `WbContext` |
 | `Configurable/` | Multi-store mode: token tables and `ConfigurableContext` |
 | `Migrations/` | EF Core migrations, one folder per context |
-| `tests/MarketplaceAnalytics.Tests` | xUnit tests; excluded from the main project, which globs every `.cs` file below the root |
+| `tests/MarketplaceAnalytics.Tests` | xUnit tests |
 | `.github/` | `ci.yml` (build, tests, Docker image) and `ai-review.yml` (Gemini review comment) |
-| `azure-pipelines.yml` | Legacy deploy: copies the build over SSH |
 
 ## Invariants
 
@@ -41,7 +42,7 @@ Older code breaks some of these; the README roadmap tracks the fixes. Don't copy
 - **Pagination is bounded and loud.** Hitting the page limit is an error, not a silent stop.
 - **Never log secrets or payloads.** No tokens, API keys, connection strings, request or response bodies in logs or exception messages. Log the endpoint, status, store and row counts.
 - **Existing configuration files keep working.** Keys in `config.json` and the command-line options are a contract with the production scheduler.
-- **Money is `decimal`, stored times are UTC.** Code that decides by time takes it from `TimeProvider`.
+- **Money is `decimal`, stored times are UTC.** Code that decides by time takes it from `TimeProvider`; request periods are counted from `RunStart`, which reads it once per run.
 
 ## Conventions
 
@@ -65,7 +66,7 @@ Follow these unless the task is to change them:
 - Configuration keys and command-line options.
 - A migration that is already committed. Add a new migration instead.
 - NuGet packages and their versions.
-- `Dockerfile`, `compose.yaml`, `.github/` and `azure-pipelines.yml`.
+- `Dockerfile`, `compose.yaml` and `.github/`.
 - Creating a GitHub repository, pushing, or changing its visibility.
 
 Never commit `config.json`, real tokens or connection strings with real passwords. The compose database password is a local development value.
@@ -80,4 +81,3 @@ Never commit `config.json`, real tokens or connection strings with real password
 
 - `ai-review.yml`, on pull requests: one AI review comment, updated per push; non-blocking unless `AI_REVIEW_BLOCKING` is set. Needs the `GEMINI_API_KEY` secret.
 - `ci.yml`, on pull requests and pushes to `main`: restore, build and test in Release; build the Docker image and start it with `--help`; check `compose.yaml`.
-- `azure-pipelines.yml` builds and copies `bin/Release/net10.0` to the server over SSH. It triggers on `master`, while the default branch is `main`.

@@ -63,7 +63,7 @@ public sealed class PagingLimitTests
     {
         StubHttpMessageHandler handler = new("""{"error":false,"data":{"isNextPage":true,"cards":[]}}""");
         NmCommand command = new(UnreachableDatabase(), new WbSuppliersApiClient(handler.CreateClient("https://seller-analytics-api.wildberries.ru/")),
-            new AdditionalInfo("store", "", TimeProvider.System));
+            new AdditionalInfo("store", "", TimeProvider.System), new RunStart(TimeProvider.System));
 
         InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(() => command.Execute(TestContext.Current.CancellationToken));
 
@@ -80,7 +80,7 @@ public sealed class PagingLimitTests
             return $$$"""{"error":false,"data":{"isNextPage":{{{(isNextPage ? "true" : "false")}}},"cards":[]}}""";
         });
         NmCommand command = new(UnreachableDatabase(), new WbSuppliersApiClient(handler.CreateClient("https://seller-analytics-api.wildberries.ru/")),
-            new AdditionalInfo("store", "", TimeProvider.System));
+            new AdditionalInfo("store", "", TimeProvider.System), new RunStart(TimeProvider.System));
 
         await command.Execute(TestContext.Current.CancellationToken);
 
@@ -129,7 +129,7 @@ public sealed class PagingLimitTests
 
     private static ReportDetailCommand ReportCommand(StubHttpMessageHandler handler, DateTimeOffset now) =>
         new(new WbApiClient(handler.CreateClient("https://statistics-api.wildberries.ru/")), UnreachableDatabase(),
-            NullLogger<ReportDetailCommand>.Instance, new AdditionalInfo("store", "", TimeProvider.System), new InstantTimeProvider(now));
+            NullLogger<ReportDetailCommand>.Instance, new AdditionalInfo("store", "", TimeProvider.System), new RunStart(new InstantTimeProvider(now)), new InstantTimeProvider(now));
 
     // The limits fail before anything is saved, so no database is reached.
     private static OzonContext UnreachableOzonDatabase() =>

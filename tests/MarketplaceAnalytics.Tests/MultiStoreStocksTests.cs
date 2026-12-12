@@ -35,7 +35,7 @@ public sealed class MultiStoreStocksTests
         StubHttpMessageHandler handler = new("""[{"nmId":7,"quantity":3,"warehouseName":"Koledino"}]""");
         WbApiClient client = new(handler.CreateClient("https://statistics-api.wildberries.ru/"));
 
-        List<WB.Stocks.StockModel> stocks = await client.GetStocks(1, TestContext.Current.CancellationToken);
+        List<WB.Stocks.StockModel> stocks = await client.GetStocks(DateTime.UtcNow, 1, TestContext.Current.CancellationToken);
         new AdditionalInfo("store", "group", TimeProvider.System).AddAdditionalInfo(stocks);
 
         WB.Stocks.StockModel stock = Assert.Single(stocks);

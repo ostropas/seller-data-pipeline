@@ -46,6 +46,7 @@ flowchart LR
 ```
 
 - **Commands** (`ICommand`): one per dataset. Each command has a group name; groups run in parallel, commands inside a group run one after another. A failed command is logged with its exception and skips the rest of its group; the other groups finish, and the run ends with a summary of what succeeded, failed and was skipped.
+- **One period per run**: the start time of the run is read from `TimeProvider` once (`RunStart`), and every period is counted from it: "the last day", "the last 60 days", the week of the Wildberries report and its Tuesday check. A run that crosses midnight UTC therefore asks for the same period on every page, in every command and, in multi-store mode, for every store. `update_time` and `snapshot_date` are still stamped when a command's rows arrive, so in such a run they can fall on the next day.
 - **API clients** wrap the marketplace HTTP APIs with typed `HttpClient`s and paging. Every client, the multi-store ones and the Ozon report download included, sends its requests through one resilience pipeline (`ApiClients/ApiResilience.cs`):
   - 429, 408, 5xx, network errors and attempts that hang are retried up to 5 times with exponential backoff and jitter, starting at 10 seconds; a `Retry-After` header sets the wait instead;
   - 400, 401, 403 and 404 fail at once, so a bad token costs one request, not twenty minutes;
@@ -119,8 +120,8 @@ The EF Core design-time factories read the connection string from an environment
 ```bash
 dotnet tool install --global dotnet-ef
 export MARKETPLACE_DB_CONNECTION="Host=localhost;Port=5432;Database=marketplace;Username=marketplace;Password=<password>"
-dotnet ef database update --context OzonContext
-dotnet ef database update --context WbContext
+dotnet ef database update --project src/MarketplaceAnalytics --context OzonContext
+dotnet ef database update --project src/MarketplaceAnalytics --context WbContext
 ```
 
 For multi-store mode, run the same command with `--context ConfigurableContext` against the configuration database.
@@ -130,13 +131,13 @@ For multi-store mode, run the same command with `--context ConfigurableContext` 
 ### 3. Run
 
 ```bash
-dotnet run -c Release -- --config config.json
+dotnet run --project src/MarketplaceAnalytics -c Release -- --config config.json
 ```
 
 Run only some command groups with `--groups`, separated by commas (or semicolons):
 
 ```bash
-dotnet run -c Release -- --config config.json --groups OzonStock,WbStock
+dotnet run --project src/MarketplaceAnalytics -c Release -- --config config.json --groups OzonStock,WbStock
 ```
 
 `--config` defaults to `config.json`; a relative path is looked up in the current folder, then next to the program. An unknown or not configured group, or a `--groups` value with no group names, stops the run with exit code 2 and the list of available groups. `--help` shows all options.
@@ -184,16 +185,18 @@ CI runs all the tests on every pull request, the PostgreSQL ones against a servi
 ## Project structure
 
 ```
-ApiClients/               HTTP clients for Ozon, Wildberries and MPStats
-Ozon/                     Ozon commands, models and OzonContext
-WB/                       Wildberries commands, models and WbContext
-Configurable/             Multi-store mode: token tables and ConfigurableContext
-Migrations/               EF Core migrations, one folder per context
-tests/                    xUnit tests: command line, options, API clients, paging, and (with PostgreSQL) writes, re-runs and migrations
-Program.cs                Entry point: command line, host, options validation
-ServiceRegistration.cs    Registers commands, API clients and databases for the configured sections
-DbContextUpsert.cs        Idempotent writes: upsert on a natural key, replace rows that have child rows
-CommandsExecutor.cs       Runs the selected command groups
+src/MarketplaceAnalytics/     The application
+  ApiClients/                 HTTP clients for Ozon, Wildberries and MPStats
+  Ozon/                       Ozon commands, models and OzonContext
+  WB/                         Wildberries commands, models and WbContext
+  Configurable/               Multi-store mode: token tables and ConfigurableContext
+  Migrations/                 EF Core migrations, one folder per context
+  Program.cs                  Entry point: command line, host, options validation
+  ServiceRegistration.cs      Registers commands, API clients and databases for the configured sections
+  DbContextUpsert.cs          Idempotent writes: upsert on a natural key, replace rows that have child rows
+  CommandsExecutor.cs         Runs the selected command groups
+tests/MarketplaceAnalytics.Tests/   xUnit tests: command line, options, API clients, paging, and (with PostgreSQL) writes, re-runs and migrations
+Dockerfile, compose.yaml      The image of the app and a local PostgreSQL
 ```
 
 ## Known limitations and roadmap
@@ -210,9 +213,14 @@ This is the original production code, being improved step by step:
 - [x] GitHub Actions CI: build, tests and the Docker image on every pull request
 - [x] Integration tests against PostgreSQL in CI
 - [x] Money stored as `numeric` instead of `real` / `double precision`
-- [ ] Fix the report period once per run: the Wildberries report and Ozon deliveries compute it from the clock on every page, so a run that crosses midnight UTC switches period halfway
+- [x] One report period per run: the start time is read from the clock once, so a run that crosses midnight UTC no longer switches period halfway
 
-Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded). The keys of `wb_stocks` (barcode and warehouse) and `wb_mp_stat_prices` (seller and product) are assumed unique within one response; if the API ever sends two rows for one key, the last one is kept. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
+Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded; a run that started on Tuesday counts). The keys of `wb_stocks` (barcode and warehouse) and `wb_mp_stat_prices` (seller and product) are assumed unique within one response; if the API ever sends two rows for one key, the last one is kept. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
+
+Two older choices are known and left as they are:
+
+- **Legacy timestamp mode.** `Program.cs` turns on `Npgsql.EnableLegacyTimestampBehavior`. The time columns are `timestamp with time zone` and the code writes UTC, but in this mode Npgsql sends a `DateTime` without its zone and PostgreSQL reads it in the time zone of the session. Stored times are right only while that zone is UTC, which is the default of the PostgreSQL image in `compose.yaml`; on a server with another `TimeZone` they are shifted by its offset. Times read back come converted to the local zone of the machine that runs the app. Without the switch Npgsql accepts only `DateTime` values marked as UTC for these columns, so turning it off means checking every date the app writes, the ones parsed from API answers included, and the rows already stored.
+- **Two JSON serializers.** Request bodies are written with `System.Text.Json`, answers are read with Newtonsoft.Json, and the "required" checks that make an answer without its wrapper fail are Newtonsoft attributes on the models. The two differ in how they match property names, read numbers sent as strings and parse dates, so moving the answers to `System.Text.Json` means re-checking every model against real API responses.
 
 ## License
 

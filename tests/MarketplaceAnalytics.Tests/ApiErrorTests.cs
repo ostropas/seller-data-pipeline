@@ -12,6 +12,8 @@ namespace MarketplaceAnalytics.Tests;
 
 public sealed class ApiErrorTests
 {
+    private static readonly DateTime Now = new(2026, 12, 8, 6, 0, 0, DateTimeKind.Utc);
+
     [Theory]
     [InlineData(HttpStatusCode.BadRequest)]
     [InlineData(HttpStatusCode.Unauthorized)]
@@ -32,7 +34,7 @@ public sealed class ApiErrorTests
     {
         StubHttpMessageHandler handler = new("", HttpStatusCode.ServiceUnavailable);
 
-        ApiRequestException error = await Assert.ThrowsAsync<ApiRequestException>(() => Wildberries(handler).GetStocks(1, TestContext.Current.CancellationToken));
+        ApiRequestException error = await Assert.ThrowsAsync<ApiRequestException>(() => Wildberries(handler).GetStocks(Now, 1, TestContext.Current.CancellationToken));
 
         Assert.Equal("GET /api/v1/supplier/stocks failed with status 503", error.Message);
     }
@@ -42,7 +44,7 @@ public sealed class ApiErrorTests
     {
         StubHttpMessageHandler handler = new("<html>secret maintenance page</html>");
 
-        ApiRequestException error = await Assert.ThrowsAsync<ApiRequestException>(() => Wildberries(handler).GetStocks(1, TestContext.Current.CancellationToken));
+        ApiRequestException error = await Assert.ThrowsAsync<ApiRequestException>(() => Wildberries(handler).GetStocks(Now, 1, TestContext.Current.CancellationToken));
 
         Assert.StartsWith("GET /api/v1/supplier/stocks returned a body that is not a valid List`1 at path", error.Message);
         Assert.DoesNotContain("secret", error.Message);
@@ -65,7 +67,7 @@ public sealed class ApiErrorTests
     {
         StubHttpMessageHandler handler = new("null");
 
-        ApiRequestException error = await Assert.ThrowsAsync<ApiRequestException>(() => Wildberries(handler).GetStocks(1, TestContext.Current.CancellationToken));
+        ApiRequestException error = await Assert.ThrowsAsync<ApiRequestException>(() => Wildberries(handler).GetStocks(Now, 1, TestContext.Current.CancellationToken));
 
         Assert.Equal("GET /api/v1/supplier/stocks returned an empty body", error.Message);
     }
@@ -89,7 +91,7 @@ public sealed class ApiErrorTests
     public async Task An_ozon_delivery_answer_without_its_result_fails_instead_of_ending_the_paging(string body)
     {
         await Assert.ThrowsAsync<ApiRequestException>(
-            () => Ozon(new StubHttpMessageHandler(body)).GetDeliveryItems<DeliveryItemModel>(0, 1, TestContext.Current.CancellationToken));
+            () => Ozon(new StubHttpMessageHandler(body)).GetDeliveryItems<DeliveryItemModel>(0, Now, 1, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -119,14 +121,14 @@ public sealed class ApiErrorTests
     [InlineData(HttpStatusCode.OK, "[]")]
     public async Task The_wildberries_report_past_its_last_row_is_empty_data(HttpStatusCode status, string body)
     {
-        Assert.Empty(await Wildberries(new StubHttpMessageHandler(body, status)).GetReports(42, 8, TestContext.Current.CancellationToken));
+        Assert.Empty(await Wildberries(new StubHttpMessageHandler(body, status)).GetReports(42, Now, 8, TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public async Task Other_wildberries_statistics_endpoints_fail_on_no_content()
     {
         ApiRequestException error = await Assert.ThrowsAsync<ApiRequestException>(
-            () => Wildberries(new StubHttpMessageHandler("", HttpStatusCode.NoContent)).GetStocks(1, TestContext.Current.CancellationToken));
+            () => Wildberries(new StubHttpMessageHandler("", HttpStatusCode.NoContent)).GetStocks(Now, 1, TestContext.Current.CancellationToken));
 
         Assert.Equal("GET /api/v1/supplier/stocks returned an empty body", error.Message);
     }
@@ -152,7 +154,7 @@ public sealed class ApiErrorTests
         });
 
         (List<CampaignInfoModel> infos, AggregateException? failure) =
-            await CampaignCommand.ReadCampaigns(Advert(handler), TestContext.Current.CancellationToken);
+            await CampaignCommand.ReadCampaigns(Advert(handler), Now, TestContext.Current.CancellationToken);
 
         Assert.Equal(10, Assert.Single(infos).views);
         Assert.NotNull(failure);
@@ -168,7 +170,7 @@ public sealed class ApiErrorTests
             : (HttpStatusCode.OK, """{"error":false,"data":[{"id":7,"name":"Mug"}]}"""));
 
         (List<MpStatPricesModel> prices, AggregateException? failure) = await MpStatPricesCommand.ReadPrices(
-            MpStats(handler), ["Healthy", "Broken"], TestContext.Current.CancellationToken);
+            MpStats(handler), ["Healthy", "Broken"], Now, TestContext.Current.CancellationToken);
 
         Assert.Equal(7, Assert.Single(prices).id);
         Assert.NotNull(failure);
@@ -182,7 +184,7 @@ public sealed class ApiErrorTests
             ? (HttpStatusCode.OK, """[{"advertId":1}]""")
             : (HttpStatusCode.OK, """{"views":1}"""));
 
-        (_, AggregateException? failure) = await CampaignCommand.ReadCampaigns(Advert(handler), TestContext.Current.CancellationToken);
+        (_, AggregateException? failure) = await CampaignCommand.ReadCampaigns(Advert(handler), Now, TestContext.Current.CancellationToken);
 
         Assert.Null(failure);
     }
@@ -193,7 +195,7 @@ public sealed class ApiErrorTests
         StubHttpMessageHandler handler = new("""{"error":true,"errorText":"period is too long","data":null}""");
 
         InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => Suppliers(handler).GetNmReport(1, 3, TestContext.Current.CancellationToken));
+            () => Suppliers(handler).GetNmReport(Now, 1, 3, TestContext.Current.CancellationToken));
 
         Assert.Equal("Wildberries api/v2/nm-report/detail reported an error on page 3: period is too long", error.Message);
     }
@@ -204,7 +206,7 @@ public sealed class ApiErrorTests
         string errorText = "first line\nsecond line " + new string('x', 500);
         StubHttpMessageHandler handler = new($$"""{"error":true,"errorText":{{System.Text.Json.JsonSerializer.Serialize(errorText)}},"data":null}""");
 
-        InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(() => Suppliers(handler).GetNmReport(1, 1, TestContext.Current.CancellationToken));
+        InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(() => Suppliers(handler).GetNmReport(Now, 1, 1, TestContext.Current.CancellationToken));
 
         Assert.DoesNotContain('\n', error.Message);
         Assert.Contains("first line second line xxx", error.Message);
@@ -216,14 +218,14 @@ public sealed class ApiErrorTests
     public async Task A_wildberries_nm_report_page_without_cards_fails()
     {
         await Assert.ThrowsAsync<ApiRequestException>(
-            () => Suppliers(new StubHttpMessageHandler("""{"error":false,"data":{"page":1,"isNextPage":false}}""")).GetNmReport(1, 1, TestContext.Current.CancellationToken));
+            () => Suppliers(new StubHttpMessageHandler("""{"error":false,"data":{"page":1,"isNextPage":false}}""")).GetNmReport(Now, 1, 1, TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public async Task An_mpstats_answer_without_data_fails()
     {
         await Assert.ThrowsAsync<InvalidDataException>(
-            () => MpStats(new StubHttpMessageHandler("""{"error":false}""")).GetPrices("Seller", 1, TestContext.Current.CancellationToken));
+            () => MpStats(new StubHttpMessageHandler("""{"error":false}""")).GetPrices("Seller", Now, 1, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -232,7 +234,7 @@ public sealed class ApiErrorTests
         StubHttpMessageHandler handler = new("""{"error":true,"data":[]}""");
 
         InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => MpStats(handler).GetPrices("Seller", 1, TestContext.Current.CancellationToken));
+            () => MpStats(handler).GetPrices("Seller", Now, 1, TestContext.Current.CancellationToken));
 
         Assert.Contains("seller Seller", error.Message);
     }

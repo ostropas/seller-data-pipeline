@@ -5,16 +5,20 @@ using Microsoft.Extensions.Logging;
 
 namespace MarketplaceAnalytics.Ozon.Delivery
 {
-    public class DeliveryCommand : OzonBaseCommand, ICommand
+    internal class DeliveryCommand : OzonBaseCommand, ICommand
     {
-        public DeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DeliveryCommand> logger, IAdditionalInfo additionalInfo) : base(ozonApiClient, ozonContext, logger, additionalInfo)
+        private readonly RunStart _runStart;
+
+        public DeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DeliveryCommand> logger, IAdditionalInfo additionalInfo,
+            RunStart runStart) : base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
+            _runStart = runStart;
         }
 
         public async Task Execute(CancellationToken cancellationToken)
         {
             List<DeliveryItemModel> items = await OffsetPaging.ReadAll(
-                offset => _apiClient.GetDeliveryItems<DeliveryItemModel>(offset, 60, cancellationToken),
+                offset => _apiClient.GetDeliveryItems<DeliveryItemModel>(offset, _runStart.Utc, 60, cancellationToken),
                 OzonApiClient.PageSize, "Ozon v2/posting/fbo/list", cancellationToken);
 
             if (items.Count == 0)

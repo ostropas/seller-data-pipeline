@@ -7,17 +7,19 @@ namespace MarketplaceAnalytics.WB.Campaigns
         private readonly WbContext _context;
         private readonly WbAdvertApiClient _client;
         private readonly IAdditionalInfo _additionalInfo;
+        private readonly RunStart _runStart;
 
-        public CampaignCommand(WbContext context, WbAdvertApiClient client, IAdditionalInfo additionalInfo)
+        public CampaignCommand(WbContext context, WbAdvertApiClient client, IAdditionalInfo additionalInfo, RunStart runStart)
         {
             _context = context;
             _client = client;
             _additionalInfo = additionalInfo;
+            _runStart = runStart;
         }
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            (List<CampaignInfoModel> infos, AggregateException? failure) = await ReadCampaigns(_client, cancellationToken);
+            (List<CampaignInfoModel> infos, AggregateException? failure) = await ReadCampaigns(_client, _runStart.Utc, cancellationToken);
 
             if (infos.Count > 0)
             {
@@ -39,7 +41,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
 
         // One unreadable campaign must not cost the others: the command saves what was read, then fails with the rest.
         internal static async Task<(List<CampaignInfoModel> Infos, AggregateException? Failure)> ReadCampaigns(
-            WbAdvertApiClient client, CancellationToken cancellationToken)
+            WbAdvertApiClient client, DateTime now, CancellationToken cancellationToken)
         {
             List<CampaignResponse> campaigns = await client.GetCampaingins(cancellationToken);
             List<CampaignInfoModel> infos = new List<CampaignInfoModel>();
@@ -51,7 +53,7 @@ namespace MarketplaceAnalytics.WB.Campaigns
                 CampaignInfoModel? info;
                 try
                 {
-                    info = await client.GetCampaingInfo(campaign, 1, cancellationToken);
+                    info = await client.GetCampaingInfo(campaign, now, 1, cancellationToken);
                 }
                 catch (Exception e) when (!cancellationToken.IsCancellationRequested)
                 {

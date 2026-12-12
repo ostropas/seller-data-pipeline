@@ -8,11 +8,11 @@ namespace MarketplaceAnalytics.ApiClients.Wb
         {
         }
 
-        public async Task<List<MpStatPricesModel>> GetPrices(string path, int daysOffset, CancellationToken cancellationToken)
+        public async Task<List<MpStatPricesModel>> GetPrices(string path, DateTime now, int daysOffset, CancellationToken cancellationToken)
         {
             MpStatPricesResponse res = await GetRequest<MpStatPricesResponse>("api/wb/get/seller", query =>
             {
-                DateTime date = DateTime.UtcNow.Date;
+                DateTime date = now.Date;
                 date = date.AddDays(-daysOffset);
                 string dateStr = string.Format("{0:yyyy-MM-dd}T", date);
                 query["d1"] = dateStr;

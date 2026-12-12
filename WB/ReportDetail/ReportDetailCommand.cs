@@ -9,15 +9,17 @@ namespace MarketplaceAnalytics.WB.ReportDetail
         private WbContext _context;
         private ILogger _logger;
         private readonly IAdditionalInfo _additionalInfo;
+        private readonly RunStart _runStart;
         private readonly TimeProvider _timeProvider;
 
         public ReportDetailCommand(WbApiClient apiClient, WbContext context, ILogger<ReportDetailCommand> logger, IAdditionalInfo additionalInfo,
-            TimeProvider timeProvider)
+            RunStart runStart, TimeProvider timeProvider)
         {
             _apiClient = apiClient;
             _context = context;
             _logger = logger;
             _additionalInfo = additionalInfo;
+            _runStart = runStart;
             _timeProvider = timeProvider;
         }
 
@@ -25,15 +27,14 @@ namespace MarketplaceAnalytics.WB.ReportDetail
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            DateTime date = _timeProvider.GetUtcNow().UtcDateTime.Date;
-            if (date.DayOfWeek != DayOfWeek.Tuesday) return;
+            if (_runStart.Utc.DayOfWeek != DayOfWeek.Tuesday) return;
 
             List<ReportModel> reportModels = new List<ReportModel>();
             long rrid = 0;
             for (int page = 1; ; page++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                List<ReportModel> res = await _apiClient.GetReports(rrid, 8, cancellationToken);
+                List<ReportModel> res = await _apiClient.GetReports(rrid, _runStart.Utc, 8, cancellationToken);
                 if (res.Count == 0)
                 {
                     break;

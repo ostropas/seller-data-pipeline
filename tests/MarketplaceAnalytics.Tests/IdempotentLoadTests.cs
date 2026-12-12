@@ -154,7 +154,7 @@ public sealed class IdempotentLoadTests
             StubHttpMessageHandler handler = new(_ => page++ == 0 ? """[{"rrd_id":1,"currency_name":"RUB"},{"rrd_id":2,"currency_name":"RUB"}]""" : "[]");
             await using WbContext context = database.Wb();
             ReportDetailCommand command = new(new WbApiClient(handler.CreateClient("https://statistics-api.wildberries.ru/")), context,
-                NullLogger<ReportDetailCommand>.Instance, new AdditionalInfo("store", "", TimeProvider.System), new InstantTimeProvider(Tuesday));
+                NullLogger<ReportDetailCommand>.Instance, new AdditionalInfo("store", "", TimeProvider.System), new RunStart(new InstantTimeProvider(Tuesday)), new InstantTimeProvider(Tuesday));
 
             await command.Execute(Token);
         }

@@ -8,9 +8,9 @@ namespace MarketplaceAnalytics.ApiClients.Wb
         {
         }
 
-        public async Task<Data> GetNmReport(int daysOffset, int page, CancellationToken cancellationToken)
+        public async Task<Data> GetNmReport(DateTime now, int daysOffset, int page, CancellationToken cancellationToken)
         {
-            DateTime currentDate = DateTime.UtcNow.Date;
+            DateTime currentDate = now.Date;
             string end = string.Format("{0:yyyy-MM-dd} {0:HH:mm:ss}", currentDate);
             string begin = string.Format("{0:yyyy-MM-dd} {0:HH:mm:ss}", currentDate.AddDays(-daysOffset));
 

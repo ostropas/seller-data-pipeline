@@ -68,7 +68,7 @@ public sealed class CancellationTests
             });
         WbAdvertApiClient client = new(new HttpClient(handler) { BaseAddress = new Uri("https://advert-api.wildberries.ru/") });
 
-        Task read = CampaignCommand.ReadCampaigns(client, cancellation.Token);
+        Task read = CampaignCommand.ReadCampaigns(client, DateTime.UtcNow, cancellation.Token);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read.WaitAsync(Promptly, TestContext.Current.CancellationToken));
     }

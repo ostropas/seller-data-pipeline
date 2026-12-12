@@ -14,13 +14,12 @@ namespace MarketplaceAnalytics.ApiClients.Wb
         {
         }
 
-        public async Task<List<ReportModel>> GetReports(long rrid, int daysRange, CancellationToken cancellationToken)
+        public async Task<List<ReportModel>> GetReports(long rrid, DateTime now, int daysRange, CancellationToken cancellationToken)
         {
             // Past the last rrdid Wildberries answers with null or 204 instead of an empty list.
             List<ReportModel>? res = await GetRequestOrNoContent<List<ReportModel>>("api/v5/supplier/reportDetailByPeriod", opt =>
             {
-
-                DateTime date = DateTime.UtcNow.Date;
+                DateTime date = now.Date;
                 opt["dateTo"] = string.Format("{0:yyyy-MM-dd}", date);
                 date = date.AddDays(-daysRange);
                 string dateStr = string.Format("{0:yyyy-MM-dd}", date);
@@ -32,11 +31,11 @@ namespace MarketplaceAnalytics.ApiClients.Wb
             return res ?? [];
         }
 
-        public async Task<List<StockModel>> GetStocks(int daysOffset, CancellationToken cancellationToken)
+        public async Task<List<StockModel>> GetStocks(DateTime now, int daysOffset, CancellationToken cancellationToken)
         {
             List<StockModel> res = await GetRequest<List<StockModel>>("api/v1/supplier/stocks", query =>
             {
-                DateTime date = DateTime.UtcNow;
+                DateTime date = now;
                 query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
                 date = date.AddDays(-daysOffset);
                 date = date.Date;
@@ -47,12 +46,12 @@ namespace MarketplaceAnalytics.ApiClients.Wb
             return res;
         }
 
-        public async Task<List<SaleModel>> GetSales(int daysOffset, CancellationToken cancellationToken)
+        public async Task<List<SaleModel>> GetSales(DateTime now, int daysOffset, CancellationToken cancellationToken)
         {
 
             List<SaleModel> res = await GetRequest<List<SaleModel>>("api/v1/supplier/sales", query =>
             {
-                DateTime date = DateTime.UtcNow.Date;
+                DateTime date = now.Date;
                 query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
                 date = date.AddDays(-daysOffset);
                 string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
@@ -62,12 +61,12 @@ namespace MarketplaceAnalytics.ApiClients.Wb
             return res;
         }
 
-        public async Task<List<OrderModel>> GetOrders(int daysOffset, CancellationToken cancellationToken)
+        public async Task<List<OrderModel>> GetOrders(DateTime now, int daysOffset, CancellationToken cancellationToken)
         {
 
             List<OrderModel> res = await GetRequest<List<OrderModel>>("api/v1/supplier/orders", query =>
             {
-                DateTime date = DateTime.UtcNow.Date;
+                DateTime date = now.Date;
                 query["dateTo"] = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);
                 date = date.AddDays(-daysOffset);
                 string dateStr = string.Format("{0:yyyy-MM-dd}T{0:HH:mm:ss}Z", date);

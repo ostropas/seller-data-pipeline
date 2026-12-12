@@ -5,19 +5,21 @@ namespace MarketplaceAnalytics.Ozon.Postings;
 
 internal sealed class PostingCommand : OzonBaseCommand, ICommand
 {
+    private readonly RunStart _runStart;
     private readonly TimeProvider _timeProvider;
     private readonly OzonReportFileClient _reportFileClient;
 
     public PostingCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<PostingCommand> logger, IAdditionalInfo additionalInfo,
-        TimeProvider timeProvider, OzonReportFileClient reportFileClient) : base(ozonApiClient, ozonContext, logger, additionalInfo)
+        RunStart runStart, TimeProvider timeProvider, OzonReportFileClient reportFileClient) : base(ozonApiClient, ozonContext, logger, additionalInfo)
     {
+        _runStart = runStart;
         _timeProvider = timeProvider;
         _reportFileClient = reportFileClient;
     }
 
     public async Task Execute(CancellationToken cancellationToken)
     {
-        DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+        DateTime now = _runStart.Utc;
         string reportCode = await _apiClient.CreatePostingReport(now.AddMonths(-3), now, cancellationToken);
 
         Uri reportFile = await _apiClient.WaitForReportFile(reportCode, _timeProvider, cancellationToken);

@@ -141,7 +141,7 @@ public sealed class ApiResilienceTests
 
         WbApiClient client = provider.GetRequiredService<WbApiClient.WbApiClientFactory>()
             .Create(new WbTokensModel { AuthKey = "store-token", Name = "Store" });
-        await client.GetStocks(1, TestContext.Current.CancellationToken);
+        await client.GetStocks(DateTime.UtcNow, 1, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, handler.Requests.Count);
         Assert.All(handler.Requests, request =>

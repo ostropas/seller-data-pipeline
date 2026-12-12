@@ -8,17 +8,19 @@ namespace MarketplaceAnalytics.WB.Stocks
         private WbContext _context;
         private WbApiClient _apiClient;
         private IAdditionalInfo _additionalInfo;
+        private readonly RunStart _runStart;
 
-        public StockCommand(WbContext context, WbApiClient apiClient, IAdditionalInfo additionalInfo)
+        public StockCommand(WbContext context, WbApiClient apiClient, IAdditionalInfo additionalInfo, RunStart runStart)
         {
             _context = context;
             _apiClient = apiClient;
             _additionalInfo = additionalInfo;
+            _runStart = runStart;
         }
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            List<StockModel> res = await _apiClient.GetStocks(1, cancellationToken);
+            List<StockModel> res = await _apiClient.GetStocks(_runStart.Utc, 1, cancellationToken);
             if (res.Count == 0) return;
 
             _additionalInfo.AddAdditionalInfo(res);

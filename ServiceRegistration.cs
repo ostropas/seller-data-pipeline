@@ -24,6 +24,7 @@ internal static class ServiceRegistration
     public static IServiceCollection AddMarketplaceAnalytics(this IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<RunStart>();
         services.TryAddSingleton(ApiResilienceSettings.Default);
         services.AddOptions<StoreOptions>().Bind(configuration);
         services.AddTransient<IAdditionalInfo>(provider =>

@@ -8,15 +8,18 @@ namespace MarketplaceAnalytics.Ozon.Delivery
 {
     internal class DailyDeliveryCommand : OzonBaseCommand, ICommand
     {
-        public DailyDeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DailyDeliveryCommand> logger, IAdditionalInfo additionalInfo) :
-            base(ozonApiClient, ozonContext, logger, additionalInfo)
+        private readonly RunStart _runStart;
+
+        public DailyDeliveryCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<DailyDeliveryCommand> logger, IAdditionalInfo additionalInfo,
+            RunStart runStart) : base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
+            _runStart = runStart;
         }
 
         public async Task Execute(CancellationToken cancellationToken)
         {
             List<DailyDeliveryItemModel> items = await OffsetPaging.ReadAll(
-                offset => _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(offset, 1, cancellationToken),
+                offset => _apiClient.GetDeliveryItems<DailyDeliveryItemModel>(offset, _runStart.Utc, 1, cancellationToken),
                 OzonApiClient.PageSize, "Ozon v2/posting/fbo/list", cancellationToken);
 
             if (items.Count == 0)

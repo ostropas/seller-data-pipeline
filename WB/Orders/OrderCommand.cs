@@ -2,22 +2,24 @@
 
 namespace MarketplaceAnalytics.WB.Orders
 {
-    public class OrderCommand : ICommand
+    internal class OrderCommand : ICommand
     {
         private WbContext _context;
         private WbApiClient _apiClient;
         private IAdditionalInfo _additionalInfo;
+        private readonly RunStart _runStart;
 
-        public OrderCommand(WbContext context, WbApiClient apiClient, IAdditionalInfo additionalInfo)
+        public OrderCommand(WbContext context, WbApiClient apiClient, IAdditionalInfo additionalInfo, RunStart runStart)
         {
             _context = context;
             _apiClient = apiClient;
             _additionalInfo = additionalInfo;
+            _runStart = runStart;
         }
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            List<OrderModel> res = await _apiClient.GetOrders(60, cancellationToken);
+            List<OrderModel> res = await _apiClient.GetOrders(_runStart.Utc, 60, cancellationToken);
             _additionalInfo.AddAdditionalInfo(res);
             foreach (OrderModel order in res.Where(order => order.srid == ""))
             {

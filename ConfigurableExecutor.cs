@@ -17,11 +17,13 @@ partial class Program
         private readonly OzonApiClient.OzonApiClientFactory _ozonApiClientFactory;
         private readonly ILogger<ConfigurableExecutor> _logger;
         private readonly TimeProvider _timeProvider;
+        private readonly RunStart _runStart;
 
         public ConfigurableExecutor(ConfigurableContext configurableContext, WbApiClient.WbApiClientFactory wbcApiClientFactory, OzonApiClient.OzonApiClientFactory ozonApiClientFactory, ILogger<ConfigurableExecutor> logger,
-            TimeProvider timeProvider)
+            TimeProvider timeProvider, RunStart runStart)
         {
             _timeProvider = timeProvider;
+            _runStart = runStart;
             this.configurableContext = configurableContext;
             _wbcApiClientFactory = wbcApiClientFactory;
             _ozonApiClientFactory = ozonApiClientFactory;
@@ -105,7 +107,7 @@ partial class Program
                     AdditionalInfo additionalInfo = new AdditionalInfo(token.Name, token.GroupName, _timeProvider);
                     WbApiClient apiClient = _wbcApiClientFactory.Create(token);
                     // wb_stocks in the configuration database has no store_group column, unlike ozon_stocks.
-                    List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(1, cancellationToken);
+                    List<MarketplaceAnalytics.WB.Stocks.StockModel> res = await apiClient.GetStocks(_runStart.Utc, 1, cancellationToken);
                     additionalInfo.AddAdditionalInfo(res);
                     await configurableContext.ReplaceDayAsync(res, row => new { row.barcode, row.warehouseName }, cancellationToken);
                 }

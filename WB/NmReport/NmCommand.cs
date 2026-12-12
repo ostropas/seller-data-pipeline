@@ -7,12 +7,14 @@ namespace MarketplaceAnalytics.WB.NmReport
         private readonly WbContext _context;
         private readonly WbSuppliersApiClient _client;
         private readonly IAdditionalInfo _additionalInfo;
+        private readonly RunStart _runStart;
 
-        public NmCommand(WbContext context, WbSuppliersApiClient client, IAdditionalInfo additionalInfo)
+        public NmCommand(WbContext context, WbSuppliersApiClient client, IAdditionalInfo additionalInfo, RunStart runStart)
         {
             _context = context;
             _client = client;
             _additionalInfo = additionalInfo;
+            _runStart = runStart;
         }
 
         internal const int MaxPages = 200;
@@ -28,7 +30,7 @@ namespace MarketplaceAnalytics.WB.NmReport
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
-                Data res = await _client.GetNmReport(1, page, cancellationToken);
+                Data res = await _client.GetNmReport(_runStart.Utc, 1, page, cancellationToken);
                 cards.AddRange(res.cards);
                 if (!res.isNextPage) break;
             }

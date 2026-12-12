@@ -95,7 +95,7 @@ public sealed class SnapshotLoadTests
             await using ConfigurableContext context = database.Configurable();
             StubHttpClientFactory clients = new(() => new StubHttpMessageHandler(body => body.Contains("\"offset\":0") ? TwoStocks : """{"result":{"rows":[]}}"""));
             Program.ConfigurableExecutor executor = new(context, new WbApiClient.WbApiClientFactory(clients), new OzonApiClient.OzonApiClientFactory(clients),
-                NullLogger<Program.ConfigurableExecutor>.Instance, new FixedTimeProvider(Morning));
+                NullLogger<Program.ConfigurableExecutor>.Instance, new FixedTimeProvider(Morning), new RunStart(new FixedTimeProvider(Morning)));
 
             Assert.Equal(RunResult.Succeeded, await executor.ExecuteCommands([], Token));
         }
@@ -125,7 +125,7 @@ public sealed class SnapshotLoadTests
         {
             Program.ConfigurableExecutor executor = new(context, new WbApiClient.WbApiClientFactory(new RequestStubClientFactory(StocksPerStore)),
                 new OzonApiClient.OzonApiClientFactory(new RequestStubClientFactory(StocksPerStore)),
-                NullLogger<Program.ConfigurableExecutor>.Instance, new FixedTimeProvider(Morning));
+                NullLogger<Program.ConfigurableExecutor>.Instance, new FixedTimeProvider(Morning), new RunStart(new FixedTimeProvider(Morning)));
             result = await executor.ExecuteCommands([], Token);
         }
 
@@ -154,7 +154,7 @@ public sealed class SnapshotLoadTests
         await using (ConfigurableContext context = database.Configurable())
         {
             Program.ConfigurableExecutor executor = new(context, new WbApiClient.WbApiClientFactory(clients), new OzonApiClient.OzonApiClientFactory(clients),
-                NullLogger<Program.ConfigurableExecutor>.Instance, new FixedTimeProvider(Morning));
+                NullLogger<Program.ConfigurableExecutor>.Instance, new FixedTimeProvider(Morning), new RunStart(new FixedTimeProvider(Morning)));
             Assert.Equal(RunResult.CommandsFailed, await executor.ExecuteCommands([], Token));
         }
 
@@ -289,7 +289,7 @@ public sealed class SnapshotLoadTests
         StubHttpMessageHandler handler = new(body => body.Contains("\"offset\":0") ? page : """{"result":[]}""");
         await using OzonContext context = database.Ozon();
         DailyDeliveryCommand command = new(new OzonApiClient(handler.CreateClient("https://api-seller.ozon.ru/")), context,
-            NullLogger<DailyDeliveryCommand>.Instance, new AdditionalInfo("store", "", new FixedTimeProvider(Morning)));
+            NullLogger<DailyDeliveryCommand>.Instance, new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), new RunStart(new FixedTimeProvider(Morning)));
         await command.Execute(Token);
     }
 

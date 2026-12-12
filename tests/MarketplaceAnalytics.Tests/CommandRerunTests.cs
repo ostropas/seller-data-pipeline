@@ -18,6 +18,8 @@ public sealed class CommandRerunTests
 
     private static readonly DateTimeOffset Morning = new(2026, 12, 10, 6, 0, 0, TimeSpan.Zero);
 
+    private static readonly RunStart AtMorning = new(new FixedTimeProvider(Morning));
+
     private const string Period = """{"conversions":{"addToCartPercent":1,"cartToOrderPercent":2,"buyoutsPercent":3}}""";
 
     private static readonly string NmPage =
@@ -33,7 +35,7 @@ public sealed class CommandRerunTests
             await using WbContext context = database.Wb();
             StubHttpMessageHandler handler = new(NmPage);
             await new NmCommand(context, new WbSuppliersApiClient(handler.CreateClient("https://seller-analytics-api.wildberries.ru/")),
-                new AdditionalInfo("store", "", new FixedTimeProvider(Morning))).Execute(Token);
+                new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), AtMorning).Execute(Token);
         }
 
         await using WbContext check = database.Wb();
@@ -54,7 +56,7 @@ public sealed class CommandRerunTests
                 ? """[{"advertId":5}]"""
                 : """{"advertId":5,"days":[{"date":"2026-12-09T00:00:00","apps":[{"appType":1,"nm":[{"nmId":7}]}]}],"boosterStats":[]}""");
             await new CampaignCommand(context, new WbAdvertApiClient(new HttpClient(handler) { BaseAddress = new Uri("https://advert-api.wildberries.ru/") }),
-                new AdditionalInfo("store", "", new FixedTimeProvider(Morning))).Execute(Token);
+                new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), AtMorning).Execute(Token);
         }
 
         await using WbContext check = database.Wb();
@@ -73,7 +75,7 @@ public sealed class CommandRerunTests
             await using WbContext context = database.Wb();
             StubHttpMessageHandler handler = new("""[{"srid":"s-1","saleID":"S1","totalPrice":10},{"srid":"s-1","saleID":"R1","totalPrice":-10}]""");
             await new SaleCommand(context, new WbApiClient(handler.CreateClient("https://statistics-api.wildberries.ru/")),
-                new AdditionalInfo("store", "", new FixedTimeProvider(Morning))).Execute(Token);
+                new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), AtMorning).Execute(Token);
         }
 
         await using WbContext check = database.Wb();
@@ -90,7 +92,7 @@ public sealed class CommandRerunTests
             await using WbContext context = database.Wb();
             StubHttpMessageHandler handler = new($$"""[{"srid":"o-1","isCancel":{{status}}},{"srid":"o-1","isCancel":{{status}}}]""");
             await new WB.Orders.OrderCommand(context, new WbApiClient(handler.CreateClient("https://statistics-api.wildberries.ru/")),
-                new AdditionalInfo("store", "", new FixedTimeProvider(Morning))).Execute(Token);
+                new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), AtMorning).Execute(Token);
         }
 
         await using WbContext check = database.Wb();
@@ -112,7 +114,7 @@ public sealed class CommandRerunTests
             await using WbContext context = database.Wb();
             StubHttpMessageHandler handler = new(page);
             await new WB.Stocks.StockCommand(context, new WbApiClient(handler.CreateClient("https://statistics-api.wildberries.ru/")),
-                new AdditionalInfo("store", "", new FixedTimeProvider(Morning))).Execute(Token);
+                new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), AtMorning).Execute(Token);
         }
 
         await using WbContext check = database.Wb();
@@ -130,7 +132,7 @@ public sealed class CommandRerunTests
             await using WbContext context = database.Wb();
             StubHttpMessageHandler handler = new(page);
             await new WB.Stocks.StockCommand(context, new WbApiClient(handler.CreateClient("https://statistics-api.wildberries.ru/")),
-                new AdditionalInfo("store", "", new FixedTimeProvider(Morning))).Execute(Token);
+                new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), AtMorning).Execute(Token);
         }
 
         await using WbContext check = database.Wb();
@@ -145,7 +147,7 @@ public sealed class CommandRerunTests
         {
             StubHttpMessageHandler handler = new("""[{"srid":"","nmId":1},{"srid":"","nmId":2}]""");
             await new WB.Orders.OrderCommand(context, new WbApiClient(handler.CreateClient("https://statistics-api.wildberries.ru/")),
-                new AdditionalInfo("store", "", new FixedTimeProvider(Morning))).Execute(Token);
+                new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), AtMorning).Execute(Token);
         }
 
         await using WbContext check = database.Wb();
@@ -206,7 +208,7 @@ public sealed class CommandRerunTests
         await using (OzonContext context = database.Ozon())
         {
             await new DeliveryCommand(new OzonApiClient(handler.CreateClient("https://api-seller.ozon.ru/")), context,
-                NullLogger<DeliveryCommand>.Instance, new AdditionalInfo("store", "", new FixedTimeProvider(Morning))).Execute(Token);
+                NullLogger<DeliveryCommand>.Instance, new AdditionalInfo("store", "", new FixedTimeProvider(Morning)), AtMorning).Execute(Token);
         }
 
         await using OzonContext check = database.Ozon();

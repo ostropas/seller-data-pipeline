@@ -37,9 +37,9 @@ namespace MarketplaceAnalytics.ApiClients.Ozon
             return response.result.data;
         }
 
-        public async Task<List<T>> GetDeliveryItems<T>(int offset, int daysOffset, CancellationToken cancellationToken)
+        public async Task<List<T>> GetDeliveryItems<T>(int offset, DateTime now, int daysOffset, CancellationToken cancellationToken)
         {
-            DateTime dateTime = DateTime.UtcNow.Date;
+            DateTime dateTime = now.Date;
             var requestModel = new
             {
                 offset,

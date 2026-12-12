@@ -9,18 +9,18 @@ namespace MarketplaceAnalytics.Ozon.Analytics
 {
     internal sealed class AnalyticsCommand : OzonBaseCommand, ICommand
     {
-        private readonly TimeProvider _timeProvider;
+        private readonly RunStart _runStart;
 
         public AnalyticsCommand(OzonApiClient ozonApiClient, OzonContext ozonContext, ILogger<AnalyticsCommand> logger, IAdditionalInfo additionalInfo,
-            TimeProvider timeProvider) :
+            RunStart runStart) :
             base(ozonApiClient, ozonContext, logger, additionalInfo)
         {
-            _timeProvider = timeProvider;
+            _runStart = runStart;
         }
 
         public async Task Execute(CancellationToken cancellationToken)
         {
-            List<AnalyticsModel> results = await LoadAnalytics(_apiClient, _timeProvider.GetUtcNow().UtcDateTime.Date, cancellationToken);
+            List<AnalyticsModel> results = await LoadAnalytics(_apiClient, _runStart.Utc.Date, cancellationToken);
 
             _additionalInfo.AddAdditionalInfo(results);
 

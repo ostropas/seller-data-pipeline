@@ -103,6 +103,19 @@ public sealed class ServiceRegistrationTests
         Assert.Empty(scope.ServiceProvider.GetServices<ICommand>());
     }
 
+    [Fact]
+    public void Reads_the_run_start_from_the_clock_once_for_every_command()
+    {
+        DateTimeOffset start = new(2026, 12, 8, 23, 0, 0, TimeSpan.Zero);
+        using ServiceProvider provider = CreateProvider(OzonSection, new HourPerReadClock(start));
+
+        using IServiceScope first = provider.CreateScope();
+        using IServiceScope second = provider.CreateScope();
+
+        Assert.Equal(start.UtcDateTime, first.ServiceProvider.GetRequiredService<RunStart>().Utc);
+        Assert.Same(first.ServiceProvider.GetRequiredService<RunStart>(), second.ServiceProvider.GetRequiredService<RunStart>());
+    }
+
     private static List<string> RegisteredGroups(Dictionary<string, string?> settings)
     {
         using ServiceProvider provider = CreateProvider(settings);
@@ -116,13 +129,25 @@ public sealed class ServiceRegistrationTests
             .ToList();
     }
 
-    private static ServiceProvider CreateProvider(Dictionary<string, string?> settings)
+    private static ServiceProvider CreateProvider(Dictionary<string, string?> settings, TimeProvider? clock = null)
     {
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
 
         ServiceCollection services = new();
         services.AddLogging();
+        if (clock is not null)
+        {
+            services.AddSingleton(clock);
+        }
+
         services.AddMarketplaceAnalytics(configuration);
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    }
+
+    private sealed class HourPerReadClock(DateTimeOffset start) : TimeProvider
+    {
+        private int _reads;
+
+        public override DateTimeOffset GetUtcNow() => start.AddHours(_reads++);
     }
 }

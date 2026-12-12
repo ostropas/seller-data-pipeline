@@ -46,6 +46,7 @@ flowchart LR
 ```
 
 - **Commands** (`ICommand`): one per dataset. Each command has a group name; groups run in parallel, commands inside a group run one after another. A failed command is logged with its exception and skips the rest of its group; the other groups finish, and the run ends with a summary of what succeeded, failed and was skipped.
+- **One period per run**: the start time of the run is read from `TimeProvider` once (`RunStart`), and every period is counted from it: "the last day", "the last 60 days", the week of the Wildberries report and its Tuesday check. A run that crosses midnight UTC therefore asks for the same period on every page, in every command and, in multi-store mode, for every store. `update_time` and `snapshot_date` are still stamped when a command's rows arrive, so in such a run they can fall on the next day.
 - **API clients** wrap the marketplace HTTP APIs with typed `HttpClient`s and paging. Every client, the multi-store ones and the Ozon report download included, sends its requests through one resilience pipeline (`ApiClients/ApiResilience.cs`):
   - 429, 408, 5xx, network errors and attempts that hang are retried up to 5 times with exponential backoff and jitter, starting at 10 seconds; a `Retry-After` header sets the wait instead;
   - 400, 401, 403 and 404 fail at once, so a bad token costs one request, not twenty minutes;
@@ -210,9 +211,9 @@ This is the original production code, being improved step by step:
 - [x] GitHub Actions CI: build, tests and the Docker image on every pull request
 - [x] Integration tests against PostgreSQL in CI
 - [x] Money stored as `numeric` instead of `real` / `double precision`
-- [ ] Fix the report period once per run: the Wildberries report and Ozon deliveries compute it from the clock on every page, so a run that crosses midnight UTC switches period halfway
+- [x] One report period per run: the start time is read from the clock once, so a run that crosses midnight UTC no longer switches period halfway
 
-Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded). The keys of `wb_stocks` (barcode and warehouse) and `wb_mp_stat_prices` (seller and product) are assumed unique within one response; if the API ever sends two rows for one key, the last one is kept. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
+Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded; a run that started on Tuesday counts). The keys of `wb_stocks` (barcode and warehouse) and `wb_mp_stat_prices` (seller and product) are assumed unique within one response; if the API ever sends two rows for one key, the last one is kept. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
 
 ## License
 

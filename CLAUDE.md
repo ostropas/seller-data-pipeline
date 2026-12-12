@@ -40,7 +40,7 @@ Older code breaks some of these; the README roadmap tracks the fixes. Don't copy
 - **Pagination is bounded and loud.** Hitting the page limit is an error, not a silent stop.
 - **Never log secrets or payloads.** No tokens, API keys, connection strings, request or response bodies in logs or exception messages. Log the endpoint, status, store and row counts.
 - **Existing configuration files keep working.** Keys in `config.json` and the command-line options are a contract with the production scheduler.
-- **Money is `decimal`, stored times are UTC.** Code that decides by time takes it from `TimeProvider`.
+- **Money is `decimal`, stored times are UTC.** Code that decides by time takes it from `TimeProvider`; request periods are counted from `RunStart`, which reads it once per run.
 
 ## Conventions
 

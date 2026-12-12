@@ -215,6 +215,11 @@ This is the original production code, being improved step by step:
 
 Current limitations: the weekly Wildberries report runs only on Tuesdays (hardcoded; a run that started on Tuesday counts). The keys of `wb_stocks` (barcode and warehouse) and `wb_mp_stat_prices` (seller and product) are assumed unique within one response; if the API ever sends two rows for one key, the last one is kept. Every paged read has a limit and fails past it instead of saving a partial list: 100 pages of 1,000 rows for Ozon stocks, deliveries and analytics, 100 pages for the Wildberries report, 200 pages for `WbNmReport`, and for `OzonOrder` 10,000 supply orders and 10,000 items per order (100 pages of 100), which also fails when Ozon returns an empty page or no total count. The postings report is mapped to columns by position: the header is checked for its number of columns, not their names.
 
+Two older choices are known and left as they are:
+
+- **Legacy timestamp mode.** `Program.cs` turns on `Npgsql.EnableLegacyTimestampBehavior`. The time columns are `timestamp with time zone` and the code writes UTC, but in this mode Npgsql sends a `DateTime` without its zone and PostgreSQL reads it in the time zone of the session. Stored times are right only while that zone is UTC, which is the default of the PostgreSQL image in `compose.yaml`; on a server with another `TimeZone` they are shifted by its offset. Times read back come converted to the local zone of the machine that runs the app. Without the switch Npgsql accepts only `DateTime` values marked as UTC for these columns, so turning it off means checking every date the app writes, the ones parsed from API answers included, and the rows already stored.
+- **Two JSON serializers.** Request bodies are written with `System.Text.Json`, answers are read with Newtonsoft.Json, and the "required" checks that make an answer without its wrapper fail are Newtonsoft attributes on the models. The two differ in how they match property names, read numbers sent as strings and parse dates, so moving the answers to `System.Text.Json` means re-checking every model against real API responses.
+
 ## License
 
 [MIT](LICENSE)

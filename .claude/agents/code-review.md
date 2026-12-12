@@ -21,7 +21,7 @@ Review the change against the project's rules. Report rule violations and real d
 Every rule is a check. Walk them in order:
 1. `CLAUDE.md` → Invariants, one by one. A broken invariant is at least major.
 2. `CLAUDE.md` → Conventions, one by one.
-3. `CLAUDE.md` → Ask before changing: flag changes to table or column names, configuration keys, command-line options, committed migrations, packages, `Dockerfile`, `compose.yaml`, `.github/` or `azure-pipelines.yml` so the user can confirm them.
+3. `CLAUDE.md` → Ask before changing: flag changes to table or column names, configuration keys, command-line options, committed migrations, packages, `Dockerfile`, `compose.yaml` or `.github/` so the user can confirm them.
 4. Hot spots for this service:
    - Failures: a failed request turned into `default`, `null` or an empty list; `catch` that logs and carries on so the run still reports success; exceptions without the URL and status.
    - Secrets: tokens, API keys, connection strings or bodies in logs, exception messages or the Docker image.

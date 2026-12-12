@@ -28,7 +28,6 @@ Configuration comes from the file given with `--config` and environment variable
 | `Migrations/` | EF Core migrations, one folder per context |
 | `tests/MarketplaceAnalytics.Tests` | xUnit tests; excluded from the main project, which globs every `.cs` file below the root |
 | `.github/` | `ci.yml` (build, tests, Docker image) and `ai-review.yml` (Gemini review comment) |
-| `azure-pipelines.yml` | Legacy deploy: copies the build over SSH |
 
 ## Invariants
 
@@ -65,7 +64,7 @@ Follow these unless the task is to change them:
 - Configuration keys and command-line options.
 - A migration that is already committed. Add a new migration instead.
 - NuGet packages and their versions.
-- `Dockerfile`, `compose.yaml`, `.github/` and `azure-pipelines.yml`.
+- `Dockerfile`, `compose.yaml` and `.github/`.
 - Creating a GitHub repository, pushing, or changing its visibility.
 
 Never commit `config.json`, real tokens or connection strings with real passwords. The compose database password is a local development value.
@@ -80,4 +79,3 @@ Never commit `config.json`, real tokens or connection strings with real password
 
 - `ai-review.yml`, on pull requests: one AI review comment, updated per push; non-blocking unless `AI_REVIEW_BLOCKING` is set. Needs the `GEMINI_API_KEY` secret.
 - `ci.yml`, on pull requests and pushes to `main`: restore, build and test in Release; build the Docker image and start it with `--help`; check `compose.yaml`.
-- `azure-pipelines.yml` builds and copies `bin/Release/net10.0` to the server over SSH. It triggers on `master`, while the default branch is `main`.
